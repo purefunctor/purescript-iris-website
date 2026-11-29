@@ -1032,8 +1032,7 @@ runButton ::
   ReactComponent { status :: String, ready :: Boolean, run :: Effect Unit, stop :: Effect Unit }
 runButton = unsafePerformEffect $ Hooks.reactComponent "RunButton" \{ status, ready, run, stop } ->
   Hooks.do
-    let
-      running = status == "running"
+    let running = status == "running"
     ranLongEnoughToStop <-
       useAff running (if running then delay stopAppearsAfter $> true else pure false)
     let

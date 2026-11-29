@@ -232,7 +232,7 @@ sections =
             , inlineCode "window/workDoneProgress/create"
             , DOM.text " and "
             , inlineCode "$/progress"
-            , DOM.text ". The client can cancel workspace preparation with "
+            , DOM.text ". Workspace preparation cannot be cancelled, so Iris ignores "
             , inlineCode "window/workDoneProgress/cancel"
             , DOM.text "."
             ]
@@ -280,7 +280,7 @@ sections =
             , DOM.text ", Iris requests the "
             , inlineCode "iris.server"
             , DOM.text
-                " section, scoped to the first workspace folder if present. Iris waits for the request to resolve before preparing the workspace. Without "
+                " section, scoped to the first workspace folder if present. Iris starts preparing the workspace without waiting for the response, and settings that arrive during preparation take effect when it finishes. Without "
             , inlineCode "workspace.configuration"
             , DOM.text
                 ", Iris uses the defaults and the client cannot change them. When the client sends "
