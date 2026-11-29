@@ -248,11 +248,11 @@ styles = StyleX.create
       , textUnderlineOffset: 3
       }
   , tick0: { left: "0%" }
-  , coldIrisWidth: { width: "6.07%" }
-  , coldPursWidth: { width: "70.43%" }
-  , coldSpagoWidth: { width: "94.71%" }
-  , coldMarker: { left: "6.07%" }
-  , coldBadge: { left: "calc(6.07% + 12px)" }
+  , coldIrisWidth: { width: "5%" }
+  , coldPursWidth: { width: "63.86%" }
+  , coldSpagoWidth: { width: "78.29%" }
+  , coldMarker: { left: "5%" }
+  , coldBadge: { left: "calc(5% + 12px)" }
   , cold1s: { left: "1.429%", opacity: 0 }
   , cold2s: { left: "2.857%", opacity: 0 }
   , cold3s: { left: "4.286%", opacity: 0 }
@@ -260,11 +260,11 @@ styles = StyleX.create
   , cold20s: { left: "28.571%" }
   , cold40s: { left: "57.143%" }
   , cold60s: { left: "85.714%" }
-  , hotIrisWidth: { width: "7%" }
-  , hotPursWidth: { width: "67.75%" }
-  , hotSpagoWidth: { width: "89.25%" }
-  , hotMarker: { left: "7%" }
-  , hotBadge: { left: "calc(7% + 12px)" }
+  , hotIrisWidth: { width: "9.25%" }
+  , hotPursWidth: { width: "63.75%" }
+  , hotSpagoWidth: { width: "94.25%" }
+  , hotMarker: { left: "9.25%" }
+  , hotBadge: { left: "calc(9.25% + 12px)" }
   , hot1s: { left: "25%" }
   , hot2s: { left: "50%" }
   , hot3s: { left: "75%" }
@@ -295,17 +295,17 @@ tabs =
 bars :: Array Bar
 bars =
   [ { tool: { cold: "iris build", hot: "iris watch" }
-    , seconds: { cold: "4.25s", hot: "0.28s" }
+    , seconds: { cold: "3.50s", hot: "0.37s" }
     , iris: true
     , width: { cold: styles.coldIrisWidth, hot: styles.hotIrisWidth }
     }
   , { tool: { cold: "purs compile", hot: "purs compile" }
-    , seconds: { cold: "49.3s", hot: "2.71s" }
+    , seconds: { cold: "44.7s", hot: "2.55s" }
     , iris: false
     , width: { cold: styles.coldPursWidth, hot: styles.hotPursWidth }
     }
   , { tool: { cold: "spago build", hot: "spago build" }
-    , seconds: { cold: "66.3s", hot: "3.57s" }
+    , seconds: { cold: "54.8s", hot: "3.77s" }
     , iris: false
     , width: { cold: styles.coldSpagoWidth, hot: styles.hotSpagoWidth }
     }
@@ -328,7 +328,7 @@ marker = { cold: styles.coldMarker, hot: styles.hotMarker }
 
 badge :: { multiple :: Measured String, position :: Measured StyleX.Style }
 badge =
-  { multiple: { cold: "11.6×", hot: "9.7×" }
+  { multiple: { cold: "12.8×", hot: "6.9×" }
   , position: { cold: styles.coldBadge, hot: styles.hotBadge }
   }
 
@@ -365,7 +365,7 @@ benchmarks = DOM.section
   where
   footer = DOM.p styleProps.methodology
     [ DOM.text
-        "Cold builds start from an empty output directory. Hot rebuilds follow an edit to one module, which Iris recompiles in iris watch; it is timed from saving the file to the finished rebuild. Each tool builds acme, which depends on all 648 packages in Registry package set 81.1.0 (7,540 modules). Medians of five runs, and of 20 edits for iris watch, on an Apple M3 Pro (12 cores, 36 GB) with Iris 0.1.2-dev, purs 0.15.16 and Spago 1.0.4. purs compile runs on Spago's sources directly, excluding Spago's overhead. "
+        "Cold builds start from an empty output directory. Hot rebuilds follow an edit to one module, which Iris recompiles in iris watch; it is timed from saving the file to the finished rebuild. Each tool builds acme, which depends on all 648 packages in Registry package set 81.1.0 (7,540 modules). Medians of five runs, and of 20 edits for iris watch, on an Apple M3 Pro (12 cores, 36 GB) with Iris 0.1.19, purs 0.15.16 and Spago 1.0.4. purs compile runs on Spago's sources directly, excluding Spago's overhead. "
     , DOM.a
         { className: styleProps.link.className
         , href:

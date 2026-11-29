@@ -21,13 +21,13 @@ type Spec = { value :: String, unit :: String, label :: String, note :: String, 
 
 specList :: Array Spec
 specList =
-  [ { value: "11.6"
+  [ { value: "12.8"
     , unit: "×"
     , label: "faster cold builds than purs compile"
     , note: "Median of 5 builds · M3 Pro"
     , href: "#benchmarks-cold"
     }
-  , { value: "0.28"
+  , { value: "0.37"
     , unit: "s"
     , label: "to rebuild after an edit in iris watch"
     , note: "Median of 20 edits · M3 Pro"
