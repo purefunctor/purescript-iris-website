@@ -17,7 +17,7 @@ type Token = { kind :: String, text :: String }
 
 foreign import tokenizeImpl :: String -> String -> Array (Array Token)
 
-data Language = PureScript | JavaScript | JSON | Shell
+data Language = PureScript | JavaScript | JSON | Nix | Shell
 
 data Surface = Flat | Glass
 
@@ -149,6 +149,7 @@ tokenizerLanguage = case _ of
   PureScript -> "purescript"
   JavaScript -> "javascript"
   JSON -> "javascript"
+  Nix -> "nix"
   Shell -> "shell"
 
 codeBlock :: CodeBlock -> JSX

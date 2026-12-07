@@ -122,15 +122,96 @@ sections =
     , title: "Install with Nix"
     , body:
         [ paragraph
-            [ DOM.text "Nix users can use the community-maintained "
-            , link "https://github.com/sectore/purescript-iris-nix" "purescript-iris-nix"
-            , DOM.text
-                " flake instead of the install scripts. It builds Iris from source and provides the "
+            [ DOM.text
+                "The Iris repository provides a Nix flake that you can use instead of the install scripts. It supports Linux and macOS on x86-64 and ARM64. To try Iris without installing it, run:"
+            ]
+        , Terminal.terminal
+            [ { command: "nix run github:purefunctor/purescript-iris -- --version"
+              , output: "iris 0.1.19"
+              }
+            ]
+        , paragraph [ DOM.text "To install Iris in your Nix profile, run:" ]
+        , Terminal.terminal
+            [ { command: "nix profile install github:purefunctor/purescript-iris", output: "" } ]
+        , paragraph
+            [ DOM.text
+                "The flake builds Iris from source with the same optimized profile as the release archives. There is no binary cache, so the first build takes a few minutes. Nix reuses the build until the Iris source changes."
+            ]
+        , paragraph
+            [ DOM.text "To use Iris in another flake, add it as an input and use "
+            , inlineCode "iris.packages.${system}.default"
+            , DOM.text ", which is also available as "
+            , inlineCode "iris.packages.${system}.iris"
+            , DOM.text ". The flake does not provide an overlay."
+            ]
+        , CodeBlock.codeBlock
+            { code:
+                "{\n  inputs = {\n    nixpkgs.url = \"github:NixOS/nixpkgs/nixpkgs-unstable\";\n    iris.url = \"github:purefunctor/purescript-iris\";\n  };\n\n  outputs = { nixpkgs, iris, ... }:\n    let\n      system = \"x86_64-linux\";\n      pkgs = nixpkgs.legacyPackages.${system};\n    in\n    {\n      devShells.${system}.default = pkgs.mkShell {\n        packages = [ iris.packages.${system}.default ];\n      };\n    };\n}"
+            , filename: "flake.nix"
+            , highlight: [ 4, 14 ]
+            , language: CodeBlock.Nix
+            , lineNumbers: false
+            , note: Nothing
+            , surface: CodeBlock.Flat
+            }
+        , paragraph
+            [ DOM.text "Without a tag, the URL builds the "
+            , inlineCode "main"
+            , DOM.text " branch. To pin a release, add its tag to the URL, such as "
+            , inlineCode "github:purefunctor/purescript-iris/v0.1.20"
+            , DOM.text ". Tags up to "
+            , inlineCode "v0.1.19"
+            , DOM.text " do not include the Iris package."
+            ]
+        , paragraph
+            [ DOM.text "Iris built from the flake reports its package version, such as "
+            , inlineCode "iris 0.1.19"
+            , DOM.text " on "
+            , inlineCode "main"
+            , DOM.text ". Unlike "
+            , link "#canary-builds" "canary builds"
+            , DOM.text ", builds from "
+            , inlineCode "main"
+            , DOM.text " do not have a "
+            , inlineCode "-dev.<revision>"
+            , DOM.text " suffix."
+            ]
+        , paragraph
+            [ DOM.text "The package contains only "
             , inlineCode "iris"
-            , DOM.text " command. Its "
-            , link "https://github.com/sectore/purescript-iris-nix#readme" "README"
-            , DOM.text " describes how to use it. Update Iris through the flake rather than with "
+            , DOM.text ". Commands such as "
+            , inlineCode "iris build"
+            , DOM.text ", "
+            , inlineCode "iris run"
+            , DOM.text ", and "
+            , inlineCode "iris test"
+            , DOM.text " also need "
+            , link "/docs/getting-started/#before-you-begin" "Spago and Node.js"
+            , DOM.text ", which you install separately. When Spago comes from Nix, set "
+            , inlineCode "IRIS_SPAGO"
+            , DOM.text " to the path of the "
+            , inlineCode "spago"
+            , DOM.text " executable, because Iris prefers "
+            , inlineCode "node_modules/.bin/spago"
+            , DOM.text " in the workspace root over Spago on your PATH."
+            ]
+        , paragraph
+            [ DOM.text "Iris from the flake cannot update itself. "
             , inlineCode "iris self update"
+            , DOM.text " and "
+            , inlineCode "iris self update --check"
+            , DOM.text " exit with status 1:"
+            ]
+        , Terminal.terminal
+            [ { command: "iris self update"
+              , output: "this Iris was packaged by Nix; update it with Nix"
+              }
+            ]
+        , paragraph
+            [ DOM.text "Update a profile installation with "
+            , inlineCode "nix profile upgrade purescript-iris"
+            , DOM.text ", or a flake input with "
+            , inlineCode "nix flake update iris"
             , DOM.text "."
             ]
         ]
@@ -139,8 +220,9 @@ sections =
     , title: "Update Iris"
     , body:
         [ paragraph
-            [ DOM.text
-                "If you installed Iris with a tool such as Cargo, mise, or Nix, use that tool to update it. Otherwise, run:"
+            [ DOM.text "If you installed Iris with a tool such as Cargo, mise, or the "
+            , link "#install-with-nix" "Nix flake"
+            , DOM.text ", use that tool to update it. Otherwise, run:"
             ]
         , Terminal.terminal [ { command: "iris self update", output: "" } ]
         , paragraph
@@ -152,6 +234,17 @@ sections =
             , DOM.text ", whose version ends in "
             , inlineCode "-dev.<revision>"
             , DOM.text ", updates to the latest canary build."
+            ]
+        , paragraph
+            [ DOM.text "Builds that set "
+            , inlineCode "IRIS_PACKAGE_MANAGER"
+            , DOM.text ", including the "
+            , link "#install-with-nix" "Nix flake"
+            , DOM.text ", refuse to run "
+            , inlineCode "iris self update"
+            , DOM.text " and name the tool to update with. See "
+            , link "#packaging" "Packaging Iris"
+            , DOM.text "."
             ]
         , paragraph
             [ DOM.text "To see the available options, including how to choose a release, run:" ]
@@ -207,6 +300,28 @@ sections =
         , paragraph
             [ DOM.text "Builds without the variable report only the package version, such as "
             , inlineCode "iris 0.1.13"
+            , DOM.text "."
+            ]
+        , paragraph
+            [ DOM.text "If users cannot overwrite the executable that your package installs, set "
+            , inlineCode "IRIS_PACKAGE_MANAGER"
+            , DOM.text " to the name of your package manager. Iris reads it at compile time, and "
+            , inlineCode "iris self update"
+            , DOM.text
+                " then refuses to run and names the tool to update with. For example, a build with "
+            , inlineCode "IRIS_PACKAGE_MANAGER=Homebrew"
+            , DOM.text " reports:"
+            ]
+        , Terminal.terminal
+            [ { command: "iris self update"
+              , output: "this Iris was packaged by Homebrew; update it with Homebrew"
+              }
+            ]
+        , paragraph
+            [ DOM.text "The "
+            , link "#install-with-nix" "Nix flake"
+            , DOM.text " sets it to "
+            , inlineCode "Nix"
             , DOM.text "."
             ]
         ]
