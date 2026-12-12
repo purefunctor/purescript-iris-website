@@ -2,6 +2,8 @@ module Website.Landing.Index (component) where
 
 import Prelude
 
+import Data.Array (index, length)
+import Data.Maybe (Maybe(..), fromMaybe)
 import Data.Tuple.Nested ((/\))
 import Effect (Effect)
 import Effect.Unsafe (unsafePerformEffect)
@@ -10,16 +12,34 @@ import React.Basic (ReactComponent, element)
 import React.Basic.Events (handler_)
 import React.Basic.Hooks as Hooks
 import Website.Breakpoints (breakpoints)
+import Website.Components.ButtonStyles (buttons)
+import Website.Components.CodeBlock as CodeBlock
 import Website.Components.ContentShell as ContentShell
 import Website.Components.Icon as Icon
 import Website.Landing.Benchmarks as Benchmarks
 import Website.Landing.Hero as Hero
-import Website.Landing.Output (output)
 import Website.Landing.QueryGraph as QueryGraph
 import Website.Landing.Terminal as Terminal
 import Yoga.React.DOM as DOM
 
+type Compiled = { source :: String, output :: String }
+
+foreign import examples ::
+  { point :: Compiled, hello :: Compiled, nonZero :: Compiled, factorial :: Compiled }
+foreign import logSource :: String
+foreign import intDivSource :: String
 foreign import enableCopyEditing :: Effect (Effect Unit)
+
+data Example = Hello | Equality | Recursion | Newtypes
+
+derive instance Eq Example
+
+exampleLabel :: Example -> String
+exampleLabel = case _ of
+  Hello -> "Hello World"
+  Equality -> "Deriving Eq"
+  Newtypes -> "Newtypes"
+  Recursion -> "Tail calls"
 
 styles = StyleX.create
   { page:
@@ -41,6 +61,28 @@ styles = StyleX.create
       , gridTemplateColumns: StyleX.conditionalValue "repeat(2, minmax(0, 1fr))"
           [ StyleX.conditionalCase breakpoints.upTo800 "minmax(0, 1fr)" ]
       }
+  , stack: { display: "grid", gridTemplateColumns: "minmax(0, 1fr)" }
+  , layer: { gridArea: "1 / 1" }
+  , inactive: { visibility: "hidden" }
+  , sourceSize:
+      { marginBlockEnd:
+          StyleX.conditionalValue "0" [ StyleX.conditionalCase breakpoints.upTo400 "1lh" ]
+      }
+  , outputSize:
+      { maxHeight:
+          StyleX.conditionalValue "none" [ StyleX.conditionalCase breakpoints.upTo800 "50svh" ]
+      }
+  , helloOutput: { display: "grid", gap: 18 }
+  , slideTitle: { fontSize: "clamp(18px, 2.1vw, 23px)", fontWeight: 600, letterSpacing: "-0.03em" }
+  , galleryNav:
+      { display: "flex"
+      , alignItems: "center"
+      , gap: 8
+      , fontVariantNumeric: "tabular-nums"
+      , fontSize: 14
+      }
+  , step: { width: 40, height: 40, paddingInline: 0, justifyContent: "center", fontSize: 18 }
+  , previous: { display: "flex", transform: "rotate(180deg)" }
   , title:
       { fontSize: "clamp(32px, 3.7vw, 48px)"
       , fontVariationSettings: "'opsz' 32"
@@ -113,6 +155,16 @@ styles = StyleX.create
       , color: "var(--accent-text)"
       , fontSize: "clamp(12px, 1.1vw, 14px)"
       }
+  , control:
+      { marginInlineStart: "auto"
+      , borderRadius: "calc(var(--window-radius) - 9px)"
+      , fontSize: 12
+      , paddingInline: 10
+      , minWidth: "6.5em"
+      , justifyContent: "center"
+      , height: 34
+      , flexShrink: 0
+      }
   , project:
       { display: "grid"
       , gridTemplateColumns: StyleX.conditionalValue "1fr 2fr auto"
@@ -135,10 +187,24 @@ styleProps = StyleX.recordProps styles
 
 component :: ReactComponent {}
 component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks.do
+  position /\ select <- Hooks.useState 0
+  runtime /\ setRuntime <- Hooks.useState false
   edited /\ setEdited <- Hooks.useState true
   Hooks.useEffectOnce enableCopyEditing
   let
     icon glyph = element glyph { "aria-hidden": true, focusable: false }
+    options = [ Hello, Equality, Recursion, Newtypes ]
+    selected = fromMaybe Hello (index options position)
+    step label delta icon = DOM.button
+      { type: "button"
+      , "aria-label": label
+      , className: (StyleX.props [ buttons.base, buttons.white, styles.step ]).className
+      , onClick: handler_ do
+          setRuntime (const false)
+          select (\i -> mod (i + delta) (length options))
+      }
+      icon
+    arrow = element Icon.arrowRight { "aria-hidden": true, focusable: false }
     button pressed action label = DOM.button
       { type: "button"
       , className: styleProps.button.className
@@ -146,6 +212,45 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
       , onClick: handler_ action
       }
       label
+    exampleFor = case _ of
+      Hello ->
+        { name: "Hello"
+        , code: examples.hello
+        , caption:
+            "Iris exports the function that log returns as main. Importing the module prints nothing. Calling main() prints “Hello, world!”"
+        }
+      Equality ->
+        { name: "Point"
+        , code: examples.point
+        , caption:
+            "Derive Eq and Iris compares the coordinates with JavaScript’s === operator. If the first pair differs, it skips the second comparison."
+        }
+      Newtypes ->
+        { name: "NonZero"
+        , code: examples.nonZero
+        , caption:
+            "The type checker requires a NonZero divisor. Iris erases the wrapper, so divide takes a plain integer without allocating a NonZero object."
+        }
+      Recursion ->
+        { name: "Factorial"
+        , code: examples.factorial
+        , caption:
+            "The recursive call comes last, so Iris turns it into a while loop. Each iteration updates the running product without growing the call stack."
+        }
+    example = exampleFor selected
+    exampleFile = example.name <> ".purs"
+    output = block CodeBlock.JavaScript "index.js" example.code.output []
+    switchFile = DOM.button
+      { type: "button"
+      , className: (StyleX.props [ buttons.base, buttons.white, styles.control ]).className
+      , onClick: handler_ (setRuntime not)
+      }
+      (if runtime then "Back to index.js" else "View runtime.js")
+    sourceSize option = CodeBlock.codeBlockSize styles.sourceSize (exampleFor option).code.source
+    outputSize option =
+      CodeBlock.codeBlockSize (StyleX.conditional (option /= Newtypes) styles.outputSize)
+        (exampleFor option).code.output
+    caption option = layer (option == selected) (DOM.p styleProps.body (exampleFor option).caption)
     benchmark id glyph title comparison chart =
       DOM.figure { id, className: styleProps.window.className }
         [ DOM.figcaption styleProps.windowBar
@@ -156,7 +261,47 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
     content = { className: ContentShell.contentShell.className, id: "content", tabIndex: -1 }
   pure $ DOM.main content $ DOM.div styleProps.page
     [ Hero.hero
-    , output
+    , rule
+    , DOM.section
+        { id: "output"
+        , className: styleProps.section.className
+        , "aria-labelledby": "gallery-title"
+        , "aria-roledescription": "carousel"
+        }
+        [ DOM.h2 { id: "gallery-title", className: styleProps.title.className }
+            "JavaScript for the browser and the server"
+        , DOM.div styleProps.columns
+            [ DOM.p styleProps.body
+                "Iris emits idiomatic JavaScript as ES modules. You can see the optimisations right in the output: Iris turns tail recursion into loops and makes newtypes transparent at runtime."
+            ]
+        , DOM.div styleProps.bar
+            [ DOM.h3 { className: styleProps.slideTitle.className, "aria-live": "polite" }
+                (exampleLabel selected)
+            , DOM.div styleProps.galleryNav
+                [ step "Previous example" (-1) (DOM.span styleProps.previous arrow)
+                , DOM.text (show (position + 1) <> " / " <> show (length options))
+                , step "Next example" 1 arrow
+                ]
+            ]
+        , DOM.div styleProps.columns
+            [ DOM.div styleProps.copy
+                [ stableBlock (map sourceSize options) $ CodeBlock.codeBlock
+                    (block CodeBlock.PureScript exampleFile example.code.source [])
+                , DOM.div styleProps.stack (map caption options)
+                ]
+            , stableBlock (map outputSize options) case selected of
+                Hello -> DOM.div styleProps.helloOutput
+                  [ CodeBlock.codeBlock output
+                  , CodeBlock.codeBlock
+                      (block CodeBlock.JavaScript "Effect.Console/foreign.js" logSource [])
+                  ]
+                Newtypes -> CodeBlock.codeBlockWithAction switchFile
+                  if runtime
+                  then block CodeBlock.JavaScript "runtime.js" intDivSource []
+                  else output
+                _ -> CodeBlock.codeBlock output
+            ]
+        ]
     , rule
     , DOM.section styleProps.columns
         [ DOM.div styleProps.copy
@@ -224,8 +369,21 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
     , rule
     ]
   where
+  layer active =
+    DOM.div (StyleX.props [ styles.layer, StyleX.conditional (not active) styles.inactive ])
+  stableBlock sizes active = DOM.div styleProps.stack
+    ([ DOM.div (StyleX.props [ styles.layer, styles.stack ]) active ] <> sizes)
   project title href body = DOM.a { href, className: styleProps.project.className }
     [ DOM.h3 styleProps.projectTitle title
     , DOM.p (StyleX.props [ styles.body, styles.description ]) body
     , DOM.span styleProps.arrow (element Icon.arrowRight { "aria-hidden": true, focusable: false })
     ]
+  block language filename code highlight =
+    { code
+    , filename
+    , highlight
+    , language
+    , lineNumbers: false
+    , note: Nothing
+    , surface: CodeBlock.Flat
+    }

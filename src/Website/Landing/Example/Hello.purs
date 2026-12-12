@@ -1,0 +1,9 @@
+module Website.Landing.Example.Hello where
+
+import Prelude
+
+import Effect (Effect)
+import Effect.Console (log)
+
+main :: Effect Unit
+main = log "Hello, world!"
