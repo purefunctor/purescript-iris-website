@@ -30,6 +30,85 @@
       }
     }
   },
+  "Health.purs": {
+    "source": "module Website.Landing.Example.Health where\n\nimport Prelude\n\nimport Effect (Effect)\nimport Effect.Exception (throw)\nimport Website.Landing.Example.Route (Response)\n\ncheckHealth :: Response -> Effect Unit\ncheckHealth response = do\n  expect 200 response.status\n  expect \"OK\" response.body\n\nexpect :: forall a. Eq a => Show a => a -> a -> Effect Unit\nexpect expected actual = unless (actual == expected) do\n  throw (\"Expected \" <> show expected <> \", got \" <> show actual)\n",
+    "lines": {
+      "4": {
+        "5": "Effect :: Type -> Type"
+      },
+      "5": {
+        "5": "throw :: forall a. String -> Effect a"
+      },
+      "6": {
+        "5": "Response :: Type"
+      },
+      "8": {
+        "0": "checkHealth :: Response -> Effect Unit",
+        "4": "Response :: Type",
+        "8": "Effect :: Type -> Type",
+        "10": "Unit :: Type"
+      },
+      "9": {
+        "0": "checkHealth :: Response -> Effect Unit",
+        "2": "Response",
+        "6": "Effect Unit"
+      },
+      "10": {
+        "1": "expect :: forall a. Eq a => Show a => a -> a -> Effect Unit",
+        "3": "Int",
+        "5": "Response",
+        "6": "Int",
+        "7": "Int"
+      },
+      "11": {
+        "1": "expect :: forall a. Eq a => Show a => a -> a -> Effect Unit",
+        "3": "String",
+        "5": "Response",
+        "6": "String",
+        "7": "String"
+      },
+      "13": {
+        "0": "expect :: forall a. Eq a => Show a => a -> a -> Effect Unit",
+        "4": "Type",
+        "6": "Type",
+        "7": "Type",
+        "9": "Eq :: Type -> Constraint",
+        "11": "Type",
+        "13": "Type",
+        "15": "Show :: Type -> Constraint",
+        "17": "Type",
+        "19": "Type",
+        "21": "Type",
+        "25": "Type",
+        "29": "Effect :: Type -> Type",
+        "31": "Unit :: Type"
+      },
+      "14": {
+        "0": "expect :: forall a. Eq a => Show a => a -> a -> Effect Unit",
+        "2": "a",
+        "4": "a",
+        "8": "unless ::\n  forall (m :: Type -> Type).\n    Applicative (m :: Type -> Type) =>\n    Boolean -> (m :: Type -> Type) Unit -> (m :: Type -> Type) Unit",
+        "10": "Boolean",
+        "11": "a",
+        "13": "== :: forall @a. Eq a => a -> a -> Boolean",
+        "15": "a",
+        "18": "Effect Unit"
+      },
+      "15": {
+        "1": "throw :: forall a. String -> Effect a",
+        "3": "String",
+        "4": "String",
+        "6": "<> :: forall @a. Semigroup a => a -> a -> a",
+        "8": "show :: forall @a. Show a => a -> String",
+        "10": "a",
+        "12": "<> :: forall @a. Semigroup a => a -> a -> a",
+        "14": "String",
+        "16": "<> :: forall @a. Semigroup a => a -> a -> a",
+        "18": "show :: forall @a. Show a => a -> String",
+        "20": "a"
+      }
+    }
+  },
   "Hello.purs": {
     "source": "module Website.Landing.Example.Hello where\n\nimport Prelude\n\nimport Effect (Effect)\nimport Effect.Console (log)\n\nmain :: Effect Unit\nmain = log \"Hello, world!\"\n",
     "lines": {
@@ -118,6 +197,56 @@
         "2": "eqPoint :: Eq Point",
         "4": "Eq :: Type -> Constraint",
         "6": "Point :: Type"
+      }
+    }
+  },
+  "Route.purs": {
+    "source": "module Website.Landing.Example.Route where\n\ntype Request = { method :: String, path :: String }\ntype Response = { status :: Int, body :: String }\n\nroute :: Request -> Response\nroute { method: \"GET\", path: \"/health\" } = { status: 200, body: \"OK\" }\nroute _ = { status: 404, body: \"Not found\" }\n",
+    "lines": {
+      "2": {
+        "0": "Request :: Type",
+        "2": "Request :: Type",
+        "6": "Type",
+        "8": "Type",
+        "12": "String :: Type",
+        "15": "Type",
+        "19": "String :: Type"
+      },
+      "3": {
+        "0": "Response :: Type",
+        "2": "Response :: Type",
+        "6": "Type",
+        "8": "Type",
+        "12": "Int :: Type",
+        "15": "Type",
+        "19": "String :: Type"
+      },
+      "5": {
+        "0": "route :: Request -> Response",
+        "4": "Request :: Type",
+        "8": "Response :: Type"
+      },
+      "6": {
+        "0": "route :: Request -> Response",
+        "2": "{ method :: String, path :: String }",
+        "4": "String",
+        "6": "String",
+        "9": "String",
+        "11": "String",
+        "17": "{ body :: String, status :: Int }",
+        "19": "Int",
+        "21": "Int",
+        "24": "String",
+        "26": "String"
+      },
+      "7": {
+        "0": "route :: Request -> Response",
+        "2": "{ method :: String, path :: String }",
+        "6": "{ body :: String, status :: Int }",
+        "8": "Int",
+        "10": "Int",
+        "13": "String",
+        "15": "String"
       }
     }
   }

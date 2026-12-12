@@ -12,6 +12,7 @@ const definition = (source, prefix) => source.split(/\r?\n\r?\n/).find(part => p
 export const logSource = definition(consoleJS, "export const log =");
 export const intDivSource = definition(runtimeJS, "export function intDiv(");
 export { renderHint } from "#src/Website/Landing/TypeHint.jsx";
+export { default as healthSource } from "#src/Website/Landing/Example/Health.purs?raw";
 
 const compiled = (source, output) => ({
   source,

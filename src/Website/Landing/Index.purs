@@ -29,6 +29,7 @@ foreign import examples ::
 foreign import logSource :: String
 foreign import intDivSource :: String
 foreign import enableCopyEditing :: Effect (Effect Unit)
+foreign import healthSource :: String
 foreign import renderHint :: String -> String -> String -> String -> Int -> Int -> String -> JSX
 
 data Example = Hello | Equality | Recursion | Newtypes
@@ -84,6 +85,15 @@ styles = StyleX.create
       }
   , step: { width: 40, height: 40, paddingInline: 0, justifyContent: "center", fontSize: 18 }
   , previous: { display: "flex", transform: "rotate(180deg)" }
+  , squiggle:
+      { textDecoration: "underline wavy #dc3048 1px"
+      , textDecorationSkipInk: "none"
+      , textUnderlineOffset: 3
+      }
+  , debugTitle:
+      { fontSize: StyleX.conditionalValue "min(3.7vw, 48px)"
+          [ StyleX.conditionalCase breakpoints.upTo800 "min(7.8vw, 40px)" ]
+      }
   , title:
       { fontSize: "clamp(32px, 3.7vw, 48px)"
       , fontVariationSettings: "'opsz' 32"
@@ -332,6 +342,41 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
     , rule
     , DOM.section styleProps.columns
         [ DOM.div styleProps.copy
+            [ DOM.h2 (StyleX.props [ styles.title, styles.debugTitle ]) "Debug with confidence"
+            , DOM.p styleProps.body
+                "Iris generates source maps so you can set breakpoints in PureScript and read stack traces in terms of the functions you wrote."
+            , DOM.p styleProps.body
+                "Both assertions call the same helper. With source maps enabled, Node.js shows exactly which one failed: the response body check on line 12 of Health.purs."
+            , CodeBlock.codeBlockWith (underline 9 (\_ _ -> DOM.text)) Nothing
+                { filename: "test.log"
+                , code:
+                    "Error: Expected \"OK\", got \"Ready\"\n\nWithout source maps\n    at index.js:17:47\n    at index.js:9:81\n\nWith source maps\n    at expect (Health.purs:16:3)\n    at checkHealth (Health.purs:12:3)"
+                , language: CodeBlock.Shell
+                , highlight: []
+                , lineNumbers: false
+                , note: Nothing
+                , surface: CodeBlock.Flat
+                }
+            ]
+        , CodeBlock.codeBlockWith
+            ( underline 12
+                ( renderHint styleProps.binding.className styleProps.tooltip.className "Health.purs"
+                    healthSource
+                )
+            )
+            Nothing
+            { code: healthSource
+            , filename: "Health.purs"
+            , highlight: []
+            , language: CodeBlock.PureScript
+            , lineNumbers: true
+            , note: Nothing
+            , surface: CodeBlock.Flat
+            }
+        ]
+    , rule
+    , DOM.section styleProps.columns
+        [ DOM.div styleProps.copy
             [ DOM.h2 styleProps.title "Built for coding agents"
             , DOM.p styleProps.body
                 [ DOM.code styleProps.inlineCode "iris watch"
@@ -396,6 +441,11 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
     , rule
     ]
   where
+  underline target render line index text =
+    let
+      token = render line index text
+    in
+      if line + 1 == target && index > 0 then DOM.span styleProps.squiggle token else token
   layer active =
     DOM.div (StyleX.props [ styles.layer, StyleX.conditional (not active) styles.inactive ])
   stableBlock sizes active = DOM.div styleProps.stack
