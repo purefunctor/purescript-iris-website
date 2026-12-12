@@ -2,23 +2,30 @@ module Website.Landing.Index (component) where
 
 import Prelude
 
-import Data.Array (index, length)
+import Data.Array (index, length, snoc)
 import Data.Maybe (Maybe(..), fromMaybe)
+import Data.Nullable (Nullable, null)
+import Data.String (Pattern(..), split)
 import Data.Tuple.Nested ((/\))
 import Effect (Effect)
 import Effect.Unsafe (unsafePerformEffect)
 import Iris.StyleX as StyleX
-import React.Basic (JSX, ReactComponent, element)
+import React.Basic (JSX, ReactComponent, Ref, element, fragment)
 import React.Basic.Events (handler_)
 import React.Basic.Hooks as Hooks
+import Web.DOM.Element (Element)
 import Website.Breakpoints (breakpoints)
 import Website.Components.ButtonStyles (buttons)
 import Website.Components.CodeBlock as CodeBlock
 import Website.Components.ContentShell as ContentShell
 import Website.Components.Icon as Icon
+import Website.Components.Tabs as Tabs
 import Website.Landing.Benchmarks as Benchmarks
+import Website.Landing.Example.Agent as Agent
+import Website.Landing.Example.Handler as Handler
 import Website.Landing.Hero as Hero
 import Website.Landing.QueryGraph as QueryGraph
+import Website.Landing.Replay as Replay
 import Website.Landing.Terminal as Terminal
 import Yoga.React.DOM as DOM
 
@@ -30,6 +37,24 @@ foreign import logSource :: String
 foreign import intDivSource :: String
 foreign import enableCopyEditing :: Effect (Effect Unit)
 foreign import healthSource :: String
+foreign import agentSource :: String
+foreign import handlerExample ::
+  { source :: String
+  , incomplete :: String
+  , branches :: { reply :: Int, start :: Int, succeed :: Int, fail :: Int }
+  , warning :: { message :: String, line :: Int }
+  }
+foreign import chatScroll ::
+  ReactComponent
+    { className :: String
+    , ariaLabel :: String
+    , scrollableNodeProps :: { className :: String }
+    , children :: Array JSX
+    }
+foreign import observeChat :: Ref (Nullable Element) -> Effect (Effect Unit)
+foreign import followChat :: Ref (Nullable Element) -> Effect Unit
+foreign import autoplay ::
+  Ref (Nullable Element) -> Array (Effect Unit) -> (Boolean -> Effect Unit) -> Effect (Effect Unit)
 foreign import renderHint :: String -> String -> String -> String -> Int -> Int -> String -> JSX
 
 data Example = Hello | Equality | Recursion | Newtypes
@@ -42,6 +67,11 @@ exampleLabel = case _ of
   Equality -> "Deriving Eq"
   Newtypes -> "Newtypes"
   Recursion -> "Tail calls"
+
+spin = StyleX.keyframes { from: { transform: "rotate(0deg)" }, to: { transform: "rotate(360deg)" } }
+
+reveal = StyleX.keyframes
+  { from: { opacity: 0, transform: "translateY(-4px)" }, to: { opacity: 1, transform: "none" } }
 
 styles = StyleX.create
   { page:
@@ -139,6 +169,58 @@ styles = StyleX.create
           { default: "none", "[aria-pressed=true]": "var(--raised)", ":active": "var(--pressed)" }
       }
   , copy: { display: "grid", alignContent: "start", gap: 18 }
+  , files: { position: "relative", alignContent: "start" }
+  , filePanel:
+      { display: "grid"
+      , gridTemplateColumns: "minmax(0, 1fr)"
+      , gridTemplateRows: "subgrid"
+      , gridRowEnd: "span 2"
+      , rowGap: 18
+      }
+  , fileList:
+      { display: "flex"
+      , position: "absolute"
+      , insetBlockStart: 1
+      , insetInlineStart: "calc(1px + var(--code-inset))"
+      , height: "calc(29px + 2 * var(--code-inset))"
+      , zIndex: 1
+      }
+  , fileTab:
+      { display: "flex"
+      , alignItems: "center"
+      , paddingInline: StyleX.conditionalValue 12 [ StyleX.conditionalCase breakpoints.upTo400 8 ]
+      , fontFamily: "var(--font-mono)"
+      , fontSize: 12
+      , cursor: "default"
+      , color:
+          { default: "var(--text-tertiary)"
+          , ":hover": "var(--text-primary)"
+          , "[data-selected]": "var(--accent-text)"
+          }
+      , boxShadow: { default: "none", "[data-selected]": "inset 0 -2px var(--accent-text)" }
+      , outline: { default: "none", "[data-focus-visible]": "2px solid var(--focus-ring)" }
+      , outlineOffset: -4
+      }
+  , diagnostic:
+      { display: "grid"
+      , animationName: { default: reveal, "@media (prefers-reduced-motion: reduce)": "none" }
+      , animationDuration: "180ms"
+      , animationTimingFunction: "ease-out"
+      , gridTemplateColumns: "auto minmax(0, 1fr)"
+      , gap: 8
+      , marginBlock: 5
+      , padding: "7px 18px"
+      , color: "#743708"
+      , backgroundColor: "#fff5e1"
+      , boxShadow: "inset 2px 0 #d68b14"
+      , fontSize: 12
+      , lineHeight: 1.5
+      , userSelect: "none"
+      , whiteSpace: "normal"
+      , overflowWrap: "anywhere"
+      }
+  , warningIcon: { display: "flex", marginBlockStart: 2, fontSize: 14 }
+  , failed: { color: "#ad2152" }
   , binding:
       { font: "inherit"
       , color: "inherit"
@@ -201,6 +283,80 @@ styles = StyleX.create
       , height: 34
       , flexShrink: 0
       }
+  , scroll: { height: 322 }
+  , fades:
+      { "--fade-top": { "[data-above]": "transparent" }
+      , "--fade-bottom": { "[data-below]": "transparent" }
+      , maskImage:
+          "linear-gradient(var(--fade-top, black), black 18px, black calc(100% - 18px), var(--fade-bottom, black))"
+      , overscrollBehaviorY: "none"
+      , outlineOffset: -2
+      }
+  , messages:
+      { display: "grid"
+      , alignContent: "start"
+      , gap: 12
+      , padding: "18px 16px"
+      , gridTemplateColumns: "minmax(0, 1fr)"
+      }
+  , tool:
+      { fontSize: 13
+      , color: "var(--text-secondary)"
+      , overflowWrap: "anywhere"
+      , borderStyle: "solid"
+      , borderWidth: 1
+      , borderColor: "var(--border-subtle)"
+      , borderRadius: 11
+      , cornerShape: "squircle"
+      , "--turn": { "[open]": "0deg" }
+      }
+  , toolLabel:
+      { cursor: "default"
+      , display: "flex"
+      , alignItems: "center"
+      , gap: 9
+      , padding: "8px 10px"
+      , listStyle: "none"
+      , borderRadius: 10
+      , cornerShape: "squircle"
+      , backgroundColor: { default: "transparent", ":hover": "#fff3fa" }
+      , color: { default: "inherit", ":hover": "var(--accent-text)" }
+      }
+  , spinner:
+      { animationDuration: "900ms"
+      , animationIterationCount: "infinite"
+      , animationName: { default: spin, "@media (prefers-reduced-motion: reduce)": "none" }
+      , animationTimingFunction: "linear"
+      , display: "inline-flex"
+      }
+  , disclosure:
+      { display: "flex", marginInlineStart: "auto", transform: "rotate(var(--turn, -90deg))" }
+  , toolOutput:
+      { whiteSpace: "pre-wrap"
+      , fontFamily: "var(--font-mono)"
+      , fontSize: 12
+      , padding: 10
+      , borderBlockStart: "1px solid var(--border-default)"
+      , backgroundColor: "#faf5f8"
+      , borderRadius: "0 0 10px 10px"
+      , cornerShape: "squircle"
+      }
+  , request:
+      { justifySelf: "end"
+      , padding: "8px 12px"
+      , backgroundColor: "#fce6f4"
+      , borderRadius: "12px 12px 3px 12px"
+      , cornerShape: "squircle"
+      }
+  , reply:
+      { textWrap: "pretty"
+      , justifySelf: "start"
+      , maxWidth: "92%"
+      , padding: "8px 12px"
+      , borderRadius: "12px 12px 12px 3px"
+      , cornerShape: "squircle"
+      , backgroundColor: "#f6f3f6"
+      }
   , project:
       { display: "grid"
       , gridTemplateColumns: StyleX.conditionalValue "1fr 2fr auto"
@@ -226,9 +382,72 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
   position /\ select <- Hooks.useState 0
   runtime /\ setRuntime <- Hooks.useState false
   edited /\ setEdited <- Hooks.useState true
+  missing /\ setMissing <- Hooks.useState' false
+  panel <- Hooks.useRef null
+  session /\ setSession <- Hooks.useState { prompt: Handler.prompt, steps: [] }
+  let initial = { position: 0, highlight: [], entries: [] }
+  replay /\ setReplay <- Hooks.useState initial
+  let
+    branches = handlerExample.branches
+    apply line change = setReplay \current ->
+      { position: current.position + 1, highlight: [ line ], entries: change current.entries }
+    chat =
+      { reply: \text -> apply branches.reply (_ `snoc` Replay.Reply text)
+      , start: \id name -> apply branches.start (_ `snoc` Replay.Tool id name Nothing)
+      , succeed: \id output ->
+          apply branches.succeed (map (Replay.finish id (Agent.Success output)))
+      , fail: \id error -> apply branches.fail (map (Replay.finish id (Agent.Failure error)))
+      }
+    run prompt handle = setSession (const { prompt, steps: map handle Replay.events })
+  Hooks.useEffectOnce do
+    Handler.start { run } chat
+    pure (pure unit)
+  Hooks.useEffect (length session.steps) (autoplay panel session.steps setMissing)
+  Hooks.useEffectOnce (observeChat panel)
+  Hooks.useEffect replay.position do
+    followChat panel
+    pure (pure unit)
   Hooks.useEffectOnce enableCopyEditing
   let
     icon glyph = element glyph { "aria-hidden": true, focusable: false }
+    warning =
+      { line: handlerExample.warning.line
+      , content: DOM.span
+          { className: styleProps.diagnostic.className, role: "status", "aria-label": "Warning" }
+          [ DOM.span styleProps.warningIcon (icon Icon.triangleAlert)
+          , DOM.span styleProps.stack
+              (map (DOM.span {}) (split (Pattern "\n\n") handlerExample.warning.message))
+          ]
+      }
+    tool glyph label result = DOM.details styleProps.tool
+      [ DOM.summary styleProps.toolLabel
+          [ glyph, DOM.text label, DOM.span styleProps.disclosure (icon Icon.chevronDown) ]
+      , DOM.div styleProps.toolOutput result
+      ]
+    entry = case _ of
+      Replay.Reply text -> DOM.p styleProps.reply text
+      Replay.Tool _ name Nothing -> DOM.div styleProps.tool $ DOM.div styleProps.toolLabel
+        [ DOM.span styleProps.spinner (icon Icon.loaderCircle), DOM.text (name <> "…") ]
+      Replay.Tool _ name (Just (Agent.Success output)) -> tool (icon Icon.checkCircle) name output
+      Replay.Tool _ name (Just (Agent.Failure error)) ->
+        tool (DOM.span styleProps.failed (icon Icon.circleX)) (name <> " · Failed") error
+    next = index session.steps replay.position
+    control = DOM.button
+      { type: "button"
+      , className: (StyleX.props [ buttons.base, buttons.white, styles.control ]).className
+      , onClick: handler_ (fromMaybe (setReplay (const initial)) next)
+      }
+      ( if replay.position == 0
+        then "Start task"
+        else case next of
+          Nothing -> "Start over"
+          Just _ -> "Next step"
+      )
+    handlerTab =
+      if missing
+      then file "Handler.purs" handlerExample.incomplete [] (Just warning)
+      else file "Handler.purs" handlerExample.source replay.highlight Nothing
+    agentTab = file "Agent.purs" agentSource [] Nothing
     options = [ Hello, Equality, Recursion, Newtypes ]
     selected = fromMaybe Hello (index options position)
     step label delta icon = DOM.button
@@ -297,6 +516,74 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
     content = { className: ContentShell.contentShell.className, id: "content", tabIndex: -1 }
   pure $ DOM.main content $ DOM.div styleProps.page
     [ Hero.hero
+    , rule
+    , DOM.section styleProps.columns
+        [ DOM.div styleProps.copy
+            [ DOM.h2 styleProps.title "A taste of PureScript"
+            , DOM.p styleProps.body
+                "Here’s how you might write a coding agent SDK in PureScript. Purely functional programming makes state and effects explicit, so you can follow what changes as the system grows."
+            , DOM.p styleProps.body
+                [ DOM.text "The agent sends an event for each reply, tool call and result. The "
+                , DOM.code styleProps.inlineCode "update"
+                , DOM.text " function matches each event to an action in the chat."
+                ]
+            , DOM.div { className: styleProps.window.className, ref: DOM.reactRef panel }
+                [ DOM.div styleProps.windowBar [ icon Icon.bot, DOM.text "Coding agent", control ]
+                , element chatScroll
+                    { className: styleProps.scroll.className
+                    , ariaLabel: "Agent conversation"
+                    , scrollableNodeProps: styleProps.fades
+                    , children:
+                        [ DOM.div
+                            { className: styleProps.messages.className
+                            , role: "log"
+                            , "aria-label": "Agent replay"
+                            }
+                            ( [ DOM.p styleProps.request session.prompt ]
+                                <> map entry replay.entries
+                            )
+                        ]
+                    }
+                ]
+            ]
+        , Tabs.tabs
+            { label: "Coding agent files"
+            , classes:
+                { root: styleProps.files.className
+                , list: styleProps.fileList.className
+                , tab: styleProps.fileTab.className
+                , panel: styleProps.filePanel.className
+                }
+            , items:
+                [ handlerTab
+                    { panel = fragment
+                        [ stableBlock
+                            [ CodeBlock.codeBlockSize styles.sourceSize
+                                (handlerExample.incomplete <> handlerExample.warning.message)
+                            ]
+                            handlerTab.panel
+                        , DOM.p styleProps.body
+                            [ DOM.text "Leave out the "
+                            , DOM.code styleProps.inlineCode "Message"
+                            , DOM.text
+                                " case and the chat loses every reply. Iris flags the missing pattern before you run the code."
+                            ]
+                        ]
+                    }
+                , agentTab
+                    { panel = fragment
+                        [ agentTab.panel
+                        , DOM.p styleProps.body
+                            [ DOM.text
+                                "Two tools can finish in a different order than they started. The "
+                            , DOM.code styleProps.inlineCode "CallId"
+                            , DOM.text " connects each result to the right tool call."
+                            ]
+                        ]
+                    }
+                ]
+            }
+        ]
     , rule
     , DOM.section
         { id: "output"
@@ -456,6 +743,8 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
     , DOM.span styleProps.arrow (element Icon.arrowRight { "aria-hidden": true, focusable: false })
     ]
   hints = renderHint styleProps.binding.className styleProps.tooltip.className
+  file filename code highlight annotation = CodeBlock.codeTab (hints filename code) annotation
+    (block CodeBlock.PureScript filename code highlight)
   block language filename code highlight =
     { code
     , filename

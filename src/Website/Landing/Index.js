@@ -8,9 +8,13 @@ import point from "#src/Website/Landing/Example/Point.purs?raw";
 import pointJS from "#output/Website.Landing.Example.Point/index.js?raw";
 import factorial from "#src/Website/Landing/Example/Factorial.purs?raw";
 import factorialJS from "#output/Website.Landing.Example.Factorial/index.js?raw";
+import hovers from "#src/Website/Landing/Example/hovers.json";
+export const handlerExample = hovers["Handler.purs"];
+export const agentSource = hovers["Agent.purs"].source;
 const definition = (source, prefix) => source.split(/\r?\n\r?\n/).find(part => part.startsWith(prefix));
 export const logSource = definition(consoleJS, "export const log =");
 export const intDivSource = definition(runtimeJS, "export function intDiv(");
+export { default as chatScroll } from "simplebar-react";
 export { renderHint } from "#src/Website/Landing/TypeHint.jsx";
 export { default as healthSource } from "#src/Website/Landing/Example/Health.purs?raw";
 
@@ -23,6 +27,104 @@ export const examples = {
   nonZero: compiled(nonZero, nonZeroJS),
   point: compiled(point, pointJS),
   factorial: compiled(factorial, factorialJS),
+};
+
+export const observeChat = ref => () => {
+  const log = ref.current.querySelector('[role="log"]');
+  const pane = log.closest('.simplebar-content-wrapper');
+  const update = () => {
+    pane.toggleAttribute('data-above', pane.scrollTop > 1);
+    pane.toggleAttribute('data-below', pane.scrollTop + pane.clientHeight < pane.scrollHeight - 1);
+  };
+  const reveal = ({ target }) => {
+    if (!target.open) return;
+    const row = target.getBoundingClientRect();
+    const frame = pane.getBoundingClientRect();
+    pane.scrollTop += Math.min(row.top - frame.top - 16, Math.max(0, row.bottom - frame.bottom + 16));
+  };
+  const observer = new ResizeObserver(update);
+  observer.observe(log);
+  observer.observe(pane);
+  pane.addEventListener('scroll', update);
+  log.addEventListener('toggle', reveal, true);
+  return () => {
+    observer.disconnect();
+    pane.removeEventListener('scroll', update);
+    log.removeEventListener('toggle', reveal, true);
+  };
+};
+
+export const followChat = ref => () => {
+  const pane = ref.current.querySelector('.simplebar-content-wrapper');
+  pane.scrollTop = pane.scrollHeight;
+};
+
+export const autoplay = ref => steps => setMissing => () => {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  if (reduced.matches || !steps.length) return () => {};
+  const panel = ref.current;
+  const section = panel.closest("section");
+  const pane = panel.querySelector(".simplebar-content-wrapper");
+  const message = section.querySelector('[role="tabpanel"] pre code').children[handlerExample.branches.reply - 1];
+  let exit;
+  let restoreTimer;
+  const restore = () => {
+    setMissing(false)();
+    restoreTimer = undefined;
+  };
+  const preview = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) {
+      exit?.cancel();
+      return;
+    }
+    exit = message.animate(
+      [{ transform: "translateX(0)", opacity: 1 }, { transform: "translateX(-70%)", opacity: 0 }],
+      { delay: 1800, duration: 360, easing: "ease-in" },
+    );
+    exit.onfinish = () => {
+      preview.disconnect();
+      setMissing(true)();
+      restoreTimer = setTimeout(restore, 3200);
+    };
+  }, { rootMargin: "0px 0px -80px" });
+  const onWheel = () => {
+    if (pane.scrollHeight > pane.clientHeight) stop();
+  };
+  let timer;
+  let position = 0;
+  const observer = new IntersectionObserver(([entry]) => {
+    clearTimeout(timer);
+    if (entry.intersectionRatio < 0.6) return;
+    const tick = () => {
+      if (!restoreTimer) steps[position++]();
+      if (position === steps.length) return stop();
+      timer = setTimeout(tick, 2200);
+    };
+    timer = setTimeout(tick, 1100);
+  }, { threshold: 0.6 });
+  const stop = () => {
+    clearTimeout(timer);
+    observer.disconnect();
+    preview.disconnect();
+    exit?.cancel();
+    if (restoreTimer) {
+      clearTimeout(restoreTimer);
+      restore();
+    }
+    section.removeEventListener("pointerdown", stop);
+    section.removeEventListener("focusin", stop);
+    section.removeEventListener("click", stop);
+    pane.removeEventListener("wheel", onWheel);
+    reduced.removeEventListener("change", stop);
+  };
+  preview.observe(message);
+  observer.observe(panel);
+  section.addEventListener("pointerdown", stop);
+  section.addEventListener("focusin", stop);
+  section.addEventListener("click", stop);
+  pane.addEventListener("wheel", onWheel, { passive: true });
+  reduced.addEventListener("change", stop);
+  return stop;
 };
 
 export const enableCopyEditing = () => {
