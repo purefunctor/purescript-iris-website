@@ -10,6 +10,7 @@ styles = StyleX.create
           StyleX.conditionalValue "stable" [ StyleX.conditionalCase breakpoints.upTo800 "auto" ]
       , colorScheme: "light"
       , overscrollBehaviorY: "none"
+      , scrollPaddingTop: 0
       , "--icon-button-radius": "999px"
       , "--window-radius": "22px"
       , "--code-inset": "7px"

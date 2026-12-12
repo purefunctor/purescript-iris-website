@@ -1,5 +1,6 @@
 ---
 import "#src/global.css";
+import * as SiteNav from "#output/Website.Components.SiteNav/index.js";
 import * as Layout from "#output/Website.SiteLayout/index.js";
 import { layerOrder, pressableStyle, pressableStyleId } from "#src/lib/inlineStyles.ts";
 import displayFont from "inter-ui/variable-latin/InterVariable-subset.woff2?url";
@@ -66,6 +67,7 @@ const imageUrl = new URL(image, Astro.site!);
     <slot name="head" />
   </head>
   <body>
+    {!application && <SiteNav.component documentation={Astro.url.pathname.startsWith("/docs/")} />}
     <slot />
   </body>
 </html>

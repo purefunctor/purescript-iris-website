@@ -67,7 +67,8 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
   Hooks.useEffectOnce enableCopyEditing
   let
     rule = DOM.hr styleProps.rule
-  pure $ DOM.main ContentShell.contentShell $ DOM.div styleProps.page
+    content = { className: ContentShell.contentShell.className, id: "content", tabIndex: -1 }
+  pure $ DOM.main content $ DOM.div styleProps.page
     [ Hero.hero
     , element Specs.component {}
     , output

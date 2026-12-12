@@ -11,7 +11,6 @@ import React.Basic (JSX, ReactComponent, element, fragment)
 import Website.Breakpoints (breakpoints)
 import Website.Components.Icon as Icon
 import Website.Components.NavigationLink as NavigationLink
-import Website.Components.SiteNav as SiteNav
 import Yoga.React.DOM as DOM
 
 data Page = GettingStarted | Installation | LanguageServer | Formatting | ModuleMetadata
@@ -88,13 +87,6 @@ fadeOut = StyleX.keyframes { from: { opacity: 1 }, to: { opacity: 0 } }
 
 styles = StyleX.create
   { page: { fontSize: 16, lineHeight: 1.75, color: "var(--text-secondary)" }
-  , headerLinks:
-      { display: "flex"
-      , alignSelf: "stretch"
-      , flexShrink: 0
-      , marginInlineStart: "auto"
-      , marginInlineEnd: -16
-      }
   , layout:
       { display: "grid"
       , gridTemplateColumns:
@@ -108,8 +100,8 @@ styles = StyleX.create
       { display:
           StyleX.conditionalValue "block" [ StyleX.conditionalCase breakpoints.upTo720 "none" ]
       , position: "sticky"
-      , top: "var(--nav-height)"
-      , height: "calc(100dvh - var(--nav-height))"
+      , top: 0
+      , height: "100dvh"
       , overflowY: "auto"
       , backgroundColor: "var(--granite-900)"
       , paddingInline: "calc(var(--gutter) - 12px)"
@@ -125,7 +117,7 @@ styles = StyleX.create
       { display:
           StyleX.conditionalValue "none" [ StyleX.conditionalCase breakpoints.upTo1160 "flex" ]
       , position: "sticky"
-      , top: "var(--nav-height)"
+      , top: 0
       , zIndex: 15
       , height: 48
       , backgroundColor: "var(--granite-900)"
@@ -180,7 +172,7 @@ styles = StyleX.create
       , animationName: { default: "none", "[data-entering]": fadeIn, "[data-exiting]": fadeOut }
       , animationDuration: { default: "140ms", "@media (prefers-reduced-motion: reduce)": "0ms" }
       }
-  , pagesPopover: { height: "calc(100dvh - var(--nav-height) - 48px)" }
+  , pagesPopover: { height: "calc(100dvh - 48px)" }
   , popoverDialog:
       { paddingInline: "calc(" <> articleGutter <> " - 12px)"
       , paddingBlockStart: 8
@@ -348,33 +340,13 @@ styles = StyleX.create
       , marginBlockEnd: 20
       }
   , body: { display: "flex", flexDirection: "column", gap: 18 }
-  , skip:
-      { position: "fixed"
-      , top: { default: "-100px", ":focus": "12px" }
-      , left: 24
-      , backgroundColor: "var(--surface-2)"
-      , padding: 12
-      , color: "var(--text-primary)"
-      , zIndex: 30
-      }
   }
 
 styleProps = StyleX.recordProps styles
 
 documentation :: { page :: Page, intro :: Array JSX, sections :: Array Section } -> JSX
 documentation { page, intro, sections } = DOM.div styleProps.page
-  [ DOM.a { className: styleProps.skip.className, href: "#content" } "Skip to content"
-  , SiteNav.siteHeader { contained: false }
-      [ DOM.nav { className: styleProps.headerLinks.className, "aria-label": "Site" }
-          [ SiteNav.headerLink { href: "/playground/", label: "Playground", current: false }
-          , SiteNav.headerLink
-              { href: "https://github.com/purefunctor/purescript-iris"
-              , label: "GitHub"
-              , current: false
-              }
-          ]
-      ]
-  , DOM.div styleProps.layout
+  [ DOM.div styleProps.layout
       [ DOM.aside styleProps.rail pageNavigation
       , DOM.div styleProps.column
           [ element navigationBarImpl
