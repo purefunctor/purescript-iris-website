@@ -77,18 +77,17 @@ foreign import navigationBarImpl ::
     }
 
 articleGutter :: String
-articleGutter = "clamp(24px, 4.5vw, 72px)"
-
-articleMeasure :: String
-articleMeasure = "72ch"
+articleGutter = "max(clamp(24px, 4vw, 48px), (100% - 42rem) / 2)"
 
 fadeIn = StyleX.keyframes { from: { opacity: 0 }, to: { opacity: 1 } }
 fadeOut = StyleX.keyframes { from: { opacity: 1 }, to: { opacity: 0 } }
 
 styles = StyleX.create
-  { page: { fontSize: 16, lineHeight: 1.75, color: "var(--text-secondary)" }
-  , layout:
-      { display: "grid"
+  { layout:
+      { color: "var(--text-secondary)"
+      , display: "grid"
+      , marginInline: "auto"
+      , maxWidth: "var(--container-wide)"
       , gridTemplateColumns:
           StyleX.conditionalValue "var(--rail-width) minmax(0, 1fr) var(--rail-width)"
             [ StyleX.conditionalCase breakpoints.above720To1160 "var(--rail-width) minmax(0, 1fr)"
@@ -103,16 +102,24 @@ styles = StyleX.create
       , top: 0
       , height: "100dvh"
       , overflowY: "auto"
-      , backgroundColor: "var(--granite-900)"
+      , scrollbarWidth: "thin"
       , paddingInline: "calc(var(--gutter) - 12px)"
-      , paddingBlockStart: 64
+      , paddingBlockStart: 48
       , paddingBlockEnd: 32
       }
   , sectionRail:
       { display:
           StyleX.conditionalValue "block" [ StyleX.conditionalCase breakpoints.upTo1160 "none" ]
       }
-  , column: { minWidth: 0 }
+  , column:
+      { minWidth: 0
+      , borderInlineColor: "var(--border-default)"
+      , borderInlineStyle: "solid"
+      , borderInlineStartWidth:
+          StyleX.conditionalValue 1 [ StyleX.conditionalCase breakpoints.upTo720 0 ]
+      , borderInlineEndWidth:
+          StyleX.conditionalValue 1 [ StyleX.conditionalCase breakpoints.upTo1160 0 ]
+      }
   , bar:
       { display:
           StyleX.conditionalValue "none" [ StyleX.conditionalCase breakpoints.upTo1160 "flex" ]
@@ -121,6 +128,9 @@ styles = StyleX.create
       , zIndex: 15
       , height: 48
       , backgroundColor: "var(--granite-900)"
+      , borderBlockEndColor: "var(--border-default)"
+      , borderBlockEndStyle: "solid"
+      , borderBlockEndWidth: 1
       }
   , trigger:
       { display: "flex"
@@ -128,9 +138,13 @@ styles = StyleX.create
       , gap: 12
       , height: "100%"
       , paddingInline: 16
-      , backgroundColor: { default: "transparent", ":hover": "var(--surface-1)" }
+      , backgroundColor:
+          { default: "transparent"
+          , ":hover": "var(--surface-2)"
+          , "[aria-expanded=true]": "var(--surface-2)"
+          }
       , color: "var(--text-primary)"
-      , cursor: "default"
+      , cursor: "pointer"
       , fontSize: 14
       , textAlign: "start"
       , outlineColor: "var(--focus-ring)"
@@ -142,12 +156,17 @@ styles = StyleX.create
       , flexShrink: 0
       , gap: 8
       , paddingInlineStart: articleGutter
-      , borderInlineEndColor: "var(--border-subtle)"
+      , borderInlineEndColor: "var(--border-default)"
       , borderInlineEndStyle: "solid"
       , borderInlineEndWidth: 1
       }
   , sectionsTrigger:
-      { flexGrow: 1
+      { display: "grid"
+      , gridTemplateColumns: StyleX.conditionalValue "auto minmax(0, 1fr) auto"
+          [ StyleX.conditionalCase breakpoints.upTo480 "minmax(0, 1fr) auto" ]
+      , alignContent: "center"
+      , rowGap: 0
+      , flexGrow: 1
       , minWidth: 0
       , paddingInlineStart: StyleX.conditionalValue articleGutter
           [ StyleX.conditionalCase breakpoints.upTo720 "16px" ]
@@ -156,59 +175,70 @@ styles = StyleX.create
   , barLabel: { flexShrink: 0, fontWeight: 600 }
   , barCurrent:
       { minWidth: 0
+      , fontSize: StyleX.conditionalValue 14 [ StyleX.conditionalCase breakpoints.upTo480 12 ]
       , overflow: "hidden"
       , textOverflow: "ellipsis"
       , whiteSpace: "nowrap"
       , color: "var(--text-tertiary)"
       }
   , barIcon: { flexShrink: 0, fontSize: 16, color: "var(--text-tertiary)" }
-  , chevron: { marginInlineStart: "auto" }
+  , chevron: { gridColumnStart: -2, gridRowStart: 1, gridRowEnd: 3 }
   , popover:
       { width: "var(--trigger-width)"
       , overflowY: "auto"
       , backgroundColor: "var(--granite-900)"
-      , boxShadow: "0 28px 40px -20px oklch(0% 0 0 / 70%)"
+      , borderBlockEndColor: "var(--border-default)"
+      , borderBlockEndStyle: "solid"
+      , borderBlockEndWidth: 1
+      , boxShadow: "0 8px 20px #38163212"
       , outline: "none"
       , animationName: { default: "none", "[data-entering]": fadeIn, "[data-exiting]": fadeOut }
       , animationDuration: { default: "140ms", "@media (prefers-reduced-motion: reduce)": "0ms" }
       }
   , pagesPopover: { height: "calc(100dvh - 48px)" }
   , popoverDialog:
-      { paddingInline: "calc(" <> articleGutter <> " - 12px)"
-      , paddingBlockStart: 8
-      , paddingBlockEnd: 16
-      , outline: "none"
-      }
+      { paddingInline: "calc(" <> articleGutter <> " - 12px)", paddingBlock: 20, outline: "none" }
   , label:
-      { fontSize: 13
-      , fontWeight: 600
+      { fontSize: 15
+      , fontWeight: 650
+      , letterSpacing: "-0.015em"
       , color: "var(--text-primary)"
       , paddingInline: 12
       , marginBlockEnd: 10
       }
-  , links: { display: "flex", flexDirection: "column", gap: 2, marginBlockEnd: 32 }
+  , pagesLabel:
+      { display:
+          StyleX.conditionalValue "block" [ StyleX.conditionalCase breakpoints.upTo720 "none" ]
+      }
+  , links: { display: "flex", flexDirection: "column", gap: 2 }
+  , resources:
+      { marginInline: 12
+      , paddingInline: 0
+      , marginBlockStart: 24
+      , paddingBlockStart: 24
+      , borderBlockStartColor: "var(--border-default)"
+      , borderBlockStartStyle: "solid"
+      , borderBlockStartWidth: 1
+      }
   , link:
       { position: "relative"
       , isolation: "isolate"
-      , backgroundColor: { default: "transparent", ":hover": "var(--surface-1)" }
+      , overflow: "hidden"
+      , borderRadius: 14
+      , cornerShape: "squircle"
+      , backgroundColor: { default: "transparent", ":hover": "var(--surface-2)" }
       , color: { default: "var(--text-secondary)", ":hover": "var(--text-primary)" }
-      , cursor: "default"
+      , cursor: "pointer"
       , display: "flex"
-      , alignItems: "center"
-      , justifyContent: "space-between"
-      , gap: 10
-      , paddingBlock: 7
+      , paddingBlock: StyleX.conditionalValue 8 [ StyleX.conditionalCase breakpoints.upTo720 12 ]
       , paddingInline: 12
       , fontSize: 14
-      , lineHeight: 1.5
+      , lineHeight: 1.4
       , textDecoration: "none"
       , outlineColor: "var(--focus-ring)"
       }
   , current:
-      { backgroundColor: "var(--surface-1)"
-      , boxShadow: "inset 2px 0 0 var(--accent)"
-      , color: "var(--text-primary)"
-      }
+      { backgroundColor: "var(--syn-highlight)", color: "var(--accent-text)", fontWeight: 600 }
   , pageLabel: { alignItems: "baseline", display: "flex", gap: 12 }
   , pageNumber:
       { color: "var(--text-tertiary)"
@@ -216,24 +246,7 @@ styles = StyleX.create
       , fontSize: 11
       , fontVariantNumeric: "tabular-nums"
       }
-  , currentNumber:
-      { color: "var(--signal-300)"
-      , textShadow: "0 0 10px oklch(from var(--signal-400) l c h / 70%)"
-      }
-  , eyebrow:
-      { alignItems: "center"
-      , color: "var(--text-secondary)"
-      , display: "flex"
-      , fontFamily: "var(--font-mono)"
-      , fontSize: 12
-      , gap: 10
-      , letterSpacing: "0.06em"
-      , lineHeight: 1
-      , marginBlockEnd: 20
-      , textTransform: "uppercase"
-      }
-  , led:
-      { backgroundColor: "var(--accent)", boxShadow: "0 0 10px var(--accent)", height: 6, width: 6 }
+  , currentNumber: { color: "inherit" }
   , anchorMark:
       { color: "var(--accent-text)"
       , fontWeight: 400
@@ -250,32 +263,33 @@ styles = StyleX.create
       , transitionProperty: "opacity"
       }
   , pager:
-      { borderBlockStartColor: "var(--border-subtle)"
+      { borderBlockStartColor: "var(--border-default)"
       , borderBlockStartStyle: "solid"
       , borderBlockStartWidth: 1
       , display: "grid"
       , gap: 16
       , gridTemplateColumns: StyleX.conditionalValue "repeat(2, minmax(0, 1fr))"
           [ StyleX.conditionalCase breakpoints.upTo480 "minmax(0, 1fr)" ]
-      , marginBlockStart: 64
-      , paddingBlockStart: 32
+      , paddingBlockStart: 24
       }
   , pagerLink:
-      { backgroundColor: { default: "var(--granite-900)", ":hover": "var(--surface-1)" }
-      , borderColor: { default: "var(--border-subtle)", ":hover": "var(--border-strong)" }
+      { backgroundColor: { default: "var(--surface-1)", ":hover": "var(--surface-2)" }
+      , borderColor: "var(--border-default)"
       , borderStyle: "solid"
       , borderWidth: 1
-      , boxShadow: "inset 0 1px 0 var(--glass-highlight)"
+      , borderRadius: "var(--window-radius)"
+      , cornerShape: "squircle"
+      , boxShadow: { default: "var(--raised)", ":active": "var(--pressed)" }
       , color: "var(--text-primary)"
       , display: "flex"
       , flexDirection: "column"
-      , gap: 6
+      , gap: 4
       , outlineColor: "var(--focus-ring)"
       , paddingBlock: 18
       , paddingInline: 20
       , textDecoration: "none"
       , transitionDuration: "140ms"
-      , transitionProperty: "background-color, border-color"
+      , transitionProperty: "background-color"
       }
   , nextLink:
       { alignItems: "flex-end"
@@ -286,103 +300,98 @@ styles = StyleX.create
   , onlyLink: { gridColumnEnd: -1, gridColumnStart: 1 }
   , pagerLabel:
       { alignItems: "center"
-      , color: "var(--text-tertiary)"
+      , color: "var(--accent-text)"
       , display: "flex"
       , gap: 8
-      , fontFamily: "var(--font-mono)"
-      , fontSize: 11
-      , letterSpacing: "0.06em"
-      , textTransform: "uppercase"
+      , fontSize: 14
+      , fontWeight: 500
       }
-  , pagerArrow: { color: "var(--accent-text)", display: "inline-flex", fontSize: 13 }
+  , pagerArrow: { display: "inline-flex", fontSize: 15 }
   , backArrow: { transform: "rotate(180deg)" }
   , pagerTitle: { fontSize: "1.125em", fontWeight: 600, letterSpacing: "-0.02em" }
   , resourceIcon:
       { display: "inline-flex", flexShrink: 0, fontSize: 11, color: "var(--text-tertiary)" }
   , article:
-      { marginInline: "auto"
-      , maxWidth: "calc(" <> articleMeasure <> " + 2 * " <> articleGutter <> ")"
-      , paddingInline: articleGutter
-      , fontSize: "clamp(16px, 0.25vw + 12.4px, 18px)"
+      { paddingInline: articleGutter
+      , fontSize: "clamp(16px, 1.35vw, 17px)"
+      , lineHeight: 1.65
+      , textWrap: "pretty"
       , paddingBlockStart:
-          StyleX.conditionalValue 56 [ StyleX.conditionalCase breakpoints.upTo720 32 ]
+          StyleX.conditionalValue 40 [ StyleX.conditionalCase breakpoints.upTo720 32 ]
       , paddingBlockEnd: 80
+      , scrollMarginTop:
+          StyleX.conditionalValue 0 [ StyleX.conditionalCase breakpoints.upTo1160 48 ]
       }
   , title:
-      { fontSize: "clamp(38px, 4vw, 54px)"
+      { fontSize: "clamp(34px, 4.4vw, 54px)"
       , color: "var(--text-primary)"
-      , fontWeight: 650
-      , letterSpacing: "-0.045em"
+      , fontWeight: 600
+      , fontVariationSettings: "'opsz' 32"
+      , letterSpacing: "-0.025em"
       , lineHeight: 1.1
       , marginBlockEnd: 20
       }
   , intro:
-      { borderBlockEndColor: "var(--border-subtle)"
+      { borderBlockEndColor: "var(--border-default)"
       , borderBlockEndStyle: "solid"
       , borderBlockEndWidth: 1
       , display: "flex"
       , flexDirection: "column"
-      , gap: 18
-      , marginBlockEnd: 48
-      , paddingBlockEnd: 40
+      , gap: 16
+      , marginBlockEnd: 32
+      , paddingBlockEnd: 32
       }
   , section:
-      { marginBlockEnd: 48
+      { marginBlockEnd: 40
       , scrollMarginTop:
           StyleX.conditionalValue 32 [ StyleX.conditionalCase breakpoints.upTo1160 80 ]
       }
   , heading:
-      { fontSize: "1.5625em"
+      { fontSize: "clamp(24px, 2.4vw, 30px)"
       , color: "var(--text-primary)"
       , fontWeight: 600
+      , fontVariationSettings: "'opsz' 32"
       , letterSpacing: "-0.025em"
-      , lineHeight: 1.25
-      , marginBlockEnd: 20
+      , lineHeight: 1.2
+      , marginBlockEnd: 16
       }
-  , body: { display: "flex", flexDirection: "column", gap: 18 }
+  , body: { display: "flex", flexDirection: "column", gap: 16 }
   }
 
 styleProps = StyleX.recordProps styles
 
 documentation :: { page :: Page, intro :: Array JSX, sections :: Array Section } -> JSX
-documentation { page, intro, sections } = DOM.div styleProps.page
-  [ DOM.div styleProps.layout
-      [ DOM.aside styleProps.rail pageNavigation
-      , DOM.div styleProps.column
-          [ element navigationBarImpl
-              { sections: sectionLinks
-              , links
-              , pages: pageNavigation
-              , classes:
-                  { bar: styleProps.bar.className
-                  , pagesTrigger: (StyleX.props [ styles.trigger, styles.pagesTrigger ]).className
-                  , pagesIcon: styleProps.barIcon.className
-                  , sectionsTrigger:
-                      (StyleX.props [ styles.trigger, styles.sectionsTrigger ]).className
-                  , label: styleProps.barLabel.className
-                  , current: styleProps.barCurrent.className
-                  , chevron: (StyleX.props [ styles.barIcon, styles.chevron ]).className
-                  , popover: styleProps.popover.className
-                  , pagesPopover: (StyleX.props [ styles.popover, styles.pagesPopover ]).className
-                  , dialog: styleProps.popoverDialog.className
-                  }
+documentation { page, intro, sections } = DOM.div styleProps.layout
+  [ DOM.aside styleProps.rail pageNavigation
+  , DOM.div styleProps.column
+      [ element navigationBarImpl
+          { sections: sectionLinks
+          , links
+          , pages: pageNavigation
+          , classes:
+              { bar: styleProps.bar.className
+              , pagesTrigger: (StyleX.props [ styles.trigger, styles.pagesTrigger ]).className
+              , pagesIcon: styleProps.barIcon.className
+              , sectionsTrigger: (StyleX.props [ styles.trigger, styles.sectionsTrigger ]).className
+              , label: styleProps.barLabel.className
+              , current: styleProps.barCurrent.className
+              , chevron: (StyleX.props [ styles.barIcon, styles.chevron ]).className
+              , popover: styleProps.popover.className
+              , pagesPopover: (StyleX.props [ styles.popover, styles.pagesPopover ]).className
+              , dialog: styleProps.popoverDialog.className
               }
-          , DOM.main { className: styleProps.article.className, id: "content", tabIndex: -1 }
-              [ DOM.p styleProps.eyebrow
-                  [ DOM.span { className: styleProps.led.className, "aria-hidden": true } []
-                  , DOM.span {} "Documentation"
-                  ]
-              , DOM.h1 styleProps.title (pageTitle page)
-              , DOM.div styleProps.intro intro
-              , DOM.div {} (map section sections)
-              , pager
-              ]
+          }
+      , DOM.main { className: styleProps.article.className, id: "content", tabIndex: -1 }
+          [ DOM.h1 styleProps.title (pageTitle page)
+          , DOM.div styleProps.intro intro
+          , DOM.div {} (map section sections)
+          , pager
           ]
-      , DOM.aside (StyleX.props [ styles.rail, styles.sectionRail ])
-          [ DOM.nav { "aria-label": "On this page" }
-              [ DOM.p styleProps.label "On this page"
-              , element sectionNavigationImpl { sections: sectionLinks, links }
-              ]
+      ]
+  , DOM.aside (StyleX.props [ styles.rail, styles.sectionRail ])
+      [ DOM.nav { "aria-label": "On this page" }
+          [ DOM.p styleProps.label "On this page"
+          , element sectionNavigationImpl { sections: sectionLinks, links }
           ]
       ]
   ]
@@ -396,9 +405,9 @@ documentation { page, intro, sections } = DOM.div styleProps.page
     , contentClassName: NavigationLink.classNames.content
     }
   pageNavigation = DOM.nav { "aria-label": "Documentation" }
-    [ DOM.p styleProps.label "Pages"
+    [ DOM.p (StyleX.props [ styles.label, styles.pagesLabel ]) "Pages"
     , DOM.div styleProps.links (map pageLink pages)
-    , DOM.p styleProps.label "Resources"
+    , DOM.p (StyleX.props [ styles.label, styles.resources ]) "Resources"
     , resources
     ]
   pageLink entry = NavigationLink.navigationLink

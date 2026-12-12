@@ -17,6 +17,8 @@ styles = StyleX.create
       , borderColor: "var(--border-subtle)"
       , borderStyle: "solid"
       , borderWidth: 1
+      , borderRadius: "var(--window-radius)"
+      , cornerShape: "squircle"
       , minWidth: 0
       , overflow: "hidden"
       }
@@ -24,27 +26,27 @@ styles = StyleX.create
       { display: "flex"
       , alignItems: "center"
       , gap: 8
-      , height: 38
+      , height: "calc(29px + 2 * var(--code-inset))"
       , paddingInlineStart: 14
-      , paddingInlineEnd: 8
+      , paddingInlineEnd: "var(--code-inset)"
       , borderBlockEndColor: "var(--border-subtle)"
       , borderBlockEndStyle: "solid"
       , borderBlockEndWidth: 1
       }
   , icon: { display: "inline-flex", color: "var(--text-tertiary)", fontSize: 12 }
   , title:
-      { flexGrow: 1, fontFamily: "var(--font-sans)", fontSize: 13, color: "var(--text-secondary)" }
+      { flexGrow: 1, fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--text-secondary)" }
   , pre:
       { fontFamily: "var(--font-mono)"
       , fontSize: 13
-      , lineHeight: 1.7
-      , paddingBlock: 16
+      , lineHeight: 1.62
+      , paddingBlock: 14
       , paddingInline: 18
       , margin: 0
       , whiteSpace: "pre-wrap"
       , overflowWrap: "anywhere"
       }
-  , entry: { display: "block", marginBlockEnd: 8 }
+  , entries: { display: "grid", gap: 8 }
   , command: { display: "flex", gap: 10, color: "var(--syn-text)" }
   , prompt: { color: "var(--accent-text)", flexShrink: 0, userSelect: "none" }
   , input: { minWidth: 0 }
@@ -65,10 +67,10 @@ terminal entries = DOM.figure styleProps.root
           , text: joinWith "\n" (map _.command entries)
           }
       ]
-  , DOM.pre styleProps.pre (DOM.code {} (map entry entries))
+  , DOM.pre styleProps.pre (DOM.code styleProps.entries (map entry entries))
   ]
   where
-  entry { command, output } = DOM.span styleProps.entry
+  entry { command, output } = DOM.span {}
     [ DOM.span styleProps.command
         [ DOM.span { className: styleProps.prompt.className, "aria-hidden": true } "$"
         , DOM.span styleProps.input command

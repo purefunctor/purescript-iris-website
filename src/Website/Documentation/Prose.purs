@@ -7,27 +7,29 @@ import Yoga.React.DOM as DOM
 styles = StyleX.create
   { inlineCode:
       { fontFamily: "var(--font-mono)"
-      , fontSize: "0.86em"
+      , fontSize: "0.88em"
+      , fontWeight: 500
+      , letterSpacing: "-0.025em"
       , color: "var(--text-primary)"
-      , backgroundColor: "var(--surface-1)"
-      , paddingInline: 5
-      , paddingBlock: 2
+      , overflowWrap: "anywhere"
       }
   , list: { paddingInlineStart: 22, display: "flex", flexDirection: "column", gap: 10 }
   , link:
-      { color: { default: "var(--accent-text)", ":hover": "var(--signal-200)" }
+      { color: { default: "var(--accent-text)", ":hover": "var(--text-primary)" }
+      , textDecorationThickness: 1
       , textUnderlineOffset: 4
       , outlineColor: "var(--focus-ring)"
       }
   , note:
-      { backgroundColor: "var(--surface-1)"
-      , boxShadow: "inset 2px 0 0 var(--accent)"
+      { backgroundColor: "var(--accent-soft)"
+      , borderRadius: "var(--window-radius)"
+      , cornerShape: "squircle"
       , display: "flex"
       , flexDirection: "column"
       , gap: 12
       , padding: 20
-      , fontSize: "0.875em"
-      , lineHeight: 1.7
+      , fontSize: "0.94em"
+      , lineHeight: 1.6
       , color: "var(--text-secondary)"
       }
   }
