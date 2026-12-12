@@ -2,10 +2,12 @@ module Website.Landing.Index (component) where
 
 import Prelude
 
+import Data.Tuple.Nested ((/\))
 import Effect (Effect)
 import Effect.Unsafe (unsafePerformEffect)
 import Iris.StyleX as StyleX
 import React.Basic (ReactComponent, element)
+import React.Basic.Events (handler_)
 import React.Basic.Hooks as Hooks
 import Website.Breakpoints (breakpoints)
 import Website.Components.ContentShell as ContentShell
@@ -13,6 +15,7 @@ import Website.Components.Icon as Icon
 import Website.Landing.Benchmarks as Benchmarks
 import Website.Landing.Hero as Hero
 import Website.Landing.Output (output)
+import Website.Landing.QueryGraph as QueryGraph
 import Website.Landing.Terminal as Terminal
 import Yoga.React.DOM as DOM
 
@@ -51,6 +54,36 @@ styles = StyleX.create
       , fontWeight: 500
       , letterSpacing: "-0.025em"
       , color: "var(--text-primary)"
+      }
+  , bar:
+      { display: "flex"
+      , alignItems: "center"
+      , justifyContent: "space-between"
+      , flexWrap: "wrap"
+      , gap: 18
+      }
+  , buttons:
+      { display: "flex"
+      , padding: 4
+      , borderRadius: "var(--window-radius)"
+      , cornerShape: "squircle"
+      , gap: 3
+      , backgroundColor: "var(--surface-2)"
+      , boxShadow: "var(--pressed)"
+      }
+  , button:
+      { cursor: "default"
+      , fontSize: "clamp(12px, 1.2vw, 15px)"
+      , fontWeight: 550
+      , borderRadius: 999
+      , cornerShape: "squircle"
+      , paddingBlock: 7
+      , paddingInline: "clamp(6px, 1.2vw, 16px)"
+      , color: "var(--text-primary)"
+      , backgroundColor:
+          { default: "transparent", ":hover": "#ffffff88", "[aria-pressed=true]": "white" }
+      , boxShadow:
+          { default: "none", "[aria-pressed=true]": "var(--raised)", ":active": "var(--pressed)" }
       }
   , copy: { display: "grid", alignContent: "start", gap: 18 }
   , window:
@@ -102,9 +135,17 @@ styleProps = StyleX.recordProps styles
 
 component :: ReactComponent {}
 component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks.do
+  edited /\ setEdited <- Hooks.useState true
   Hooks.useEffectOnce enableCopyEditing
   let
     icon glyph = element glyph { "aria-hidden": true, focusable: false }
+    button pressed action label = DOM.button
+      { type: "button"
+      , className: styleProps.button.className
+      , "aria-pressed": pressed
+      , onClick: handler_ action
+      }
+      label
     benchmark id glyph title comparison chart =
       DOM.figure { id, className: styleProps.window.className }
         [ DOM.figcaption styleProps.windowBar
@@ -148,6 +189,27 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
                 Benchmarks.hot
             ]
         , Benchmarks.methodology
+        ]
+    , rule
+    , DOM.section styleProps.section
+        [ DOM.h2 styleProps.title "Inside an incremental build"
+        , DOM.div styleProps.bar
+            [ DOM.p styleProps.body
+                [ DOM.text "Changing "
+                , DOM.code styleProps.inlineCode "pageSize"
+                , DOM.text
+                    " from 10 to 100 leaves the module outline unchanged, so Iris can reuse the resolved names and exports."
+                ]
+            , DOM.div
+                { className: styleProps.buttons.className
+                , role: "group"
+                , "aria-label": "Build to inspect"
+                }
+                [ button (not edited) (setEdited (const false)) "First build"
+                , button edited (setEdited (const true)) "After edit"
+                ]
+            ]
+        , QueryGraph.graph edited
         ]
     , rule
     , DOM.section styleProps.section
