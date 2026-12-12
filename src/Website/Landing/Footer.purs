@@ -52,9 +52,9 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingFooter" \_ ->
     [ DOM.a
         { className: styleProps.wordmark.className
         , href: "#top"
-        , "aria-label": "PureScript :: Iris, back to top"
+        , "aria-label": "PureScript :: IRIS, back to top"
         }
-        "PureScript :: Iris"
+        "PureScript :: IRIS"
     , column "Documentation"
         [ link "Get started" "/docs/getting-started/"
         , link "Installation" "/docs/installation/"

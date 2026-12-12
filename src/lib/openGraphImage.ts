@@ -32,7 +32,7 @@ export async function renderOpenGraphImage(height = 630): Promise<Uint8Array> {
         lineHeight: 0.95,
       },
     },
-      React.createElement("div", { style: { whiteSpace: "pre" } }, banner ? "PureScript :: Iris" : "PureScript\n:: Iris"),
+      React.createElement("div", { style: { whiteSpace: "pre" } }, banner ? "PureScript :: IRIS" : "PureScript\n:: IRIS"),
       React.createElement("img", {
         src: `data:image/png;base64,${mark.toString("base64")}`,
         width: height,
