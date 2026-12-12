@@ -10,10 +10,9 @@ import React.Basic.Hooks as Hooks
 import Website.Breakpoints (breakpoints)
 import Website.Components.ContentShell as ContentShell
 import Website.Components.Icon as Icon
-import Website.Landing.Benchmarks (benchmarks)
+import Website.Landing.Benchmarks as Benchmarks
 import Website.Landing.Hero as Hero
 import Website.Landing.Output (output)
-import Website.Landing.Specs as Specs
 import Website.Landing.Terminal as Terminal
 import Yoga.React.DOM as DOM
 
@@ -54,6 +53,33 @@ styles = StyleX.create
       , color: "var(--text-primary)"
       }
   , copy: { display: "grid", alignContent: "start", gap: 18 }
+  , window:
+      { backgroundColor: "white"
+      , borderStyle: "solid"
+      , borderWidth: 1
+      , borderColor: "var(--border-default)"
+      , borderRadius: "var(--window-radius)"
+      , cornerShape: "squircle"
+      , overflow: "hidden"
+      , boxShadow: "0 1px 2px #38163212, 0 8px 20px #38163208"
+      , fontSize: "clamp(14px, 1.2vw, 16px)"
+      }
+  , windowBar:
+      { display: "flex"
+      , alignItems: "center"
+      , gap: 10
+      , minHeight: 50
+      , padding: "8px 8px 8px 12px"
+      , backgroundImage: "linear-gradient(white, #faf5f8)"
+      , borderBlockEnd: "1px solid var(--border-default)"
+      , fontWeight: 600
+      }
+  , comparison:
+      { marginInlineStart: "auto"
+      , paddingInlineEnd: 6
+      , color: "var(--accent-text)"
+      , fontSize: "clamp(12px, 1.1vw, 14px)"
+      }
   , project:
       { display: "grid"
       , gridTemplateColumns: StyleX.conditionalValue "1fr 2fr auto"
@@ -78,11 +104,17 @@ component :: ReactComponent {}
 component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks.do
   Hooks.useEffectOnce enableCopyEditing
   let
+    icon glyph = element glyph { "aria-hidden": true, focusable: false }
+    benchmark id glyph title comparison chart =
+      DOM.figure { id, className: styleProps.window.className }
+        [ DOM.figcaption styleProps.windowBar
+            [ icon glyph, DOM.text title, DOM.span styleProps.comparison comparison ]
+        , chart
+        ]
     rule = DOM.hr styleProps.rule
     content = { className: ContentShell.contentShell.className, id: "content", tabIndex: -1 }
   pure $ DOM.main content $ DOM.div styleProps.page
     [ Hero.hero
-    , element Specs.component {}
     , output
     , rule
     , DOM.section styleProps.columns
@@ -104,7 +136,19 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
             ]
         , element Terminal.component {}
         ]
-    , benchmarks
+    , rule
+    , DOM.section { id: "benchmarks", className: styleProps.section.className }
+        [ DOM.h2 styleProps.title "Build times"
+        , DOM.p {}
+            "Iris is built for speed. It compiles independent modules in parallel and reuses work across edits."
+        , DOM.div styleProps.columns
+            [ benchmark "benchmarks-cold" Icon.snowflake "Cold build" "12.8× faster than purs"
+                Benchmarks.cold
+            , benchmark "benchmarks-hot" Icon.flame "Hot build" "6.9× faster than purs"
+                Benchmarks.hot
+            ]
+        , Benchmarks.methodology
+        ]
     , rule
     , DOM.section styleProps.section
         [ DOM.h2 styleProps.title "Built with Iris"
