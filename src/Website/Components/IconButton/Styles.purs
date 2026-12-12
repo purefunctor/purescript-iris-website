@@ -5,6 +5,8 @@ import Iris.StyleX as StyleX
 iconButtonStyles = StyleX.create
   { button:
       { alignItems: "center"
+      , borderRadius: "var(--icon-button-radius, 0px)"
+      , cornerShape: "squircle"
       , backgroundColor: { default: "transparent", ":hover": "var(--surface-2)" }
       , color: { default: "var(--text-secondary)", ":hover": "var(--text-primary)" }
       , cursor: "default"
@@ -22,6 +24,8 @@ iconButtonStyles = StyleX.create
   , medium: { fontSize: 13, height: 36, width: 36 }
   , tooltip:
       { backgroundColor: "var(--surface-3)"
+      , borderRadius: "var(--icon-button-radius, 0px)"
+      , cornerShape: "squircle"
       , borderColor: "var(--border-default)"
       , borderStyle: "solid"
       , borderWidth: 1
