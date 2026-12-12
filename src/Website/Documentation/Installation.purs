@@ -35,7 +35,7 @@ sections =
             [ DOM.text
                 "Iris is available for Linux on x86-64 and ARM64, macOS on Intel and Apple silicon, and 64-bit Windows. To install the latest stable release, run the command for your platform:"
             ]
-        , Installation.installation { fill: true }
+        , Installation.installation
         , paragraph
             [ DOM.text "The installer downloads Iris from GitHub and places the "
             , inlineCode "iris"

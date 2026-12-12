@@ -69,7 +69,7 @@ export function installationImpl({
         </a>
       </div>
       {platforms.map(({ id, prompt, command }) => (
-        <TabPanel className={panelClassName} id={id} key={id}>
+        <TabPanel className={panelClassName} id={id} key={id} shouldForceMount>
           <code className={commandClassName}><span aria-hidden="true" className={promptClassName}>{prompt} </span>{command}</code>
           {copyButton(command)}
         </TabPanel>

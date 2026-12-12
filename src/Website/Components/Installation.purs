@@ -23,8 +23,31 @@ foreign import installationImpl ::
 
 styles = StyleX.create
   { root:
-      { display: "flex", flexDirection: "column", gap: 8, maxWidth: "100%", width: "fit-content" }
-  , fill: { width: "100%" }
+      { display: "grid"
+      , gridTemplateColumns: "minmax(0, 1fr)"
+      , gap: 8
+      , width: "100%"
+      , containerType: "inline-size"
+      , containerName: "install"
+      }
+  , switcher:
+      { padding: 3
+      , boxShadow: "var(--pressed)"
+      , backgroundColor: "var(--surface-2)"
+      , borderRadius: 999
+      , cornerShape: "squircle"
+      }
+  , choice:
+      { borderRadius: 999
+      , cornerShape: "squircle"
+      , paddingInline: { default: 8, "@container install (max-width: 312px)": 5 }
+      , fontSize: { default: 13, "@container install (max-width: 312px)": 12 }
+      , boxShadow:
+          { default: "none"
+          , "[data-selected]": "var(--raised)"
+          , ":focus-visible": "var(--shadow-focus)"
+          }
+      }
   , header:
       { alignItems: "center"
       , display: "flex"
@@ -34,9 +57,8 @@ styles = StyleX.create
       }
   , source:
       { alignItems: "center"
-      , backgroundColor: { default: "var(--glass-fill)", ":hover": "var(--glass-fill-strong)" }
       , color: { default: "var(--text-tertiary)", ":hover": "var(--text-primary)" }
-      , cursor: "default"
+      , cursor: "pointer"
       , display: "inline-flex"
       , flexShrink: 0
       , fontFamily: "var(--font-sans)"
@@ -48,36 +70,41 @@ styles = StyleX.create
       , boxShadow: { default: "none", ":focus-visible": "var(--shadow-focus)" }
       , outline: { default: "revert", ":focus-visible": "none" }
       , paddingBlock: 7
-      , paddingInline: 10
-      , textDecoration: "none"
+      , paddingInline: 2
+      , textDecoration: "underline"
+      , textUnderlineOffset: 3
       , transitionDuration: "140ms"
-      , transitionProperty: "background-color, color"
+      , transitionProperty: "color"
       , transitionTimingFunction: "var(--ease-out)"
       , whiteSpace: "nowrap"
       }
-  , sourceIcon: { flexShrink: 0, fontSize: 11 }
+  , sourceIcon:
+      { flexShrink: 0, fontSize: 11, display: { "@container install (max-width: 312px)": "none" } }
   , system: { alignItems: "center", display: "inline-flex", gap: 6 }
-  , icon: { flexShrink: 0, fontSize: 11 }
+  , icon:
+      { flexShrink: 0, fontSize: 11, display: { "@container install (max-width: 364px)": "none" } }
   , panel:
-      { "WebkitBackdropFilter": "blur(12px)"
-      , alignItems: "center"
-      , backdropFilter: "blur(12px)"
-      , backgroundColor: "var(--glass-fill)"
-      , borderColor: "var(--glass-border)"
+      { alignItems: "center"
+      , backgroundColor: "#faeff6"
+      , borderColor: "var(--granite-700)"
+      , borderRadius: 25
+      , cornerShape: "squircle"
       , borderStyle: "solid"
       , borderWidth: 1
       , display: "flex"
       , fontFamily: "var(--font-mono)"
       , fontSize: 14
       , gap: 12
+      , gridArea: "2 / 1"
+      , visibility: { default: "visible", "[data-inert]": "hidden" }
       , maxWidth: "100%"
-      , minHeight: 44
-      , boxShadow: { default: "none", ":focus-visible": "var(--shadow-focus)" }
+      , minHeight: 50
+      , boxShadow: { default: "var(--pressed)", ":focus-visible": "var(--shadow-focus)" }
       , outline: { default: "revert", ":focus-visible": "none" }
       , paddingBlock: 3
       , paddingInlineStart: 16
-      , paddingInlineEnd: 3
-      , width: "calc(51ch + 69px)"
+      , paddingInlineEnd: 6
+      , width: "100%"
       }
   , command:
       { color: "var(--text-primary)"
@@ -93,19 +120,18 @@ styles = StyleX.create
 
 styleProps = StyleX.recordProps styles
 
-installation :: { fill :: Boolean } -> JSX
-installation { fill } = element installationImpl
+installation :: JSX
+installation = element installationImpl
   { commandClassName: styleProps.command.className
-  , copyButton: \text ->
-      CopyButton.copyButton { label: "Copy installation command", size: CopyButton.Medium, text }
+  , copyButton: CopyButton.installCopy
   , headerClassName: styleProps.header.className
   , iconClassName: styleProps.icon.className
-  , panelClassName: (StyleX.props [ styles.panel, StyleX.conditional fill styles.fill ]).className
+  , panelClassName: styleProps.panel.className
   , promptClassName: styleProps.prompt.className
-  , rootClassName: (StyleX.props [ styles.root, StyleX.conditional fill styles.fill ]).className
+  , rootClassName: styleProps.root.className
   , sourceClassName: styleProps.source.className
   , sourceIconClassName: styleProps.sourceIcon.className
   , systemClassName: styleProps.system.className
-  , tabClassName: (StyleX.props tabStyles.tab).className
-  , tabListClassName: (StyleX.props tabStyles.tabList).className
+  , tabClassName: (StyleX.props [ tabStyles.tab, styles.choice ]).className
+  , tabListClassName: (StyleX.props [ tabStyles.tabList, styles.switcher ]).className
   }

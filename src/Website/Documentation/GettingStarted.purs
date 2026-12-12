@@ -106,7 +106,7 @@ sections =
             , link "/docs/installation/" "installation"
             , DOM.text " page."
             ]
-        , Installation.installation { fill: true }
+        , Installation.installation
         , paragraph [ DOM.text "Once installed, you can check the current version:" ]
         , Terminal.terminal [ { command: "iris --version", output: "iris 0.1.19" } ]
         , paragraph

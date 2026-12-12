@@ -89,7 +89,7 @@ hero { install, ripples } = element Backdrop.component
                   , id: "install"
                   , ref: DOM.reactRef install
                   }
-                  (Installation.installation { fill: false })
+                  Installation.installation
               , actions
               ]
           , DOM.div styleProps.code

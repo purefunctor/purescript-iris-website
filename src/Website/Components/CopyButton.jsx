@@ -21,30 +21,32 @@ async function copyToClipboard(text, fallbackClassName) {
   }
 }
 
-export function copyButtonImpl({ className, copiedClassName, fallbackClassName, label, text, tooltipClassName }) {
-  const [copied, setCopied] = useState(false);
+export function copyButtonImpl({ className, copiedClassName, fallbackClassName, label, text, tooltipClassName, placement }) {
+  const [confirmation, setConfirmation] = useState(null);
 
   useEffect(() => {
-    if (!copied) return undefined;
-    const timeout = window.setTimeout(() => setCopied(false), 1400);
+    if (!confirmation) return undefined;
+    const timeout = window.setTimeout(() => setConfirmation(null), 1400);
     return () => window.clearTimeout(timeout);
-  }, [copied]);
+  }, [confirmation]);
 
-  const copy = async () => {
-    if (await copyToClipboard(text, fallbackClassName)) setCopied(true);
+  const copy = async ({ target }) => {
+    if (!await copyToClipboard(text, fallbackClassName)) return;
+    const space = document.documentElement.clientWidth - target.getBoundingClientRect().right;
+    setConfirmation(placement === "right" && space < 88 ? "top end" : placement);
   };
 
   return (
-    <TooltipTrigger isOpen={copied}>
+    <TooltipTrigger isOpen={!!confirmation}>
       <Button
         aria-label={label}
-        className={copied ? copiedClassName : className}
-        onBlur={() => setCopied(false)}
+        className={confirmation ? copiedClassName : className}
+        onBlur={() => setConfirmation(null)}
         onPress={copy}
       >
-        {copied ? <CheckIcon aria-hidden="true" focusable="false" /> : <CopyIcon aria-hidden="true" focusable="false" />}
+        {confirmation ? <CheckIcon aria-hidden="true" focusable="false" /> : <CopyIcon aria-hidden="true" focusable="false" />}
       </Button>
-      <Tooltip className={tooltipClassName} offset={8} placement="top end">Copied</Tooltip>
+      <Tooltip className={tooltipClassName} offset={8} placement={confirmation ?? placement}>Copied</Tooltip>
     </TooltipTrigger>
   );
 }

@@ -87,7 +87,7 @@ closing =
                     ]
                 , Section.lead
                     "Install the binary, create a project with Spago's template, and run it with Node.js."
-                , DOM.div styleProps.well (Installation.installation { fill: false })
+                , DOM.div styleProps.well Installation.installation
                 , DOM.a { className: styleProps.guide.className, href: "/docs/getting-started/" }
                     [ DOM.text "Read the getting started guide"
                     , DOM.span styleProps.guideIcon
