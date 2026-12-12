@@ -75,9 +75,9 @@ component = unsafePerformEffect $ Hooks.reactComponent "SiteNav" \{ documentatio
         [ DOM.a
             { className: styleProps.wordmark.className
             , href: if documentation then "/" else "#top"
-            , "aria-label": "PureScript IRIS home"
+            , "aria-label": "PureScript :: Iris home"
             }
-            [ DOM.span styleProps.wide "PureScript", DOM.text "IRIS" ]
+            [ DOM.span styleProps.wide "PureScript :: ", DOM.text "Iris" ]
         , DOM.a
             { className:
                 ( StyleX.props (link <> [ StyleX.conditional documentation styles.current ])

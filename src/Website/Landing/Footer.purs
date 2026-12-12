@@ -34,6 +34,8 @@ styles = StyleX.create
       }
   , column: { display: "grid", justifyItems: "start", alignContent: "start", gap: 8 }
   , heading: { fontSize: "inherit", fontWeight: 620, marginBlockEnd: 6 }
+  , credit: { gridColumn: "1 / -1", fontSize: 14, color: "var(--text-tertiary)" }
+  , creditLink: { textDecoration: "underline" }
   , link:
       { color: { default: "var(--text-secondary)", ":hover": "var(--accent-text)" }
       , textDecoration: { default: "none", ":hover": "underline" }
@@ -50,9 +52,9 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingFooter" \_ ->
     [ DOM.a
         { className: styleProps.wordmark.className
         , href: "#top"
-        , "aria-label": "PureScript IRIS, back to top"
+        , "aria-label": "PureScript :: Iris, back to top"
         }
-        "PureScript IRIS"
+        "PureScript :: Iris"
     , column "Documentation"
         [ link "Get started" "/docs/getting-started/"
         , link "Installation" "/docs/installation/"
@@ -71,8 +73,17 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingFooter" \_ ->
         , link "Registry" "https://github.com/purescript/registry"
         , link "Spago" "https://github.com/purescript/spago"
         ]
+    , DOM.p styleProps.credit
+        [ DOM.text "Artwork adapted from the "
+        , creditLink "PureScript logo" "https://github.com/purescript/logo"
+        , DOM.text " by Gareth Hughes (2014), licensed under "
+        , creditLink "CC BY 4.0" "https://creativecommons.org/licenses/by/4.0/"
+        , DOM.text "."
+        ]
     ]
   where
   column heading links = DOM.nav { className: styleProps.column.className, "aria-label": heading }
     ([ DOM.h2 styleProps.heading heading ] <> links)
   link label href = DOM.a { className: styleProps.link.className, href } label
+  creditLink label href =
+    DOM.a { className: (StyleX.props [ styles.link, styles.creditLink ]).className, href } label
