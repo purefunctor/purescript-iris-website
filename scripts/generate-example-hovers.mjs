@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { tokenizeImpl } from "#src/Website/Components/CodeBlock.js";
@@ -47,7 +47,9 @@ try {
   for (const file of readdirSync(directory).filter(name => name.endsWith(".purs"))) {
     const path = `${directory}/${file}`;
     const uri = pathToFileURL(path).href;
-    const text = readFileSync(path, "utf8");
+    const text = file === "Agent.purs" || file === "Handler.purs"
+      ? execFileSync("iris", ["format", "--width", "64", "--file", path], { encoding: "utf8" })
+      : readFileSync(path, "utf8");
     send({ method: "textDocument/didOpen", params: { textDocument: { uri, languageId: "purescript", version: 1, text } } });
     const lines = {};
     hints[file] = { source: text, lines };
@@ -63,6 +65,29 @@ try {
       }
     }
     if (!Object.keys(lines).length) throw new Error(`No types for ${file}`);
+    if (file === "Handler.purs") {
+      const source = text.split("\n");
+      const branches = {};
+      for (const callback of ["reply", "start", "succeed", "fail"]) {
+        const line = source.findIndex(line => line.includes(`-> chat.${callback} `));
+        if (line === -1) throw new Error(`Missing chat.${callback} branch`);
+        branches[callback] = line + 1;
+      }
+      hints[file].branches = branches;
+      const incomplete = source.toSpliced(branches.reply - 1, 1).join("\n");
+      send({ method: "textDocument/didChange", params: { textDocument: { uri, version: 2 }, contentChanges: [{ text: incomplete }] } });
+      send({ method: "textDocument/didSave", params: { textDocument: { uri } } });
+      for (;;) {
+        const { value, done } = await responses.next();
+        if (done) throw new Error("Iris stopped before reporting the missing pattern");
+        if (value.method !== "textDocument/publishDiagnostics" || value.params.uri !== uri || value.params.version === 1) continue;
+        const warning = value.params.diagnostics.find(d => d.code === "MissingPatterns" && d.severity === 2);
+        if (!warning) throw new Error(JSON.stringify(value.params));
+        hints[file].incomplete = incomplete;
+        hints[file].warning = { message: warning.message, line: warning.range.start.line + 1 };
+        break;
+      }
+    }
   }
   writeFileSync(`${directory}/hovers.json`, JSON.stringify(hints, null, 2) + "\n");
 } finally {

@@ -1,4 +1,94 @@
 {
+  "Agent.purs": {
+    "source": "module Website.Landing.Example.Agent where\n\nimport Effect (Effect)\nimport Prelude (Unit)\n\nnewtype CallId = CallId String\n\ndata Outcome = Success String | Failure String\n\ndata Event\n  = Message String\n  | ToolStarted CallId String\n  | ToolFinished CallId Outcome\n\ntype Agent =\n  { run :: String -> (Event -> Effect Unit) -> Effect Unit }\n\ntype Chat =\n  { reply :: String -> Effect Unit\n  , start :: CallId -> String -> Effect Unit\n  , succeed :: CallId -> String -> Effect Unit\n  , fail :: CallId -> String -> Effect Unit\n  }\n",
+    "lines": {
+      "2": {
+        "5": "Effect :: Type -> Type"
+      },
+      "3": {
+        "5": "Unit :: Type"
+      },
+      "5": {
+        "0": "CallId :: Type",
+        "2": "CallId :: Type",
+        "6": "CallId :: String -> CallId",
+        "8": "String :: Type"
+      },
+      "7": {
+        "0": "Outcome :: Type",
+        "2": "Outcome :: Type",
+        "6": "Success :: String -> Outcome",
+        "8": "String :: Type",
+        "12": "Failure :: String -> Outcome",
+        "14": "String :: Type"
+      },
+      "9": {
+        "0": "Event :: Type",
+        "2": "Event :: Type"
+      },
+      "10": {
+        "3": "Message :: String -> Event",
+        "5": "String :: Type"
+      },
+      "11": {
+        "3": "ToolStarted :: CallId -> String -> Event",
+        "5": "CallId :: Type",
+        "7": "String :: Type"
+      },
+      "12": {
+        "3": "ToolFinished :: CallId -> Outcome -> Event",
+        "5": "CallId :: Type",
+        "7": "Outcome :: Type"
+      },
+      "14": {
+        "0": "Agent :: Type",
+        "2": "Agent :: Type"
+      },
+      "15": {
+        "1": "Type",
+        "3": "Type",
+        "7": "String :: Type",
+        "11": "Type",
+        "12": "Event :: Type",
+        "16": "Effect :: Type -> Type",
+        "18": "Unit :: Type",
+        "23": "Effect :: Type -> Type",
+        "25": "Unit :: Type"
+      },
+      "17": {
+        "0": "Chat :: Type",
+        "2": "Chat :: Type"
+      },
+      "18": {
+        "1": "Type",
+        "3": "Type",
+        "7": "String :: Type",
+        "11": "Effect :: Type -> Type",
+        "13": "Unit :: Type"
+      },
+      "19": {
+        "3": "Type",
+        "7": "CallId :: Type",
+        "11": "String :: Type",
+        "15": "Effect :: Type -> Type",
+        "17": "Unit :: Type"
+      },
+      "20": {
+        "3": "Type",
+        "7": "CallId :: Type",
+        "11": "String :: Type",
+        "15": "Effect :: Type -> Type",
+        "17": "Unit :: Type"
+      },
+      "21": {
+        "3": "Type",
+        "7": "CallId :: Type",
+        "11": "String :: Type",
+        "15": "Effect :: Type -> Type",
+        "17": "Unit :: Type"
+      }
+    }
+  },
   "Factorial.purs": {
     "source": "module Website.Landing.Example.Factorial where\n\nimport Prelude\n\nfactorial :: Int -> Int -> Int\nfactorial 0 acc = acc\nfactorial n acc = factorial (n - 1) (acc * n)\n",
     "lines": {
@@ -28,6 +118,124 @@
         "21": "* :: forall @a. Semiring a => a -> a -> a",
         "23": "Int"
       }
+    }
+  },
+  "Handler.purs": {
+    "source": "module Website.Landing.Example.Handler where\n\nimport Effect (Effect)\nimport Prelude (Unit)\nimport Website.Landing.Example.Agent\n  (Agent, Chat, Event(..), Outcome(..))\n\nprompt :: String\nprompt = \"Make GET /health return 'Ready'.\"\n\nstart :: Agent -> Chat -> Effect Unit\nstart agent chat = agent.run prompt (update chat)\n\nupdate :: Chat -> Event -> Effect Unit\nupdate chat event = case event of\n  Message text -> chat.reply text\n  ToolStarted id name -> chat.start id name\n  ToolFinished id (Success output) -> chat.succeed id output\n  ToolFinished id (Failure error) -> chat.fail id error\n",
+    "lines": {
+      "2": {
+        "5": "Effect :: Type -> Type"
+      },
+      "3": {
+        "5": "Unit :: Type"
+      },
+      "5": {
+        "2": "Agent :: Type",
+        "5": "Chat :: Type",
+        "8": "Event :: Type",
+        "9": "Event :: Type",
+        "10": "Event :: Type",
+        "11": "Event :: Type",
+        "15": "Outcome :: Type",
+        "16": "Outcome :: Type",
+        "17": "Outcome :: Type",
+        "18": "Outcome :: Type"
+      },
+      "7": {
+        "0": "prompt :: String",
+        "4": "String :: Type"
+      },
+      "8": {
+        "0": "prompt :: String",
+        "4": "String"
+      },
+      "10": {
+        "0": "start :: Agent -> Chat -> Effect Unit",
+        "4": "Agent :: Type",
+        "8": "Chat :: Type",
+        "12": "Effect :: Type -> Type",
+        "14": "Unit :: Type"
+      },
+      "11": {
+        "0": "start :: Agent -> Chat -> Effect Unit",
+        "2": "Agent",
+        "4": "Chat",
+        "8": "Agent",
+        "9": "String -> (Event -> Effect Unit) -> Effect Unit",
+        "10": "String -> (Event -> Effect Unit) -> Effect Unit",
+        "12": "prompt :: String",
+        "14": "Event -> Effect Unit",
+        "15": "update :: Chat -> Event -> Effect Unit",
+        "17": "Chat"
+      },
+      "13": {
+        "0": "update :: Chat -> Event -> Effect Unit",
+        "4": "Chat :: Type",
+        "8": "Event :: Type",
+        "12": "Effect :: Type -> Type",
+        "14": "Unit :: Type"
+      },
+      "14": {
+        "0": "update :: Chat -> Event -> Effect Unit",
+        "2": "Chat",
+        "4": "Event",
+        "8": "Effect Unit",
+        "10": "Event",
+        "12": "Effect Unit"
+      },
+      "15": {
+        "1": "Message :: String -> Event",
+        "3": "String",
+        "7": "Chat",
+        "8": "String -> Effect Unit",
+        "9": "String -> Effect Unit",
+        "11": "String"
+      },
+      "16": {
+        "1": "ToolStarted :: CallId -> String -> Event",
+        "3": "CallId",
+        "5": "String",
+        "9": "Chat",
+        "10": "CallId -> String -> Effect Unit",
+        "11": "CallId -> String -> Effect Unit",
+        "13": "CallId",
+        "15": "String"
+      },
+      "17": {
+        "1": "ToolFinished :: CallId -> Outcome -> Event",
+        "3": "CallId",
+        "5": "Outcome",
+        "6": "Success :: String -> Outcome",
+        "8": "String",
+        "13": "Chat",
+        "14": "CallId -> String -> Effect Unit",
+        "15": "CallId -> String -> Effect Unit",
+        "17": "CallId",
+        "19": "String"
+      },
+      "18": {
+        "1": "ToolFinished :: CallId -> Outcome -> Event",
+        "3": "CallId",
+        "5": "Outcome",
+        "6": "Failure :: String -> Outcome",
+        "8": "String",
+        "13": "Chat",
+        "14": "CallId -> String -> Effect Unit",
+        "15": "CallId -> String -> Effect Unit",
+        "17": "CallId",
+        "19": "String"
+      }
+    },
+    "branches": {
+      "reply": 16,
+      "start": 17,
+      "succeed": 18,
+      "fail": 19
+    },
+    "incomplete": "module Website.Landing.Example.Handler where\n\nimport Effect (Effect)\nimport Prelude (Unit)\nimport Website.Landing.Example.Agent\n  (Agent, Chat, Event(..), Outcome(..))\n\nprompt :: String\nprompt = \"Make GET /health return 'Ready'.\"\n\nstart :: Agent -> Chat -> Effect Unit\nstart agent chat = agent.run prompt (update chat)\n\nupdate :: Chat -> Event -> Effect Unit\nupdate chat event = case event of\n  ToolStarted id name -> chat.start id name\n  ToolFinished id (Success output) -> chat.succeed id output\n  ToolFinished id (Failure error) -> chat.fail id error\n",
+    "warning": {
+      "message": "Pattern match is not exhaustive\n\nMissing pattern:\n  Message _",
+      "line": 15
     }
   },
   "Health.purs": {
