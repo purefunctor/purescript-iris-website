@@ -1,5 +1,6 @@
 ---
 import SiteLayout from "#src/layouts/SiteLayout.astro";
+import * as Footer from "#output/Website.Landing.Footer/index.js";
 import * as Index from "#output/Website.Landing.Index/index.js";
 
 export const prerender = true;
@@ -22,4 +23,5 @@ export const prerender = true;
     }
   </Fragment>
   <Index.component client:load />
+  <Footer.component />
 </SiteLayout>

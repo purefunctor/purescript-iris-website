@@ -14,7 +14,6 @@ import Web.DOM.Element (Element)
 import Website.Components.SiteNav (siteNav)
 import Website.Landing.Benchmarks (benchmarks)
 import Website.Landing.Closing (closing)
-import Website.Landing.Footer (footer)
 import Website.Landing.Hero (hero)
 import Website.Landing.Output (output)
 import Website.Landing.Specs as Specs
@@ -51,5 +50,4 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
         , benchmarks
         , closing
         ]
-    , footer
     ]
