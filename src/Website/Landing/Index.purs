@@ -14,7 +14,7 @@ import Website.Landing.Benchmarks (benchmarks)
 import Website.Landing.Hero as Hero
 import Website.Landing.Output (output)
 import Website.Landing.Specs as Specs
-import Website.Landing.Toolchain (toolchain)
+import Website.Landing.Terminal as Terminal
 import Yoga.React.DOM as DOM
 
 foreign import enableCopyEditing :: Effect (Effect Unit)
@@ -33,6 +33,12 @@ styles = StyleX.create
       }
   , rule: { borderStyle: "none", height: 1, backgroundColor: "var(--border-default)" }
   , section: { display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 22 }
+  , columns:
+      { display: "grid"
+      , gap: 20
+      , gridTemplateColumns: StyleX.conditionalValue "repeat(2, minmax(0, 1fr))"
+          [ StyleX.conditionalCase breakpoints.upTo800 "minmax(0, 1fr)" ]
+      }
   , title:
       { fontSize: "clamp(32px, 3.7vw, 48px)"
       , fontVariationSettings: "'opsz' 32"
@@ -41,6 +47,12 @@ styles = StyleX.create
       , lineHeight: 1.05
       }
   , body: { color: "var(--text-secondary)", maxWidth: "60ch", textWrap: "pretty" }
+  , inlineCode:
+      { fontSize: "0.88em"
+      , fontWeight: 500
+      , letterSpacing: "-0.025em"
+      , color: "var(--text-primary)"
+      }
   , copy: { display: "grid", alignContent: "start", gap: 18 }
   , project:
       { display: "grid"
@@ -72,7 +84,26 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
     [ Hero.hero
     , element Specs.component {}
     , output
-    , toolchain
+    , rule
+    , DOM.section styleProps.columns
+        [ DOM.div styleProps.copy
+            [ DOM.h2 styleProps.title "Built for coding agents"
+            , DOM.p styleProps.body
+                [ DOM.code styleProps.inlineCode "iris watch"
+                , DOM.text
+                    " starts a local build server. It keeps your project and its dependencies in memory and rebuilds as you edit."
+                ]
+            , DOM.p styleProps.body
+                [ DOM.text "Your agent can query the same server from the command line with "
+                , DOM.code styleProps.inlineCode "iris watch query"
+                , DOM.text " or over MCP with "
+                , DOM.code styleProps.inlineCode "iris watch mcp"
+                , DOM.text
+                    ". Either way, it can look up types, find definitions and check for errors."
+                ]
+            ]
+        , element Terminal.component {}
+        ]
     , benchmarks
     , rule
     , DOM.section styleProps.section
