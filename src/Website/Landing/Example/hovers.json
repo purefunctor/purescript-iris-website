@@ -1,0 +1,124 @@
+{
+  "Factorial.purs": {
+    "source": "module Website.Landing.Example.Factorial where\n\nimport Prelude\n\nfactorial :: Int -> Int -> Int\nfactorial 0 acc = acc\nfactorial n acc = factorial (n - 1) (acc * n)\n",
+    "lines": {
+      "4": {
+        "0": "factorial :: Int -> Int -> Int",
+        "4": "Int :: Type",
+        "8": "Int :: Type",
+        "12": "Int :: Type"
+      },
+      "5": {
+        "0": "factorial :: Int -> Int -> Int",
+        "2": "Int",
+        "4": "Int",
+        "8": "Int"
+      },
+      "6": {
+        "0": "factorial :: Int -> Int -> Int",
+        "2": "Int",
+        "4": "Int",
+        "8": "factorial :: Int -> Int -> Int",
+        "10": "Int",
+        "11": "Int",
+        "13": "- :: forall @a. Ring a => a -> a -> a",
+        "15": "Int",
+        "18": "Int",
+        "19": "Int",
+        "21": "* :: forall @a. Semiring a => a -> a -> a",
+        "23": "Int"
+      }
+    }
+  },
+  "Hello.purs": {
+    "source": "module Website.Landing.Example.Hello where\n\nimport Prelude\n\nimport Effect (Effect)\nimport Effect.Console (log)\n\nmain :: Effect Unit\nmain = log \"Hello, world!\"\n",
+    "lines": {
+      "4": {
+        "5": "Effect :: Type -> Type"
+      },
+      "5": {
+        "5": "log :: String -> Effect Unit"
+      },
+      "7": {
+        "0": "main :: Effect Unit",
+        "4": "Effect :: Type -> Type",
+        "6": "Unit :: Type"
+      },
+      "8": {
+        "0": "main :: Effect Unit",
+        "4": "log :: String -> Effect Unit",
+        "6": "String"
+      }
+    }
+  },
+  "NonZero.purs": {
+    "source": "module Website.Landing.Example.NonZero (NonZero, nonZero, divide) where\n\nimport Prelude\n\nimport Data.Maybe (Maybe(..))\n\nnewtype NonZero = NonZero Int\n\nnonZero :: Int -> Maybe NonZero\nnonZero 0 = Nothing\nnonZero n = Just (NonZero n)\n\ndivide :: Int -> NonZero -> Int\ndivide n (NonZero d) = n / d\n",
+    "lines": {
+      "4": {
+        "5": "Maybe :: Type -> Type",
+        "6": "Maybe :: Type -> Type",
+        "7": "Maybe :: Type -> Type",
+        "8": "Maybe :: Type -> Type"
+      },
+      "6": {
+        "0": "NonZero :: Type",
+        "2": "NonZero :: Type",
+        "6": "NonZero :: Int -> NonZero",
+        "8": "Int :: Type"
+      },
+      "8": {
+        "0": "nonZero :: Int -> Maybe NonZero",
+        "4": "Int :: Type",
+        "8": "Maybe :: Type -> Type",
+        "10": "NonZero :: Type"
+      },
+      "9": {
+        "0": "nonZero :: Int -> Maybe NonZero",
+        "2": "Int",
+        "6": "Nothing :: forall @a. Maybe a"
+      },
+      "10": {
+        "0": "nonZero :: Int -> Maybe NonZero",
+        "2": "Int",
+        "6": "Just :: forall @a. a -> Maybe a",
+        "8": "NonZero",
+        "9": "NonZero :: Int -> NonZero",
+        "11": "Int"
+      },
+      "12": {
+        "0": "divide :: Int -> NonZero -> Int",
+        "4": "Int :: Type",
+        "8": "NonZero :: Type",
+        "12": "Int :: Type"
+      },
+      "13": {
+        "0": "divide :: Int -> NonZero -> Int",
+        "2": "Int",
+        "4": "NonZero",
+        "5": "NonZero :: Int -> NonZero",
+        "7": "Int",
+        "12": "Int",
+        "14": "/ :: forall @a. EuclideanRing a => a -> a -> a",
+        "16": "Int"
+      }
+    }
+  },
+  "Point.purs": {
+    "source": "module Website.Landing.Example.Point where\n\nimport Prelude\n\ndata Point = Point Int Int\n\nderive instance Eq Point\n",
+    "lines": {
+      "4": {
+        "0": "Point :: Type",
+        "2": "Point :: Type",
+        "6": "Point :: Int -> Int -> Point",
+        "8": "Int :: Type",
+        "10": "Int :: Type"
+      },
+      "6": {
+        "0": "eqPoint :: Eq Point",
+        "2": "eqPoint :: Eq Point",
+        "4": "Eq :: Type -> Constraint",
+        "6": "Point :: Type"
+      }
+    }
+  }
+}

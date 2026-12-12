@@ -8,7 +8,7 @@ import Data.Tuple.Nested ((/\))
 import Effect (Effect)
 import Effect.Unsafe (unsafePerformEffect)
 import Iris.StyleX as StyleX
-import React.Basic (ReactComponent, element)
+import React.Basic (JSX, ReactComponent, element)
 import React.Basic.Events (handler_)
 import React.Basic.Hooks as Hooks
 import Website.Breakpoints (breakpoints)
@@ -29,6 +29,7 @@ foreign import examples ::
 foreign import logSource :: String
 foreign import intDivSource :: String
 foreign import enableCopyEditing :: Effect (Effect Unit)
+foreign import renderHint :: String -> String -> String -> String -> Int -> Int -> String -> JSX
 
 data Example = Hello | Equality | Recursion | Newtypes
 
@@ -128,6 +129,31 @@ styles = StyleX.create
           { default: "none", "[aria-pressed=true]": "var(--raised)", ":active": "var(--pressed)" }
       }
   , copy: { display: "grid", alignContent: "start", gap: 18 }
+  , binding:
+      { font: "inherit"
+      , color: "inherit"
+      , textDecoration: "inherit"
+      , cursor: "help"
+      , textAlign: "inherit"
+      , userSelect: "text"
+      , backgroundColor:
+          { default: "transparent", ":hover": "#ffc1e9", ":focus-visible": "#ffc1e9" }
+      }
+  , tooltip:
+      { backgroundColor: "#30182b"
+      , color: "#fff6fb"
+      , padding: "7px 10px"
+      , fontFamily: "var(--font-mono)"
+      , fontSize: 13
+      , lineHeight: 1.5
+      , borderRadius: 10
+      , cornerShape: "squircle"
+      , boxShadow: "0 3px 10px #33162e26"
+      , whiteSpace: "pre-wrap"
+      , overflowWrap: "anywhere"
+      , maxWidth: "min(54ch, 90vw)"
+      , pointerEvents: "none"
+      }
   , window:
       { backgroundColor: "white"
       , borderStyle: "solid"
@@ -285,8 +311,9 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
             ]
         , DOM.div styleProps.columns
             [ DOM.div styleProps.copy
-                [ stableBlock (map sourceSize options) $ CodeBlock.codeBlock
-                    (block CodeBlock.PureScript exampleFile example.code.source [])
+                [ stableBlock (map sourceSize options)
+                    $ CodeBlock.codeBlockWith (hints exampleFile example.code.source) Nothing
+                        (block CodeBlock.PureScript exampleFile example.code.source [])
                 , DOM.div styleProps.stack (map caption options)
                 ]
             , stableBlock (map outputSize options) case selected of
@@ -378,6 +405,7 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
     , DOM.p (StyleX.props [ styles.body, styles.description ]) body
     , DOM.span styleProps.arrow (element Icon.arrowRight { "aria-hidden": true, focusable: false })
     ]
+  hints = renderHint styleProps.binding.className styleProps.tooltip.className
   block language filename code highlight =
     { code
     , filename

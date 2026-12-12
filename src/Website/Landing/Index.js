@@ -11,6 +11,7 @@ import factorialJS from "#output/Website.Landing.Example.Factorial/index.js?raw"
 const definition = (source, prefix) => source.split(/\r?\n\r?\n/).find(part => part.startsWith(prefix));
 export const logSource = definition(consoleJS, "export const log =");
 export const intDivSource = definition(runtimeJS, "export function intDiv(");
+export { renderHint } from "#src/Website/Landing/TypeHint.jsx";
 
 const compiled = (source, output) => ({
   source,
