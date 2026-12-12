@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="1536" viewBox="0 0 410 410" fill="none" stroke="#381632">
+  <title>PureScript scan field</title>
+  <desc>Adapted from the PureScript logo by Gareth Hughes, 2014. https://github.com/purescript/logo https://creativecommons.org/licenses/by/4.0/</desc>
+  <defs>
+    <path id="ps" transform="scale(3.52) translate(-299.26 -264.29)" d="M316.683 282.433L310.22 276.398H281.838L288.302 282.433Z M288.302 261.277L281.839 267.312H310.22L316.683 261.277Z M316.681 252.189L310.22 246.152H281.841L288.302 252.189Z M278.853 258.162l-4.27-4.27-15.83 15.829q-1.77 2.134 0 4.267l15.83 15.83 4.27-4.267-13.695-13.696Z M339.769 254.599l-15.824-15.832-4.268 4.269 13.688 13.696-13.688 13.695 4.268 4.268 15.824-15.826q1.77-2.139 0-4.27Z"/>
+  </defs>
+  <g transform="translate(205 205)" stroke-width=".29">
+    <use href="#ps" transform="rotate(-3.68) scale(.84)"/>
+    <use href="#ps" transform="rotate(-2.76) scale(.88)"/>
+    <use href="#ps" transform="rotate(-1.84) scale(.92)"/>
+    <use href="#ps" transform="rotate(-.92) scale(.96)"/>
+    <use href="#ps" transform="rotate(.92) scale(1.04)"/>
+    <use href="#ps" transform="rotate(1.84) scale(1.08)"/>
+    <use href="#ps" transform="rotate(2.76) scale(1.12)"/>
+    <use href="#ps" transform="rotate(3.68) scale(1.16)"/>
+    <use href="#ps" fill="#381632" stroke-width=".4"/>
+  </g>
+</svg>
