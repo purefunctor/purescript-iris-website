@@ -14,7 +14,11 @@ foreign import tabsImpl ::
 
 styles = StyleX.create
   { root: { display: "grid", gridTemplateColumns: "minmax(0, 1fr)" }
-  , panel: { gridArea: "2 / 1", visibility: { default: "visible", "[data-inert]": "hidden" } }
+  , panel:
+      { gridRowStart: 2
+      , gridColumnStart: 1
+      , visibility: { default: "visible", "[data-inert]": "hidden" }
+      }
   }
 
 tabs :: { label :: String, items :: Array Item, classes :: Classes } -> JSX

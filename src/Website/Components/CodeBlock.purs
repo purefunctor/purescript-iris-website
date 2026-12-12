@@ -1,19 +1,34 @@
-module Website.Components.CodeBlock (CodeBlock, Language(..), Surface(..), codeBlock) where
+module Website.Components.CodeBlock
+  ( CodeBlock
+  , Language(..)
+  , Surface(..)
+  , codeBlock
+  , codeBlockSize
+  , codeBlockWith
+  , codeBlockWithAction
+  , codeTab
+  )
+  where
 
 import Prelude
 
-import Data.Array (elem, mapWithIndex, null)
+import Data.Array (elem, insertAt, mapWithIndex, null)
 import Data.Foldable (foldMap)
-import Data.Maybe (Maybe)
+import Data.Maybe (Maybe(..), fromMaybe)
 import Iris.StyleX as StyleX
-import React.Basic (JSX, element)
+import React.Basic (JSX, element, fragment)
 import Website.Breakpoints (breakpoints)
 import Website.Components.CopyButton as CopyButton
 import Website.Components.Icon as Icon
 import Website.Components.InfoButton as InfoButton
+import Website.Components.Tabs as Tabs
 import Yoga.React.DOM as DOM
 
 type Token = { kind :: String, text :: String }
+
+type RenderToken = Int -> Int -> String -> JSX
+
+type Annotation = { line :: Int, content :: JSX }
 
 foreign import tokenizeImpl :: String -> String -> Array (Array Token)
 
@@ -40,6 +55,8 @@ styles = StyleX.create
   { root:
       { borderStyle: "solid"
       , borderWidth: 1
+      , borderRadius: "var(--window-radius, 0px)"
+      , cornerShape: "squircle"
       , display: "flex"
       , flexDirection: "column"
       , minWidth: 0
@@ -60,10 +77,12 @@ styles = StyleX.create
       , borderBlockEndStyle: "solid"
       , borderBlockEndWidth: 1
       , display: "flex"
+      , flexShrink: 0
       , gap: 8
-      , height: 38
+      , height: "calc(29px + 2 * var(--code-inset, 4.5px))"
+      , justifyContent: "flex-end"
       , paddingInlineStart: 14
-      , paddingInlineEnd: 8
+      , paddingInlineEnd: "var(--code-inset, 8px)"
       }
   , fileIcon: { color: "var(--text-tertiary)", display: "inline-flex", fontSize: 12 }
   , filename:
@@ -114,6 +133,7 @@ styles = StyleX.create
       }
   , content: { whiteSpace: "pre" }
   , wrapped: { minWidth: 0, overflowWrap: "anywhere", whiteSpace: "pre-wrap" }
+  , sizing: { visibility: "hidden", gridArea: "1 / 1" }
   , keyword: { color: "var(--syn-keyword)" }
   , type: { color: "var(--syn-type)" }
   , string: { color: "var(--syn-string)" }
@@ -153,11 +173,47 @@ tokenizerLanguage = case _ of
   Shell -> "shell"
 
 codeBlock :: CodeBlock -> JSX
-codeBlock { code, filename, highlight, language, lineNumbers, note, surface } =
+codeBlock = codeBlockWith (\_ _ -> DOM.text) Nothing
+
+codeBlockSize :: StyleX.Style -> String -> JSX
+codeBlockSize sizing code = DOM.div (StyleX.props [ styles.root, styles.sizing ])
+  [ DOM.div styleProps.head []
+  , DOM.div (StyleX.props [ styles.pre, sizing ])
+      (DOM.div styleProps.line (DOM.span styleProps.wrapped code))
+  ]
+
+codeBlockWith :: RenderToken -> Maybe Annotation -> CodeBlock -> JSX
+codeBlockWith render annotation block = renderBlock (title block) render annotation block
+
+codeBlockWithAction :: JSX -> CodeBlock -> JSX
+codeBlockWithAction action block =
+  renderBlock (fragment [ title block, action ]) (\_ _ -> DOM.text) Nothing block
+
+title :: CodeBlock -> JSX
+title block = fragment
+  [ DOM.span styleProps.fileIcon (element icon { "aria-hidden": true, focusable: false })
+  , DOM.span styleProps.filename block.filename
+  ]
+  where
+  icon = case block.language of
+    Shell -> Icon.squareTerminal
+    _ -> Icon.fileCode
+
+codeTab :: RenderToken -> Maybe Annotation -> CodeBlock -> Tabs.Item
+codeTab render annotation block =
+  { id: block.filename
+  , tab: DOM.text block.filename
+  , panel: renderBlock mempty render annotation block
+  }
+
+renderBlock :: JSX -> RenderToken -> Maybe Annotation -> CodeBlock -> JSX
+renderBlock heading
+  render
+  annotation
+  { code, filename, highlight, language, lineNumbers, note, surface } =
   DOM.figure (StyleX.props [ styles.root, surfaceStyle surface ])
     [ DOM.figcaption styleProps.head
-        [ DOM.span styleProps.fileIcon (element icon { "aria-hidden": true, focusable: false })
-        , DOM.span styleProps.filename filename
+        [ heading
         , foldMap InfoButton.infoButton note
         , CopyButton.copyButton { label: "Copy " <> filename, size: CopyButton.Small, text: code }
         ]
@@ -168,14 +224,12 @@ codeBlock { code, filename, highlight, language, lineNumbers, note, surface } =
       else DOM.pre styleProps.pre lines
     ]
   where
+  rows = mapWithIndex renderLine (tokenizeImpl (tokenizerLanguage language) code)
   lines =
-    ( DOM.code (StyleX.props [ styles.code, StyleX.conditional lineNumbers styles.numberedCode ])
-        (mapWithIndex renderLine (tokenizeImpl (tokenizerLanguage language) code))
-    )
-
-  icon = case language of
-    Shell -> Icon.squareTerminal
-    _ -> Icon.fileCode
+    DOM.code (StyleX.props [ styles.code, StyleX.conditional lineNumbers styles.numberedCode ])
+      case annotation of
+        Nothing -> rows
+        Just { line, content } -> fromMaybe rows (insertAt line content rows)
 
   renderLine index tokens = DOM.span
     ( StyleX.props
@@ -192,8 +246,9 @@ codeBlock { code, filename, highlight, language, lineNumbers, note, surface } =
                ( StyleX.props
                    [ styles.content, StyleX.conditional (not lineNumbers) styles.wrapped ]
                )
-               if null tokens then [ DOM.text " " ] else map renderToken tokens
+               if null tokens then [ DOM.text " " ] else mapWithIndex (renderToken index) tokens
            ]
     )
 
-  renderToken { kind, text } = DOM.span (StyleX.props (tokenStyle kind)) text
+  renderToken line index { kind, text } =
+    DOM.span (StyleX.props (tokenStyle kind)) (render line index text)
