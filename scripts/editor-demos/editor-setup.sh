@@ -24,11 +24,15 @@ for extension in nwolverson.language-purescript@0.2.10 "$TOOLS/iris.vsix"; do
     --install-extension "$extension" --force
 done
 
-rm -rf "$TOOLS/iris-website/src"
-cp -a "$ROOT/src" "$ROOT/spago.yaml" "$ROOT/spago.lock" "$TOOLS/iris-website/"
+seed=c8eec02d9a812f3d5aa4058a1de35d48b370c4e7
+git -C "$ROOT" cat-file -e "$seed" || git -C "$ROOT" fetch --depth=1 origin "$seed"
+rm -rf "$TOOLS/iris-website/src" "$TOOLS/seed"
+mkdir "$TOOLS/seed"
+git -C "$ROOT" archive "$seed" src spago.yaml spago.lock | tar xf - -C "$TOOLS/seed"
+cp -a "$TOOLS/seed/." "$TOOLS/iris-website/"
 ln -sfn "$ROOT/.spago" "$TOOLS/iris-website/.spago"
 ln -sfn "$ROOT/node_modules" "$TOOLS/iris-website/node_modules"
-git -C "$ROOT" rev-parse HEAD > "$TOOLS/seed-commit"
+echo "$seed" > "$TOOLS/seed-commit"
 
 TOOLS="$TOOLS" ROOT="$ROOT" IRIS_BIN=$(command -v iris) node --input-type=module <<'JS'
 import { writeFileSync } from 'node:fs';

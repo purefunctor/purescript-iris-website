@@ -1,8 +1,7 @@
 import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { height, lines, output, recorder, run, sleep, suggestion, tools, width } from './recorder.mjs';
 
-const root = fileURLToPath(new URL('../../', import.meta.url));
+const root = `${tools}/seed`;
 const input = '.quick-input-widget input';
 const [tabsAndBreadcrumbsHeight, statusBarHeight] = [80, 22];
 const caret = `(() => {
