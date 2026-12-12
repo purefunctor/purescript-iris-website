@@ -6,6 +6,10 @@ export const prerender = true;
 
 export const GET: APIRoute = async () =>
   new Response(
-    await sharp(Buffer.from(await renderFavicon()), { density: (180 / 32) * 72 }).resize(180, 180).png().toBuffer(),
+    await sharp(Buffer.from(await renderFavicon({ rounded: false })), { density: (180 / 32) * 72 })
+      .resize(180, 180)
+      .removeAlpha()
+      .png()
+      .toBuffer(),
     { headers: { "Content-Type": "image/png" } },
   );

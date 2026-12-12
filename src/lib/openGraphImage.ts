@@ -3,71 +3,44 @@ import { resolve } from "node:path";
 import React from "react";
 import satori from "satori";
 import sharp from "sharp";
-import { readColorTokens } from "#src/lib/colorTokens";
-import { renderFavicon } from "#src/lib/favicon";
-import { palette, stillField } from "#src/Website/Components/Backdrop.js";
 
 const width = 1200;
-const markSize = 272;
-const socialPreviewDotScale = 1.8;
 
-export async function renderOpenGraphImage({ seed, height = 630 }: { seed?: number; height?: number } = {}): Promise<Uint8Array> {
-  const [color, black, mark] = await Promise.all([
-    readColorTokens(),
-    readFile(resolve("node_modules/@fontsource/geist/files/geist-latin-900-normal.woff")),
-    renderFavicon({ disc: false }).then((svg) =>
-      sharp(Buffer.from(svg), { density: (markSize / 32) * 72 * 2 }).resize(markSize * 2).png().toBuffer(),
-    ),
+export async function renderOpenGraphImage(height = 630): Promise<Uint8Array> {
+  const banner = height === 320;
+  const [inter, mark] = await Promise.all([
+    readFile(resolve("node_modules/@fontsource/inter/files/inter-latin-600-normal.woff")),
+    sharp("public/purescript-scan.svg").resize(height).png().toBuffer(),
   ]);
-  const background = await renderField(color, height, seed);
 
   const svg = await satori(
     React.createElement("div", {
       style: {
         display: "flex",
         alignItems: "center",
-        justifyContent: "center",
-        gap: 8,
+        justifyContent: "space-between",
+        paddingLeft: 64,
+        paddingRight: banner ? 48 : 16,
         width,
         height,
-        backgroundColor: color["bg-canvas"],
-        backgroundImage: `url(data:image/png;base64,${background.toString("base64")})`,
-        color: color["text-primary"],
-        fontFamily: "Geist",
+        backgroundImage: "linear-gradient(165deg, #ffe5f5, #f399d2)",
+        color: "#381632",
+        fontFamily: "Inter",
+        fontSize: 102,
+        fontWeight: 600,
+        letterSpacing: -5,
+        lineHeight: 0.95,
       },
     },
+      React.createElement("div", { style: { whiteSpace: "pre" } }, banner ? "PureScript :: Iris" : "PureScript\n:: Iris"),
       React.createElement("img", {
         src: `data:image/png;base64,${mark.toString("base64")}`,
-        width: markSize,
-        height: markSize,
+        width: height,
+        height,
       }),
-      React.createElement("div", { style: { fontSize: 288, fontWeight: 900, letterSpacing: -11.5, lineHeight: 1 } }, "IRIS"),
     ),
-    { width, height, fonts: [{ name: "Geist", data: black, weight: 900, style: "normal" }] },
+    { width, height, fonts: [{ name: "Inter", data: inter, weight: 600, style: "normal" }] },
   );
 
-  return sharp(Buffer.from(svg)).png().toBuffer();
-}
-
-function renderField(color: Record<string, string>, height: number, seed?: number): Promise<Buffer> {
-  const fills = palette.map((token) => color[token.slice(2)]);
-  const dots = stillField(width, height, { clearing: false, seed })
-    .map(({ x, y, radius, alpha, color: index }) =>
-      `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(radius * socialPreviewDotScale).toFixed(2)}" fill="${fills[index]}" fill-opacity="${alpha.toFixed(3)}"/>`,
-    )
-    .join("");
-  const canvas = color["bg-canvas"];
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
-    <defs>
-      <filter id="grain" x="0" y="0" width="100%" height="100%">
-        <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" stitchTiles="stitch"/>
-        <feColorMatrix type="saturate" values="0"/>
-      </filter>
-    </defs>
-    <rect width="100%" height="100%" fill="${canvas}"/>
-    ${dots}
-    <rect width="100%" height="100%" fill="${canvas}" opacity="0.35"/>
-    <rect width="100%" height="100%" filter="url(#grain)" opacity="0.09" style="mix-blend-mode:overlay"/>
-  </svg>`;
   return sharp(Buffer.from(svg)).png().toBuffer();
 }

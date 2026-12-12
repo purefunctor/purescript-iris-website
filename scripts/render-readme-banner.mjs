@@ -12,7 +12,7 @@ const vite = await createServer({
 });
 try {
   const { renderOpenGraphImage } = await vite.ssrLoadModule("/src/lib/openGraphImage.ts");
-  const image = await renderOpenGraphImage({ seed: 5138, height: 320 });
+  const image = await renderOpenGraphImage(320);
   await sharp(image).webp({ lossless: true }).toFile(output);
 } finally {
   await vite.close();

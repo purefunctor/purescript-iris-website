@@ -1,4 +1,3 @@
-const seed = 5139;
 const spacing = 22;
 const clearRadius = 0.62;
 export const palette = [
@@ -136,8 +135,3 @@ export function layoutField(width, height, time, { noise, hue, ocean }, ring, cl
   }
   return dots;
 }
-
-export const stillField = (width, height, { clearing = true, seed: fieldSeed = seed } = {}) => {
-  const first = makeField(fieldSeed);
-  return layoutField(width, height, 0, { ...first, ocean: makeOcean(fieldSeed) }, null, clearing);
-};
