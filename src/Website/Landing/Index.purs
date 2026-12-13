@@ -622,7 +622,7 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
         , "aria-roledescription": "carousel"
         }
         [ DOM.h2 { id: "gallery-title", className: styleProps.title.className }
-            "JavaScript for the browser and the server"
+            "For the browser and the server"
         , DOM.div styleProps.columns
             [ DOM.p styleProps.body
                 "Iris emits idiomatic JavaScript as ES modules. You can see the optimisations right in the output: Iris turns tail recursion into loops and makes newtypes transparent at runtime."
