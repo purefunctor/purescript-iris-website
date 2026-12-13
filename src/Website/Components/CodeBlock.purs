@@ -5,7 +5,6 @@ module Website.Components.CodeBlock
   , codeBlock
   , codeBlockSize
   , codeBlockWith
-  , codeBlockWithAction
   , codeTab
   )
   where
@@ -184,10 +183,6 @@ codeBlockSize sizing code = DOM.div (StyleX.props [ styles.root, styles.sizing ]
 
 codeBlockWith :: RenderToken -> Maybe Annotation -> CodeBlock -> JSX
 codeBlockWith render annotation block = renderBlock (title block) render annotation block
-
-codeBlockWithAction :: JSX -> CodeBlock -> JSX
-codeBlockWithAction action block =
-  renderBlock (fragment [ title block, action ]) (\_ _ -> DOM.text) Nothing block
 
 title :: CodeBlock -> JSX
 title block = fragment

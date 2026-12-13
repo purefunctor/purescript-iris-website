@@ -104,7 +104,7 @@ styles = StyleX.create
       { maxHeight:
           StyleX.conditionalValue "none" [ StyleX.conditionalCase breakpoints.upTo800 "50svh" ]
       }
-  , helloOutput: { display: "grid", gap: 18 }
+  , outputFiles: { display: "grid", gap: 18 }
   , slideTitle: { fontSize: "clamp(18px, 2.1vw, 23px)", fontWeight: 600, letterSpacing: "-0.03em" }
   , galleryNav:
       { display: "flex"
@@ -380,7 +380,6 @@ styleProps = StyleX.recordProps styles
 component :: ReactComponent {}
 component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks.do
   position /\ select <- Hooks.useState 0
-  runtime /\ setRuntime <- Hooks.useState false
   edited /\ setEdited <- Hooks.useState true
   missing /\ setMissing <- Hooks.useState' false
   panel <- Hooks.useRef null
@@ -454,9 +453,7 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
       { type: "button"
       , "aria-label": label
       , className: (StyleX.props [ buttons.base, buttons.white, styles.step ]).className
-      , onClick: handler_ do
-          setRuntime (const false)
-          select (\i -> mod (i + delta) (length options))
+      , onClick: handler_ (select (\i -> mod (i + delta) (length options)))
       }
       icon
     arrow = element Icon.arrowRight { "aria-hidden": true, focusable: false }
@@ -494,13 +491,9 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
         }
     example = exampleFor selected
     exampleFile = example.name <> ".purs"
-    output = block CodeBlock.JavaScript "index.js" example.code.output []
-    switchFile = DOM.button
-      { type: "button"
-      , className: (StyleX.props [ buttons.base, buttons.white, styles.control ]).className
-      , onClick: handler_ (setRuntime not)
-      }
-      (if runtime then "Back to index.js" else "View runtime.js")
+    javascript filename code = CodeBlock.codeBlock (block CodeBlock.JavaScript filename code [])
+    output = javascript "index.js" example.code.output
+    outputWith filename code = DOM.div styleProps.outputFiles [ output, javascript filename code ]
     sourceSize option = CodeBlock.codeBlockSize styles.sourceSize (exampleFor option).code.source
     outputSize option =
       CodeBlock.codeBlockSize (StyleX.conditional (option /= Newtypes) styles.outputSize)
@@ -614,16 +607,9 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
                 , DOM.div styleProps.stack (map caption options)
                 ]
             , stableBlock (map outputSize options) case selected of
-                Hello -> DOM.div styleProps.helloOutput
-                  [ CodeBlock.codeBlock output
-                  , CodeBlock.codeBlock
-                      (block CodeBlock.JavaScript "Effect.Console/foreign.js" logSource [])
-                  ]
-                Newtypes -> CodeBlock.codeBlockWithAction switchFile
-                  if runtime
-                  then block CodeBlock.JavaScript "runtime.js" intDivSource []
-                  else output
-                _ -> CodeBlock.codeBlock output
+                Hello -> outputWith "Effect.Console/foreign.js" logSource
+                Newtypes -> outputWith "runtime.js" intDivSource
+                _ -> output
             ]
         ]
     , rule
