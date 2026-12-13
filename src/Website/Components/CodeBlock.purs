@@ -118,7 +118,15 @@ styles = StyleX.create
       }
   , code: { display: "block", minWidth: "100%" }
   , numberedCode: { width: "max-content" }
-  , line: { display: "flex", paddingInline: 18 }
+  , line:
+      { display: "flex"
+      , paddingInline: 18
+      , transitionProperty: "background-color, box-shadow"
+      , transitionDuration:
+          { default: "var(--highlight-duration, 0ms)"
+          , "@media (prefers-reduced-motion: reduce)": "0ms"
+          }
+      }
   , highlighted:
       { backgroundColor: "var(--syn-highlight)", boxShadow: "inset 2px 0 0 var(--accent)" }
   , lineNumber:

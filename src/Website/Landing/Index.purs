@@ -5,7 +5,7 @@ import Prelude
 import Data.Array (index, length, snoc)
 import Data.Maybe (Maybe(..), fromMaybe)
 import Data.Nullable (Nullable, null)
-import Data.String (Pattern(..), split)
+import Data.String (Pattern(..), split, stripPrefix)
 import Data.Tuple.Nested ((/\))
 import Effect (Effect)
 import Effect.Unsafe (unsafePerformEffect)
@@ -63,6 +63,8 @@ foreign import hintLines :: String -> String -> TypeHint.Lines
 
 data Preview = Complete | Commented | Warned
 
+derive instance Eq Preview
+
 data Example = Hello | Equality | Recursion | Newtypes
 
 derive instance Eq Example
@@ -77,7 +79,13 @@ exampleLabel = case _ of
 spin = StyleX.keyframes { from: { transform: "rotate(0deg)" }, to: { transform: "rotate(360deg)" } }
 
 reveal = StyleX.keyframes
-  { from: { opacity: 0, transform: "translateY(-4px)" }, to: { opacity: 1, transform: "none" } }
+  { "0%": { opacity: 0, transform: "translateY(4px)", color: "transparent" }
+  , "4%": { opacity: 1, transform: "none", color: "transparent" }
+  , "9%": { color: "#743708" }
+  , "91%": { color: "#743708" }
+  , "96%": { opacity: 1, transform: "none", color: "transparent" }
+  , "100%": { opacity: 0, transform: "translateY(4px)", color: "transparent" }
+  }
 
 styles = StyleX.create
   { page:
@@ -175,7 +183,7 @@ styles = StyleX.create
           { default: "none", "[aria-pressed=true]": "var(--raised)", ":active": "var(--pressed)" }
       }
   , copy: { display: "grid", alignContent: "start", gap: 18 }
-  , files: { position: "relative", alignContent: "start" }
+  , files: { position: "relative", alignContent: "start", "--highlight-duration": "240ms" }
   , filePanel:
       { display: "grid"
       , gridTemplateColumns: "minmax(0, 1fr)"
@@ -208,6 +216,18 @@ styles = StyleX.create
       , outlineOffset: -4
       }
   , anchor: { display: "block", position: "relative", marginInline: 18 }
+  , marker:
+      { display: "inline-block"
+      , verticalAlign: "bottom"
+      , overflow: "hidden"
+      , whiteSpace: "pre"
+      , color: "var(--syn-comment)"
+      , transitionProperty: "width"
+      , transitionDuration: { default: "320ms", "@media (prefers-reduced-motion: reduce)": "0ms" }
+      , transitionTimingFunction: "ease-in-out"
+      }
+  , expanded: { width: "3ch" }
+  , collapsed: { width: "0ch", "::after": { content: "'-- '" } }
   , diagnostic:
       { display: "grid"
       , position: "absolute"
@@ -215,9 +235,9 @@ styles = StyleX.create
       , insetInlineStart: "clamp(0px, 100% - 38ch, 16ch)"
       , width: "min(38ch, 100%)"
       , animationDelay: "250ms"
-      , animationFillMode: "backwards"
+      , animationFillMode: "both"
       , animationName: { default: reveal, "@media (prefers-reduced-motion: reduce)": "none" }
-      , animationDuration: "180ms"
+      , animationDuration: "2900ms"
       , animationTimingFunction: "ease-out"
       , gridTemplateColumns: "auto minmax(0, 1fr)"
       , gap: 8
@@ -405,7 +425,9 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
     warning =
       { line: handlerExample.warning.line - 1
       , content: DOM.span styleProps.anchor
-          $ DOM.span
+          $ if preview /= Warned
+            then mempty
+            else DOM.span
               { className: styleProps.diagnostic.className
               , role: "status"
               , "aria-label": "Warning"
@@ -439,11 +461,33 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
           Nothing -> "Start over"
           Just _ -> "Next step"
       )
-    handlerTab = case preview of
-      Complete -> file "Handler.purs" handlerExample.source replay.highlight Nothing
-      Commented -> file "Handler.purs" handlerExample.incomplete [] Nothing
-      Warned -> file "Handler.purs" handlerExample.incomplete [] (Just warning)
-    agentTab = file "Agent.purs" agentSource [] Nothing
+    commented = preview /= Complete
+    source = if commented then handlerExample.incomplete else handlerExample.source
+    render = hints "Handler.purs" source
+    tokens line i text
+      | line + 1 == branches.reply && i == 0 = fragment
+        [ DOM.text text
+        , DOM.span
+            { className:
+                ( StyleX.props
+                    [ styles.marker, if commented then styles.expanded else styles.collapsed ]
+                ).className
+            , "data-comment-marker": true
+            , "aria-hidden": not commented
+            }
+            (if commented then "-- " else "")
+        ]
+      | line + 1 == branches.reply && commented =
+        DOM.text (fromMaybe text (stripPrefix (Pattern "-- ") text))
+      | preview == Warned =
+        underline handlerExample.warning.line handlerExample.warning.token render line i text
+      | otherwise = render line i text
+    handlerTab = CodeBlock.codeTab tokens (Just warning)
+      ( block CodeBlock.PureScript "Handler.purs" source
+          (if commented then [] else replay.highlight)
+      )
+    agentTab = CodeBlock.codeTab (hints "Agent.purs" agentSource) Nothing
+      (block CodeBlock.PureScript "Agent.purs" agentSource [])
     options = [ Hello, Equality, Recursion, Newtypes ]
     selected = fromMaybe Hello (index options position)
     step label delta icon = DOM.button
@@ -716,14 +760,6 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
     , DOM.span styleProps.arrow (element Icon.arrowRight { "aria-hidden": true, focusable: false })
     ]
   hints filename code = TypeHint.render (hintLines filename code)
-  file filename code highlight annotation =
-    let
-      render = hints filename code
-      tokens = case annotation of
-        Nothing -> render
-        Just _ -> underline handlerExample.warning.line handlerExample.warning.token render
-    in
-      CodeBlock.codeTab tokens annotation (block CodeBlock.PureScript filename code highlight)
   block language filename code highlight =
     { code
     , filename

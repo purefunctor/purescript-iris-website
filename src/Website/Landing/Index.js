@@ -72,7 +72,7 @@ export const autoplay = ref => steps => previewActions => () => {
   const panel = ref.current;
   const section = panel.closest("section");
   const pane = panel.querySelector(".simplebar-content-wrapper");
-  const message = section.querySelector('[role="tabpanel"] pre code').children[handlerExample.branches.reply - 1];
+  const message = section.querySelector('[data-comment-marker]').parentElement;
   let previewTimer;
   let showing = false;
   const restore = () => {
@@ -85,11 +85,15 @@ export const autoplay = ref => steps => previewActions => () => {
     if (!entry.isIntersecting) return;
     previewTimer = setTimeout(() => {
       preview.disconnect();
+      clearTimeout(timer);
       showing = true;
       previewActions.comment();
       previewTimer = setTimeout(() => {
         previewActions.warn();
-        previewTimer = setTimeout(restore, 3200);
+        previewTimer = setTimeout(() => {
+          restore();
+          if (playing) timer = setTimeout(tick, 1500);
+        }, 3200);
       }, 450);
     }, 1800);
   }, { rootMargin: "0px 0px -80px" });
@@ -98,15 +102,16 @@ export const autoplay = ref => steps => previewActions => () => {
   };
   let timer;
   let position = 0;
+  let playing = false;
+  const tick = () => {
+    steps[position++]();
+    if (position === steps.length) return stop();
+    timer = setTimeout(tick, 2200);
+  };
   const observer = new IntersectionObserver(([entry]) => {
     clearTimeout(timer);
-    if (entry.intersectionRatio < 0.6) return;
-    const tick = () => {
-      if (!showing) steps[position++]();
-      if (position === steps.length) return stop();
-      timer = setTimeout(tick, 2200);
-    };
-    timer = setTimeout(tick, 1100);
+    playing = entry.intersectionRatio >= 0.6;
+    if (playing && !showing) timer = setTimeout(tick, 1100);
   }, { threshold: 0.6 });
   const stop = () => {
     clearTimeout(timer);
