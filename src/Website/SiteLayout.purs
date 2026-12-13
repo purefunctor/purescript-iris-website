@@ -4,7 +4,12 @@ import Iris.StyleX as StyleX
 import Website.Breakpoints (breakpoints)
 
 styles = StyleX.create
-  { application: { scrollbarGutter: "auto" }
+  { application:
+      { scrollbarGutter: "auto"
+      , "--red-300": "#b02c41"
+      , "--yellow-300": "#864306"
+      , "--yellow-400": "#864306"
+      }
   , html:
       { scrollbarGutter:
           StyleX.conditionalValue "stable" [ StyleX.conditionalCase breakpoints.upTo800 "auto" ]
@@ -59,4 +64,4 @@ styles = StyleX.create
 
 html = StyleX.attrs styles.html
 
-application = StyleX.attrs styles.application
+application = StyleX.attrs [ styles.html, styles.application ]

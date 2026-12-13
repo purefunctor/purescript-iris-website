@@ -1,19 +1,8 @@
-import { readColorTokens } from "#src/lib/colorTokens.ts";
-import { themeSettings } from "../../scripts/editor-demos/theme.ts";
-
-type Rule = { token: string; foreground?: string; fontStyle?: string };
-
-export async function playgroundTheme() {
-  const settings = await themeSettings();
-  const tokens = await readColorTokens();
-  const hex = (value: string) => value.replace(/^#/, "");
-  const syntax = (name: string) => {
-    const value = tokens[`syn-${name}`];
-    if (!value) throw new Error(`global.css has no opaque --syn-${name} token`);
-    return hex(value);
-  };
-
-  const grammar: Rule[] = [
+export function playgroundTheme() {
+  const styles = getComputedStyle(document.documentElement);
+  const color = (name: string) => styles.getPropertyValue(`--${name}`).trim();
+  const syntax = (name: string) => color(`syn-${name}`).replace(/^#/, "");
+  const rules = [
     { token: "", foreground: syntax("text") },
     { token: "identifier", foreground: syntax("text") },
     { token: "comment", foreground: syntax("comment"), fontStyle: "italic" },
@@ -23,21 +12,49 @@ export async function playgroundTheme() {
     { token: "number", foreground: syntax("number") },
     { token: "operator", foreground: syntax("operator") },
     { token: "delimiter", foreground: syntax("punct") },
+    { token: "namespace", foreground: syntax("namespace") },
+    { token: "class", foreground: syntax("type") },
+    { token: "enumMember", foreground: syntax("type") },
+    { token: "typeParameter", foreground: syntax("type"), fontStyle: "italic" },
+    { token: "parameter", foreground: syntax("parameter"), fontStyle: "italic" },
+    { token: "variable", foreground: syntax("text") },
+    { token: "property", foreground: syntax("label") },
+    { token: "function", foreground: syntax("declaration") },
+    { token: "method", foreground: syntax("declaration") },
   ];
 
-  const semantic = settings["editor.semanticTokenColorCustomizations"] as {
-    rules: Record<string, string | { foreground: string; italic?: boolean }>;
-  };
-  const semanticRules = Object.entries(semantic.rules).map(([token, style]): Rule =>
-    typeof style === "string"
-      ? { token, foreground: hex(style) }
-      : { token, foreground: hex(style.foreground), fontStyle: style.italic ? "italic" : "" },
-  );
-
   return {
-    base: "vs-dark",
+    base: "vs",
     inherit: true,
-    rules: [...grammar, ...semanticRules],
-    colors: settings["workbench.colorCustomizations"] as Record<string, string>,
+    rules,
+    colors: {
+      focusBorder: color("focus-ring"),
+      foreground: color("text-primary"),
+      "editor.background": color("syn-bg"),
+      "editor.foreground": color("syn-text"),
+      "editorCursor.foreground": color("accent-text"),
+      "editorLineNumber.foreground": color("syn-line-number"),
+      "editorLineNumber.activeForeground": color("text-primary"),
+      "editor.lineHighlightBackground": color("bg-canvas"),
+      "editor.lineHighlightBorder": "#00000000",
+      "editor.selectionBackground": color("syn-highlight"),
+      "editor.inactiveSelectionBackground": color("surface-2"),
+      "editorError.foreground": color("red-300"),
+      "editorWarning.foreground": color("yellow-400"),
+      "editorOverviewRuler.border": "#00000000",
+      "editorWidget.background": color("syn-bg"),
+      "editorWidget.border": color("granite-700"),
+      "editorHoverWidget.statusBarBackground": color("bg-canvas"),
+      "editorSuggestWidget.selectedBackground": color("syn-highlight"),
+      "list.activeSelectionBackground": color("syn-highlight"),
+      "list.activeSelectionForeground": color("text-primary"),
+      "list.highlightForeground": color("accent-text"),
+      "textLink.foreground": color("accent-text"),
+      "peekView.border": color("accent"),
+      "peekViewEditor.background": color("syn-bg"),
+      "peekViewResult.background": color("bg-canvas"),
+      "scrollbar.shadow": "#00000000",
+      "widget.shadow": "#3816321a",
+    },
   };
 }

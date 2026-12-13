@@ -36,6 +36,7 @@ import "monaco-editor/languages/definitions/javascript/register.js";
 import { StandaloneServices } from "monaco-editor/editor/standalone/browser/standaloneServices.js";
 import { IStorageService } from "monaco-editor/platform/storage/common/storage.js";
 import EditorWorker from "monaco-editor/editor/editor.worker.js?worker";
+import { playgroundTheme } from "#src/lib/playgroundTheme.ts";
 import { LANGUAGE } from "./monaco-bridge.js";
 import "./monaco.css";
 
@@ -50,7 +51,7 @@ const PROFILE_SCOPE = 0;
 const MACHINE_TARGET = 1;
 const EVEN_REFERENCES_LAYOUT = { ratio: 0.5, heightInLines: 18 };
 
-export function configure(theme) {
+export function configure() {
   if (configured) return;
   configured = true;
   monaco.languages.register({ id: LANGUAGE, extensions: [".purs"], aliases: ["PureScript", "Iris"] });
@@ -77,7 +78,7 @@ export function configure(theme) {
     indentationRules: { increaseIndentPattern: /(\bwhere|\bdo|\bof|\blet|=|->)\s*$/, decreaseIndentPattern: /^\s*$/ },
   });
   monaco.languages.setMonarchTokensProvider(LANGUAGE, grammar);
-  monaco.editor.defineTheme("iris", theme);
+  monaco.editor.defineTheme("iris", playgroundTheme());
 }
 
 function widenReferences() {
@@ -96,7 +97,8 @@ export function createEditor(element, options) {
   const editor = monaco.editor.create(element, {
     theme: "iris",
     automaticLayout: true,
-    fontFamily: '"Geist Mono Variable", ui-monospace, "SF Mono", Menlo, Consolas, monospace',
+    fontFamily: getComputedStyle(element).getPropertyValue("--font-mono"),
+    lineNumbersMinChars: 3,
     fontSize: 14,
     lineHeight: 22,
     fontLigatures: false,

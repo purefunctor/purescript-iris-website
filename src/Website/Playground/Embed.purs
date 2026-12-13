@@ -8,7 +8,6 @@ import Data.Nullable (notNull, null, toMaybe)
 import Data.String (Pattern(..), stripPrefix, stripSuffix)
 import Effect (Effect)
 import Effect.Unsafe (unsafePerformEffect)
-import Foreign (Foreign)
 import Iris.StyleX as StyleX
 import React.Basic (JSX, ReactComponent, element, fragment)
 import React.Basic.Events (handler_)
@@ -217,13 +216,13 @@ styleProps = StyleX.recordProps styles
 sidebarId :: String
 sidebarId = "embed-sidebar"
 
-component :: ReactComponent { theme :: Foreign }
-component = unsafePerformEffect $ Hooks.reactComponent "PlaygroundEmbed" \{ theme } ->
-  pure $ element Jotai.provider { children: element embed { theme } }
+component :: ReactComponent {}
+component = unsafePerformEffect $ Hooks.reactComponent "PlaygroundEmbed" \_ ->
+  pure $ element Jotai.provider { children: element embed {} }
 
-embed :: ReactComponent { theme :: Foreign }
-embed = unsafePerformEffect $ Hooks.reactComponent "PlaygroundEmbedWorkspace" \{ theme } -> Hooks.do
-  view <- usePlayground { theme, embedded: true }
+embed :: ReactComponent {}
+embed = unsafePerformEffect $ Hooks.reactComponent "PlaygroundEmbedWorkspace" \_ -> Hooks.do
+  view <- usePlayground { embedded: true }
   useCloseOnEscape { open: view.state.sidebar, close: view.actions.closeSidebar }
   pure (playground view)
 

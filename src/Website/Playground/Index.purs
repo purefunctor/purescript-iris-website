@@ -11,7 +11,6 @@ import Effect (Effect)
 import Effect.Aff (Milliseconds(..), delay)
 import Effect.Uncurried (EffectFn1, mkEffectFn1)
 import Effect.Unsafe (unsafePerformEffect)
-import Foreign (Foreign)
 import Iris.StyleX as StyleX
 import React.Basic (JSX, ReactComponent, Ref, element, fragment)
 import React.Basic.Events (handler_)
@@ -860,13 +859,13 @@ basisIn = StyleX.keyframes { from: { flexBasis: 0 } }
 
 basisOut = StyleX.keyframes { to: { flexBasis: 0 } }
 
-component :: ReactComponent { theme :: Foreign }
-component = unsafePerformEffect $ Hooks.reactComponent "Playground" \{ theme } ->
-  pure $ element Jotai.provider { children: element workspace { theme } }
+component :: ReactComponent {}
+component = unsafePerformEffect $ Hooks.reactComponent "Playground" \_ ->
+  pure $ element Jotai.provider { children: element workspace {} }
 
-workspace :: ReactComponent { theme :: Foreign }
-workspace = unsafePerformEffect $ Hooks.reactComponent "PlaygroundWorkspace" \{ theme } -> Hooks.do
-  view <- usePlayground { theme, embedded: false }
+workspace :: ReactComponent {}
+workspace = unsafePerformEffect $ Hooks.reactComponent "PlaygroundWorkspace" \_ -> Hooks.do
+  view <- usePlayground { embedded: false }
   pure (playground view)
 
 playground :: View -> JSX

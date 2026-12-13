@@ -28,7 +28,7 @@ const initialState = {
 
 const stateAtom = atom(initialState);
 
-export const usePlaygroundImpl = ({ theme, embedded }) => () => {
+export const usePlaygroundImpl = ({ embedded }) => () => {
   const editor = useRef(null);
   const generated = useRef(null);
   const frames = useRef(null);
@@ -44,7 +44,6 @@ export const usePlaygroundImpl = ({ theme, embedded }) => () => {
           editor: editor.current,
           generated: generated.current,
           frames: frames.current,
-          theme,
           embedded,
           onChange: setState,
         }),

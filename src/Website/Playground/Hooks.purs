@@ -21,7 +21,6 @@ import Prelude
 
 import Data.Nullable (Nullable)
 import Effect (Effect)
-import Foreign (Foreign)
 import React.Basic (Ref)
 import React.Basic.Events (EventHandler)
 import React.Basic.Hooks (Hook, unsafeHook)
@@ -71,7 +70,7 @@ type Resizable =
   , handleProps :: HandleProps
   }
 
-usePlayground :: { theme :: Foreign, embedded :: Boolean } -> Hook UsePlayground View
+usePlayground :: { embedded :: Boolean } -> Hook UsePlayground View
 usePlayground options = unsafeHook (usePlaygroundImpl options)
 
 useTabListOverflow :: String -> Hook UseTabListOverflow (Ref (Nullable Element))
@@ -103,7 +102,7 @@ useFollowOutput ::
   Hook UseFollowOutput { scroller :: Ref (Nullable Element), onScroll :: EventHandler }
 useFollowOutput = unsafeHook useFollowOutputImpl
 
-foreign import usePlaygroundImpl :: { theme :: Foreign, embedded :: Boolean } -> Effect View
+foreign import usePlaygroundImpl :: { embedded :: Boolean } -> Effect View
 
 foreign import useTabListOverflowImpl :: String -> Effect (Ref (Nullable Element))
 

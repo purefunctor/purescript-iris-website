@@ -29,13 +29,12 @@ const EMBEDDED_EDITOR = {
   folding: false,
   overviewRulerLanes: 0,
   hideCursorInOverviewRuler: true,
-  wordWrap: "on",
   tabFocusMode: true,
   padding: { top: 10, bottom: 10 },
 };
 
 
-export async function createPlayground({ editor: host, generated: generatedHost, frames, theme, embedded, onChange }) {
+export async function createPlayground({ editor: host, generated: generatedHost, frames, embedded, onChange }) {
   const query = new URLSearchParams(location.search);
   const shared = await decodeProject(location.hash).catch(() => null);
   const project = shared ?? (embedded ? null : loadSavedProject()) ?? { files: TEMPLATES[0].files, packages: templatePackages(TEMPLATES[0]), template: TEMPLATES[0].id };
@@ -80,7 +79,7 @@ export async function createPlayground({ editor: host, generated: generatedHost,
     syncGenerated();
   };
 
-  configure(theme);
+  configure();
   let editor = null;
   let generated = null;
   let projectRevision = 0;
@@ -258,7 +257,7 @@ export async function createPlayground({ editor: host, generated: generatedHost,
   const serially = (action) => (serverWork = serverWork.then(action));
 
   const createEditorView = () => {
-    editor = createEditor(host, { model: null, ...(embedded ? EMBEDDED_EDITOR : {}) });
+    editor = createEditor(host, { model: null, wordWrap: "on", ...(embedded ? EMBEDDED_EDITOR : {}) });
     generated = createGeneratedOutput({
       host: generatedHost,
       source: editor,
