@@ -106,10 +106,9 @@ sections =
             , item [ inlineCode "%LOCALAPPDATA%\\Iris\\bin", DOM.text " for Windows" ]
             ]
         , paragraph
-            [ DOM.text "Iris also comes with a tool for self-updates, you can run "
-            , inlineCode "iris self update"
-            , DOM.text
-                " which upgrades the binary in place, downloading the same releases as the installer above."
+            [ DOM.text "If you used the "
+            , link "/docs/installation/#install-with-nix" "Nix flake"
+            , DOM.text ", update Iris with Nix. If you used the installer, run:"
             ]
         , Terminal.terminal [ { command: "iris self update", output: "" } ]
         ]

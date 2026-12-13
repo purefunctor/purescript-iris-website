@@ -82,7 +82,7 @@ styles = StyleX.create
       { flexShrink: 0, fontSize: 11, display: { "@container install (max-width: 312px)": "none" } }
   , system: { alignItems: "center", display: "inline-flex", gap: 6 }
   , icon:
-      { flexShrink: 0, fontSize: 11, display: { "@container install (max-width: 364px)": "none" } }
+      { flexShrink: 0, fontSize: 11, display: { "@container install (max-width: 330px)": "none" } }
   , panel:
       { alignItems: "center"
       , backgroundColor: "#faeff6"

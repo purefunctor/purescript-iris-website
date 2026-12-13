@@ -2,6 +2,7 @@ import { Fragment, useState } from "react";
 import { Tab, TabList, TabPanel, Tabs } from "react-aria-components/Tabs";
 import AppleIcon from "~icons/simple-icons/apple";
 import LinuxIcon from "~icons/simple-icons/linux";
+import NixOSIcon from "~icons/simple-icons/nixos";
 import WindowsIcon from "~icons/simple-icons/windows";
 import ExternalLinkIcon from "~icons/lucide/external-link";
 
@@ -11,14 +12,21 @@ const platforms = [
     systems: [{ Icon: AppleIcon, name: "macOS" }, { Icon: LinuxIcon, name: "Linux" }],
     prompt: "$",
     command: "curl -fsSL https://iris-lang.com/install.sh | sh",
-    script: "/install.sh",
+    source: "/install.sh",
   },
   {
     id: "windows",
     systems: [{ Icon: WindowsIcon, name: "Windows" }],
     prompt: "PS>",
     command: "irm https://iris-lang.com/install.ps1 | iex",
-    script: "/install.ps1",
+    source: "/install.ps1",
+  },
+  {
+    id: "nixos",
+    systems: [{ Icon: NixOSIcon, name: "NixOS" }],
+    prompt: "$",
+    command: "nix profile install github:purefunctor/purescript-iris",
+    source: "https://github.com/purefunctor/purescript-iris/blob/main/flake.nix",
   },
 ];
 
@@ -37,7 +45,7 @@ export function installationImpl({
   tabListClassName,
 }) {
   const [selected, setSelected] = useState("unix");
-  const script = platforms.find(platform => platform.id === selected).script;
+  const { source } = platforms.find(platform => platform.id === selected);
 
   return (
     <Tabs className={rootClassName} onSelectionChange={setSelected} selectedKey={selected}>
@@ -58,9 +66,9 @@ export function installationImpl({
           ))}
         </TabList>
         <a
-          aria-label={`Show the ${script.slice(1)} source (opens in a new tab)`}
+          aria-label={`Show the ${source.split("/").pop()} source (opens in a new tab)`}
           className={sourceClassName}
-          href={script}
+          href={source}
           rel="noopener noreferrer"
           target="_blank"
         >

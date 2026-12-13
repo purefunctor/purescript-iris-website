@@ -29,11 +29,15 @@ component = unsafePerformEffect $ Hooks.reactComponent "Installation" \_ ->
 sections :: Array Documentation.Section
 sections =
   [ { id: "install-the-latest-release"
-    , title: "Install the latest release"
+    , title: "Install Iris"
     , body:
         [ paragraph
             [ DOM.text
-                "Iris is available for Linux on x86-64 and ARM64, macOS on Intel and Apple silicon, and 64-bit Windows. To install the latest stable release, run the command for your platform:"
+                "Iris is available for Linux on x86-64 and ARM64, macOS on Intel and Apple silicon, and 64-bit Windows. The install scripts download the latest stable release. The "
+            , link "#install-with-nix" "Nix flake"
+            , DOM.text " builds Iris from the "
+            , inlineCode "main"
+            , DOM.text " branch and installs it in your Nix profile."
             ]
         , Installation.installation
         , paragraph
