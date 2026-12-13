@@ -2,6 +2,12 @@
 
 The documentation pages under `/docs/` follow the root [`AGENTS.md`](../../../AGENTS.md) and the rules below.
 
+## Tutorials and reference
+
+Walk through one example the reader can follow without opening an editor or the playground. Show the relevant type signatures, the source and the output Iris generates. Explain the choice the compiler made. Offer the playground for experimentation after the walkthrough.
+
+Group reference entries by what the reader wants to do. Put each command or tool next to its inputs and result. Separate previews from actions that write files.
+
 ## Pages and links
 
 Each documentation page is a `Website.Documentation` module with a prerendered route in `src/pages/docs` that uses `DocumentationLayout`. Add each page to `Page` in `Website.Components.Documentation`, which orders the page navigation, and build its body from `Website.Documentation.Prose`.

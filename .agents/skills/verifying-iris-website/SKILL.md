@@ -1,10 +1,6 @@
 ---
 name: verifying-iris-website
-description:
-  "Chooses and runs checks for changes to iris-lang.com: the development portal, the production
-  preview, the development cache check, and the build benchmark. Use before reporting a change as
-  done, or when a change touches styles, headers, the CSP, routing, media, the Vite configuration,
-  or build speed claims."
+description: "Load this skill before changing styles, headers, CSP, routing, media, Vite configuration or build speed claims, and before reporting any website change complete."
 ---
 
 # Verifying the Iris website
@@ -12,6 +8,16 @@ description:
 Pick checks by the files that a change touches. Add an automated check only for behaviour that can
 break without a visible symptom, such as hydration, the development cache, and the CSP. A test that
 repeats copy, styles, or constants fails on every intended edit and catches nothing else.
+
+## Static delivery
+
+Set security and cache headers in `public/_headers` and the CSP in `security.csp` in `astro.config.mjs`. Keep Monaco's style exception in `src/pages/playground.astro`.
+
+The dev server answers Range requests and does not enforce the production CSP. In the production preview, seek to a later point in changed media, inspect changed response headers and check documentation swaps from another page for CSP errors when routing or policy changes.
+
+Before publishing the site, check `dist/` against [Cloudflare's static asset limits](https://developers.cloudflare.com/workers/platform/limits/#static-assets). In the production preview, check that `/` loads, an unknown route returns 404 and response headers match `public/_headers`. Check `frame-ancestors` in the response headers separately from the HTML meta policy.
+
+For build speed claims, use the benchmark inputs below. `purs` cannot compile the website itself because it uses Iris StyleX.
 
 ## Choose the checks
 
@@ -35,8 +41,7 @@ pnpm build
 amp orb service start website-production --command 'pnpm preview' --port 8787 --portal --title 'Website (Production)'
 ```
 
-When you finish, run `amp orb service stop website-production`. Start the preview only for the
-changes listed above, and keep it out of `.amp/services.yaml`.
+When you finish, run `amp orb service stop website-production`. Keep the preview out of `.amp/services.yaml`.
 
 ## Check the development cache
 

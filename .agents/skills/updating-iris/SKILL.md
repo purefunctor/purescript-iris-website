@@ -1,12 +1,14 @@
 ---
 name: updating-iris
-description: "Updates the website and playground to an Iris release. Use when asked to upgrade Iris, refresh the playground compiler, or update both to the latest stable version."
+description: "Load this skill when refreshing docs for an Iris release, upgrading the website CLI or updating the compiler in the playground."
 ---
 
 # Updating Iris
 
 Use the known paths below instead of rediscovering the build. Run commands from the repository root.
 Read `playground/AGENTS.md` and load `verifying-iris-website` before making changes.
+
+Distinguish a documentation refresh from a compiler upgrade. For a docs-only request, check the release and update the examples below. Skip installer sync, playground changes, WASM builds and publication. For a playground-only upgrade, keep the website CLI and docs unchanged. Run the steps below only for the requested targets.
 
 ## Establish the versions
 
@@ -45,9 +47,7 @@ If the LSP files are unchanged, no protocol discovery is needed. If they changed
 Follow compiler errors into other APIs only when the build requires it. Reopen broader discovery
 only when a named path, script, or contract no longer matches this procedure.
 
-Compare the target installers byte-for-byte with `public/install.sh` and `public/install.ps1`.
-If they match, leave them and the README provenance unchanged. Otherwise review and sync both from
-the identified target revision, following the README's installer rules.
+Compare `public/install.sh` and `public/install.ps1` byte-for-byte with the target compiler revision. If both match, leave them alone. Otherwise review both diffs, copy both files from the same tested revision and record its full commit SHA in the installer sync commit. Never fetch moving `main` at build time or redirect the installer URLs to it. Change and test installer behaviour upstream before syncing.
 
 ## Update the inputs
 
@@ -59,9 +59,7 @@ the identified target revision, following the README's installer rules.
    pnpm playground:packages
    ```
 
-3. Update the current `iris --version` output in
-   `src/Website/Documentation/GettingStarted.purs`. Leave historical benchmarks, minimum supported
-   versions, and illustrative pinned-version or packaging examples unchanged.
+3. For a website release update, check version output in `GettingStarted.purs`, pins, Nix and packaging examples in `Installation.purs`, and sample records in `ModuleMetadata.purs` under `src/Website/Documentation/`. Update examples together and remove obsolete version caveats. Verify minimum requirements independently. Preserve historical measurements until the benchmark is rerun.
 4. Review the diff. The package generator reads the tag from Cargo.toml and may change only the
    `iris` field when the Registry package set and compatibility presets are unchanged. Do not edit
    its output by hand or update unrelated dependencies.
@@ -99,9 +97,11 @@ Pushes to `main` that change the language-server inputs start
 The deploy workflow skips publishing while that archive is missing, then runs again when the canary
 succeeds. A successful first deploy workflow can therefore mean that deployment was skipped.
 
-After an authorized push, subscribe to CI for the exact pushed commit. Wait for the canary and the
+After an authorized push, subscribe to CI for the exact pushed commit. For server changes, wait for the canary and the
 subsequent deployment, and confirm that the **Deploy static assets** step succeeded rather than
 skipped. Check `https://iris-lang.com/playground/language-server/manifest.json` for the target tag,
 compiler revision, and canary source, then verify the live playground. Do not manually dispatch a
 second deployment while the normal workflow is progressing. Report the pushed commit and the actual
 deployment result separately from local validation.
+
+After deploying changed installers, compare the live responses at `https://iris-lang.com/install.sh` and `https://iris-lang.com/install.ps1` byte-for-byte with their local copies. Check that both serve plain text with `nosniff` and no caching.
