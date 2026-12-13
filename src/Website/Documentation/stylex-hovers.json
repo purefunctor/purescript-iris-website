@@ -16,13 +16,13 @@
   },
   "plain = StyleX.props styles.base\n\nimportant = StyleX.props [ styles.base, styles.highlighted ]": {
     "0": {
-      "0": "plain :: { className :: String }",
+      "0": "plain :: Props",
       "6": "props :: forall input output. PropsInput input output => input -> output",
       "8": "styles :: { base :: Style, highlighted :: Style }",
       "10": "Style"
     },
     "2": {
-      "0": "important :: { className :: String }",
+      "0": "important :: Props",
       "6": "props :: forall input output. PropsInput input output => input -> output",
       "10": "styles :: { base :: Style, highlighted :: Style }",
       "12": "Style",
@@ -32,7 +32,7 @@
   },
   "label selected = StyleX.props\n  [ styles.base\n  , StyleX.conditional selected styles.highlighted\n  ]": {
     "0": {
-      "0": "label :: Boolean -> { className :: String }",
+      "0": "label :: Boolean -> Props",
       "2": "Boolean",
       "8": "props :: forall input output. PropsInput input output => input -> output"
     },
@@ -76,7 +76,7 @@
       "20": "Int"
     },
     "3": {
-      "0": "bar :: Int -> { className :: String, style :: InlineStyle }",
+      "0": "bar :: Int -> DynamicProps",
       "2": "Int",
       "8": "props :: forall input output. PropsInput input output => input -> output",
       "11": "bars :: { fill :: Int -> DynamicStyle }",
@@ -86,7 +86,7 @@
   },
   "labelProps = StyleX.recordProps styles\nlabelAttrs = StyleX.recordAttrs styles\nhtmlLabel = StyleX.attrs [ styles.base, styles.highlighted ]\n\nmeter width = StyleX.props\n  [ StyleX.dynamicStyle styles.base, bars.fill width ]": {
     "0": {
-      "0": "labelProps :: { base :: Props, highlighted :: { className :: String } }",
+      "0": "labelProps :: { base :: Props, highlighted :: Props }",
       "6": "recordProps ::\n  forall (input :: Row Type) (output :: Row Type).\n    CompileProps (input :: Row Type) (output :: Row Type) =>\n    {| (input :: Row Type) } -> {| (output :: Row Type) }",
       "8": "styles :: { base :: Style, highlighted :: Style }"
     },
@@ -104,7 +104,7 @@
       "17": "Style"
     },
     "4": {
-      "0": "meter :: Int -> { className :: String, style :: InlineStyle }",
+      "0": "meter :: Int -> DynamicProps",
       "2": "Int",
       "8": "props :: forall input output. PropsInput input output => input -> output"
     },
@@ -145,7 +145,7 @@
       "18": "Variable (TypedValue Color String)"
     },
     "5": {
-      "0": "inverseText :: { className :: String }",
+      "0": "inverseText :: Props",
       "6": "props :: forall input output. PropsInput input output => input -> output",
       "10": "text :: { body :: Style }",
       "12": "Style",
@@ -154,7 +154,7 @@
   },
   "parentProps = StyleX.props StyleX.defaultMarker\n\nrow = StyleX.defineMarker\nrowProps = StyleX.props [ styles.base, StyleX.markerStyle row ]\n\ndetails = StyleX.create\n  { caption:\n      { fontSize: StyleX.conditionalValue 14\n          [ StyleX.conditionalCase screens.wide 16 ]\n      , color: StyleX.conditionalValue \"gray\"\n          [ When.ancestorMarker \":hover\" row \"purple\" ]\n      }\n  }": {
     "0": {
-      "0": "parentProps :: { className :: String }",
+      "0": "parentProps :: Props",
       "6": "props :: forall input output. PropsInput input output => input -> output",
       "10": "defaultMarker :: Style"
     },
@@ -163,7 +163,7 @@
       "6": "defineMarker :: Marker"
     },
     "3": {
-      "0": "rowProps :: { className :: String }",
+      "0": "rowProps :: Props",
       "6": "props :: forall input output. PropsInput input output => input -> output",
       "10": "styles :: { base :: Style, highlighted :: Style }",
       "12": "Style",

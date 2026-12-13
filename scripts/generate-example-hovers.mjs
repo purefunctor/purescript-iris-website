@@ -72,7 +72,14 @@ try {
     const block = {};
     const count = snippet.split("\n").length;
     for (let line = 0; line < count; line++) {
-      if (lines[offset + line]) block[line] = lines[offset + line];
+      const hints = lines[offset + line];
+      if (!hints) continue;
+      for (const [index, type] of Object.entries(hints)) {
+        hints[index] = type
+          .replaceAll("{ className :: String }", "Props")
+          .replaceAll("{ className :: String, style :: InlineStyle }", "DynamicProps");
+      }
+      block[line] = hints;
     }
     blocks[snippet] = block;
     offset += count + 1;
