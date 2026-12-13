@@ -21,18 +21,19 @@ import Website.Components.Icon as Icon
 import Website.Components.NavigationLink as NavigationLink
 import Yoga.React.DOM as DOM
 
-data Page = GettingStarted | Installation | LanguageServer | Formatting | ModuleMetadata
+data Page = GettingStarted | Installation | LanguageServer | MCP | Formatting | ModuleMetadata
 
 derive instance Eq Page
 
 pages :: Array Page
-pages = [ GettingStarted, Installation, LanguageServer, Formatting, ModuleMetadata ]
+pages = [ GettingStarted, Installation, LanguageServer, MCP, Formatting, ModuleMetadata ]
 
 pageHref :: Page -> String
 pageHref = case _ of
   GettingStarted -> "/docs/getting-started/"
   Installation -> "/docs/installation/"
   LanguageServer -> "/docs/language-server/"
+  MCP -> "/docs/mcp/"
   Formatting -> "/docs/formatting/"
   ModuleMetadata -> "/docs/module-metadata/"
 
@@ -47,6 +48,7 @@ pageTitle = case _ of
   GettingStarted -> "Getting started"
   Installation -> "Installation"
   LanguageServer -> "Language server"
+  MCP -> "MCP"
   Formatting -> "Formatting"
   ModuleMetadata -> "Module metadata"
 

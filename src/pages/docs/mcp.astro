@@ -1,0 +1,13 @@
+---
+import DocumentationLayout from "#src/layouts/DocumentationLayout.astro";
+import * as MCP from "#output/Website.Documentation.MCP/index.js";
+
+export const prerender = true;
+---
+
+<DocumentationLayout
+  title="MCP"
+  description="Connect your coding agent to Iris over MCP to look up PureScript types, find references, check diagnostics, and preview refactorings."
+>
+  <MCP.component client:load />
+</DocumentationLayout>
