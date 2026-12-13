@@ -205,7 +205,7 @@ styles = StyleX.create
       , width: StyleX.conditionalValue "var(--sidebar-width)"
           [ StyleX.conditionalCase breakpoints.upTo720 "min(300px, 85vw)" ]
       , boxShadow: StyleX.conditionalValue "none"
-          [ StyleX.conditionalCase breakpoints.upTo720 "16px 0 40px oklch(0% 0 0 / 65%)" ]
+          [ StyleX.conditionalCase breakpoints.upTo720 "8px 0 24px #3816321a" ]
       , zIndex: 3
       , animationDuration: "200ms"
       , animationFillMode: "forwards"
@@ -214,8 +214,7 @@ styles = StyleX.create
       , overflow: "hidden"
       }
   , sidebarSections:
-      { borderInlineEndColor: StyleX.conditionalValue "var(--border-subtle)"
-          [ StyleX.conditionalCase breakpoints.upTo720 "var(--border-strong)" ]
+      { borderInlineEndColor: "var(--border-default)"
       , borderInlineEndStyle: "solid"
       , borderInlineEndWidth: 1
       , display: "flex"
@@ -269,17 +268,16 @@ styles = StyleX.create
   , editorColumn:
       { display: "flex", flexDirection: "column", flexGrow: 1, minHeight: 0, minWidth: 0 }
   , tabsRow:
-      { backgroundColor: "var(--granite-950)"
-      , borderBlockEndColor: "var(--border-subtle)"
+      { backgroundColor: "var(--syn-bg)"
+      , borderBlockEndColor: "var(--border-default)"
       , borderBlockEndStyle: "solid"
       , borderBlockEndWidth: 1
       , display: "flex"
       , flexShrink: 0
-      , height: 36
+      , height: 44
       , minWidth: 0
       }
-  , editor:
-      { backgroundColor: "var(--granite-900)", flexGrow: 1, minHeight: 0, position: "relative" }
+  , editor: { backgroundColor: "var(--syn-bg)", flexGrow: 1, minHeight: 0, position: "relative" }
   , editorHost: { inset: 0, position: "absolute" }
   , noFile:
       { alignItems: "center"

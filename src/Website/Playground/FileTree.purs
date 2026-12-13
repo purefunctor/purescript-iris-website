@@ -65,22 +65,14 @@ styles = StyleX.create
       { alignItems: "center"
       , display: "flex"
       , flexShrink: 0
-      , height: 36
+      , height: 44
       , justifyContent: "space-between"
       , paddingInlineEnd: 6
       , paddingInlineStart: 14
       }
-  , title:
-      { color: "var(--text-secondary)"
-      , fontFamily: "var(--font-mono)"
-      , fontSize: 11
-      , fontWeight: 500
-      , letterSpacing: "0.06em"
-      , margin: 0
-      , textTransform: "uppercase"
-      }
+  , title: { fontSize: 13, fontWeight: 650 }
   , scroll: { flexGrow: 1, minHeight: 0 }
-  , scrollContent: { paddingBlockEnd: 12 }
+  , scrollContent: { paddingBlockEnd: 12, paddingInline: 6 }
   , list:
       { animationDuration: "180ms"
       , animationName: { default: listIn, "@media (prefers-reduced-motion: reduce)": "none" }
@@ -92,7 +84,9 @@ styles = StyleX.create
   , item: { position: "relative" }
   , row:
       { alignItems: "center"
-      , backgroundColor: { default: "transparent", ":hover": "var(--surface-1)" }
+      , backgroundColor: { default: "transparent", ":hover": "var(--surface-2)" }
+      , borderRadius: 999
+      , cornerShape: "squircle"
       , borderStyle: "none"
       , color: { default: "var(--text-secondary)", ":hover": "var(--text-primary)" }
       , cursor: "default"
@@ -100,13 +94,13 @@ styles = StyleX.create
       , fontFamily: "var(--font-mono)"
       , fontSize: 13
       , gap: 6
-      , height: 28
+      , height: 32
       , outlineColor: "var(--focus-ring)"
       , outlineOffset: -2
       , outlineStyle: { default: "none", ":focus-visible": "solid" }
       , outlineWidth: 2
       , paddingInlineEnd: 64
-      , paddingInlineStart: "calc(10px + var(--depth) * 14px)"
+      , paddingInlineStart: "calc(8px + var(--depth) * 14px)"
       , textAlign: "start"
       , transitionDuration: "120ms"
       , transitionProperty: "background-color, color"
@@ -114,8 +108,7 @@ styles = StyleX.create
       , width: "100%"
       }
   , activeRow:
-      { backgroundColor: { default: "var(--surface-2)", ":hover": "var(--surface-2)" }
-      , boxShadow: "inset 2px 0 0 var(--accent)"
+      { backgroundColor: "var(--syn-highlight)"
       , color: { default: "var(--text-primary)", ":hover": "var(--text-primary)" }
       }
   , chevron:
@@ -129,7 +122,7 @@ styles = StyleX.create
   , icon: { flexShrink: 0, height: 16, width: 16 }
   , name: { minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }
   , count:
-      { borderRadius: 0
+      { borderRadius: 999
       , flexShrink: 0
       , fontFamily: "var(--font-sans)"
       , fontSize: 11
@@ -142,11 +135,11 @@ styles = StyleX.create
   , errorCount: { backgroundColor: "var(--red-300)", color: "var(--granite-950)" }
   , warningCount: { backgroundColor: "var(--yellow-400)", color: "var(--granite-950)" }
   , errorDot:
-      { backgroundColor: "var(--red-300)", borderRadius: 0, flexShrink: 0, height: 7, width: 7 }
+      { backgroundColor: "var(--red-300)", borderRadius: 999, flexShrink: 0, height: 7, width: 7 }
   , actions:
       { display: "flex"
       , gap: 2
-      , insetBlockStart: 2
+      , insetBlockStart: 4
       , insetInlineEnd: 6
       , opacity: StyleX.conditionalValue 0.0
           [ When.ancestor ":hover" 1.0
@@ -160,8 +153,9 @@ styles = StyleX.create
       }
   , action:
       { alignItems: "center"
-      , backgroundColor: { default: "transparent", ":hover": "var(--surface-3)" }
-      , borderRadius: 0
+      , backgroundColor: { default: "transparent", ":hover": "var(--surface-1)" }
+      , borderRadius: 999
+      , cornerShape: "squircle"
       , borderStyle: "none"
       , boxShadow: { default: "none", ":focus-visible": "var(--shadow-focus)" }
       , color: { default: "var(--text-tertiary)", ":hover": "var(--text-primary)" }
@@ -174,9 +168,10 @@ styles = StyleX.create
       , width: 24
       }
   , input:
-      { backgroundColor: "var(--granite-950)"
-      , borderColor: "var(--accent)"
-      , borderRadius: 0
+      { backgroundColor: "white"
+      , borderColor: "var(--focus-ring)"
+      , borderRadius: 10
+      , cornerShape: "squircle"
       , borderStyle: "solid"
       , borderWidth: 1
       , boxSizing: "border-box"

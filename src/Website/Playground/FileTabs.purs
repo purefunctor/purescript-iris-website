@@ -27,16 +27,17 @@ styles = StyleX.create
       , alignSelf: "stretch"
       , display: "flex"
       , flexGrow: 1
+      , gap: 2
       , minWidth: 0
       , overflowX: "auto"
+      , padding: 6
       , scrollbarWidth: "none"
       }
   , tab:
       { alignItems: "center"
-      , backgroundColor: { default: "transparent", ":hover": "var(--surface-1)" }
-      , borderInlineEndColor: "var(--border-subtle)"
-      , borderInlineEndStyle: "solid"
-      , borderInlineEndWidth: 1
+      , backgroundColor: { default: "transparent", ":hover": "var(--surface-2)" }
+      , borderRadius: 999
+      , cornerShape: "squircle"
       , color: { default: "var(--text-tertiary)", ":hover": "var(--text-primary)" }
       , display: "flex"
       , flexShrink: 0
@@ -51,9 +52,8 @@ styles = StyleX.create
       , animationTimingFunction: "var(--ease-out)"
       }
   , activeTab:
-      { backgroundColor: { default: "var(--granite-900)", ":hover": "var(--granite-900)" }
+      { backgroundColor: "var(--syn-highlight)"
       , color: { default: "var(--text-primary)", ":hover": "var(--text-primary)" }
-      , boxShadow: "inset 0 2px 0 var(--accent)"
       }
   , name:
       { alignItems: "center"
@@ -75,7 +75,7 @@ styles = StyleX.create
       , whiteSpace: "nowrap"
       }
   , count:
-      { borderRadius: 0
+      { borderRadius: 999
       , fontFamily: "var(--font-sans)"
       , fontSize: 11
       , fontWeight: 600
@@ -88,8 +88,9 @@ styles = StyleX.create
   , warningCount: { backgroundColor: "var(--yellow-400)", color: "var(--granite-950)" }
   , close:
       { alignItems: "center"
-      , backgroundColor: { default: "transparent", ":hover": "var(--surface-2)" }
-      , borderRadius: 0
+      , backgroundColor: { default: "transparent", ":hover": "var(--surface-1)" }
+      , borderRadius: 999
+      , cornerShape: "squircle"
       , borderStyle: "none"
       , color: { default: "var(--text-tertiary)", ":hover": "var(--text-primary)" }
       , cursor: "default"

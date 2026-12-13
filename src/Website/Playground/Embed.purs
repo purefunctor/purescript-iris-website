@@ -2,7 +2,6 @@ module Website.Playground.Embed (component) where
 
 import Prelude
 
-import Data.Array (mapWithIndex)
 import Data.Maybe (Maybe(..), fromMaybe)
 import Data.Nullable (notNull, null, toMaybe)
 import Data.String (Pattern(..), stripPrefix, stripSuffix)
@@ -106,7 +105,7 @@ styles = StyleX.create
       , borderInlineEndColor: "var(--border-subtle)"
       , borderInlineEndStyle: "solid"
       , borderInlineEndWidth: 1
-      , boxShadow: "12px 0 32px oklch(0% 0 0 / 55%)"
+      , boxShadow: "8px 0 24px #3816321a"
       , display: "flex"
       , flexDirection: "column"
       , flexShrink: 0
@@ -122,7 +121,7 @@ styles = StyleX.create
   , scrim:
       { animationDuration: "200ms"
       , animationName: { default: fadeIn, "@media (prefers-reduced-motion: reduce)": "none" }
-      , backgroundColor: "oklch(0% 0 0 / 45%)"
+      , backgroundColor: "#38163226"
       , inset: 0
       , position: "absolute"
       , zIndex: 2
@@ -138,15 +137,7 @@ styles = StyleX.create
       }
   , sectionHeader:
       { alignItems: "center", display: "flex", flexShrink: 0, height: 32, paddingInline: 12 }
-  , title:
-      { color: "var(--text-secondary)"
-      , fontFamily: "var(--font-mono)"
-      , fontSize: 11
-      , fontWeight: 500
-      , letterSpacing: "0.06em"
-      , margin: 0
-      , textTransform: "uppercase"
-      }
+  , title: { fontSize: 13, fontWeight: 650 }
   , scroll: { flexGrow: 1, minHeight: 0 }
   , list:
       { listStyle: "none", margin: 0, paddingBlockEnd: 8, paddingBlockStart: 0, paddingInline: 0 }
@@ -177,13 +168,6 @@ styles = StyleX.create
       }
   , fileName: { fontFamily: "var(--font-mono)", fontSize: 12 }
   , fileIcon: { flexShrink: 0, height: 15, width: 15 }
-  , number:
-      { color: "var(--accent-text)"
-      , flexShrink: 0
-      , fontFamily: "var(--font-mono)"
-      , fontSize: 11
-      , width: 16
-      }
   , exampleName: { fontSize: 13, fontWeight: 500 }
   , ellipsis: { minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }
   , main: { display: "flex", flexDirection: "column", flexGrow: 1, minHeight: 0, minWidth: 0 }
@@ -317,7 +301,7 @@ sidebar state actions = fragment
           [ sectionHeader "embed-examples" "Examples"
           , scroll styleProps.scroll.className
               [ DOM.ul { className: styleProps.list.className, "aria-labelledby": "embed-examples" }
-                  (mapWithIndex exampleRow state.templates)
+                  (map exampleRow state.templates)
               ]
           ]
       ]
@@ -348,8 +332,8 @@ sidebar state actions = fragment
     current = active == Just file.path
     isPureScript = stripSuffix (Pattern ".purs") file.path /= Nothing
 
-  exampleRow :: Int -> Template -> JSX
-  exampleRow index example = DOM.li {}
+  exampleRow :: Template -> JSX
+  exampleRow example = DOM.li {}
     [ DOM.button
         { className: rowClassName current
         , onClick: handler_ (afterPick (actions.loadTemplate example.id))
@@ -357,10 +341,7 @@ sidebar state actions = fragment
         , type: "button"
         , "aria-current": if current then "true" else "false"
         }
-        [ DOM.span { className: styleProps.number.className, "aria-hidden": true }
-            (if index < 9 then "0" <> show (index + 1) else show (index + 1))
-        , DOM.span (StyleX.props [ styles.exampleName, styles.ellipsis ]) example.name
-        ]
+        [ DOM.span (StyleX.props [ styles.exampleName, styles.ellipsis ]) example.name ]
     ]
     where
     current = template == Just example.id
