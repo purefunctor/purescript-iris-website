@@ -39,17 +39,19 @@ styles = StyleX.create
       , backgroundImage: "none"
       , boxShadow: "var(--pressed)"
       }
-  , wordmark:
+  , brand:
       { display: "flex"
+      , alignItems: "center"
       , marginInlineEnd: "auto"
       , textDecoration: "none"
       , outlineColor: "var(--focus-ring)"
       , outlineOffset: 3
-      , gap: "0.2em"
-      , fontSize: 24
+      , minHeight: 36
+      , fontSize: "clamp(14px, 4.4vw, 24px)"
       , fontVariationSettings: "'opsz' 32"
       , fontWeight: 650
-      , letterSpacing: "-0.05em"
+      , letterSpacing: "-0.03em"
+      , lineHeight: 1.1
       , color: { default: "var(--text-primary)", ":hover": "var(--accent-text)" }
       }
   , wide:
@@ -73,11 +75,11 @@ component = unsafePerformEffect $ Hooks.reactComponent "SiteNav" \{ documentatio
         "Skip to content"
     , DOM.nav { className: styleProps.nav.className, "aria-label": "Site" }
         [ DOM.a
-            { className: styleProps.wordmark.className
+            { className: styleProps.brand.className
             , href: if documentation then "/" else "#top"
-            , "aria-label": "PureScript :: IRIS home"
+            , "aria-label": "PureScript IRIS home"
             }
-            [ DOM.span styleProps.wide "PureScript :: ", DOM.text "IRIS" ]
+            "PureScript IRIS"
         , DOM.a
             { className:
                 ( StyleX.props (link <> [ StyleX.conditional documentation styles.current ])
