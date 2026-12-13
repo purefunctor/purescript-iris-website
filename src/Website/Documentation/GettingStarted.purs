@@ -4,23 +4,14 @@ import Prelude
 
 import Data.Maybe (Maybe(..))
 import Effect.Unsafe (unsafePerformEffect)
-import Iris.StyleX as StyleX
 import React.Basic (ReactComponent)
 import React.Basic.Hooks as Hooks
 import Website.Components.CodeBlock as CodeBlock
 import Website.Components.Documentation as Documentation
 import Website.Components.Installation as Installation
-import Website.Components.Logo (logo)
 import Website.Components.Terminal as Terminal
 import Website.Documentation.Prose (inlineCode, item, link, list, note, paragraph)
 import Yoga.React.DOM as DOM
-
-styles = StyleX.create
-  { noteRow: { display: "flex", alignItems: "flex-start", gap: 12 }
-  , noteLogo: { width: 20, height: 20, flexShrink: 0, marginBlockStart: 2 }
-  }
-
-styleProps = StyleX.recordProps styles
 
 component :: ReactComponent {}
 component = unsafePerformEffect $ Hooks.reactComponent "GettingStarted" \_ ->
@@ -79,14 +70,11 @@ sections =
             , { command: "spago --version", output: "1.0.4" }
             ]
         , note
-            [ DOM.div styleProps.noteRow
-                [ logo { className: styleProps.noteLogo.className }
-                , DOM.p {}
-                    [ DOM.text "Spago usually requires the PureScript compiler ("
-                    , inlineCode "purs"
-                    , DOM.text
-                        ") to check its installed version. Iris creates a temporary shim for the executable to respond to the request made by Spago."
-                    ]
+            [ DOM.p {}
+                [ DOM.text "Spago usually requires the PureScript compiler ("
+                , inlineCode "purs"
+                , DOM.text
+                    ") to check its installed version. Iris creates a temporary shim for the executable to respond to the request made by Spago."
                 ]
             ]
         ]
