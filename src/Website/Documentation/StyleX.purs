@@ -8,8 +8,11 @@ import React.Basic (JSX, ReactComponent)
 import React.Basic.Hooks as Hooks
 import Website.Components.CodeBlock as CodeBlock
 import Website.Components.Documentation as Documentation
+import Website.Components.TypeHint as TypeHint
 import Website.Documentation.Prose (inlineCode, link, paragraph)
 import Yoga.React.DOM as DOM
+
+foreign import hintLines :: String -> TypeHint.Lines
 
 component :: ReactComponent {}
 component = unsafePerformEffect $ Hooks.reactComponent "StyleX" \_ ->
@@ -26,7 +29,7 @@ component = unsafePerformEffect $ Hooks.reactComponent "StyleX" \_ ->
     }
 
 example :: CodeBlock.Language -> String -> String -> JSX
-example language filename code = CodeBlock.codeBlock
+example language filename code = render
   { code
   , filename
   , highlight: []
@@ -35,6 +38,10 @@ example language filename code = CodeBlock.codeBlock
   , note: Nothing
   , surface: CodeBlock.Flat
   }
+  where
+  render = case language of
+    CodeBlock.PureScript -> CodeBlock.codeBlockWith (TypeHint.render (hintLines code)) Nothing
+    _ -> CodeBlock.codeBlock
 
 source :: String -> JSX
 source = example CodeBlock.PureScript "src/Label.purs"

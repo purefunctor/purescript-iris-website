@@ -1,0 +1,250 @@
+{
+  "module Label where\n\nimport Iris.StyleX as StyleX\nimport Iris.StyleX.Types as Types\nimport Iris.StyleX.When as When\n\nstyles = StyleX.create\n  { base: { color: \"gray\", fontSize: 16 }\n  , highlighted: { color: \"purple\" }\n  }": {
+    "6": {
+      "0": "styles :: { base :: Style, highlighted :: Style }",
+      "6": "create ::\n  forall (input :: Row Type) (output :: Row Type).\n    CompileStyles (input :: Row Type) (output :: Row Type) =>\n    {| (input :: Row Type) } -> {| (output :: Row Type) }"
+    },
+    "7": {
+      "3": "{ color :: String, fontSize :: Int }",
+      "7": "String",
+      "12": "Int"
+    },
+    "8": {
+      "3": "{ color :: String }",
+      "7": "String"
+    }
+  },
+  "plain = StyleX.props styles.base\n\nimportant = StyleX.props [ styles.base, styles.highlighted ]": {
+    "0": {
+      "0": "plain :: { className :: String }",
+      "6": "props :: forall input output. PropsInput input output => input -> output",
+      "8": "styles :: { base :: Style, highlighted :: Style }",
+      "10": "Style"
+    },
+    "2": {
+      "0": "important :: { className :: String }",
+      "6": "props :: forall input output. PropsInput input output => input -> output",
+      "10": "styles :: { base :: Style, highlighted :: Style }",
+      "12": "Style",
+      "15": "styles :: { base :: Style, highlighted :: Style }",
+      "17": "Style"
+    }
+  },
+  "label selected = StyleX.props\n  [ styles.base\n  , StyleX.conditional selected styles.highlighted\n  ]": {
+    "0": {
+      "0": "label :: Boolean -> { className :: String }",
+      "2": "Boolean",
+      "8": "props :: forall input output. PropsInput input output => input -> output"
+    },
+    "1": {
+      "3": "styles :: { base :: Style, highlighted :: Style }",
+      "5": "Style"
+    },
+    "2": {
+      "5": "conditional :: Boolean -> Style -> Style",
+      "7": "Boolean",
+      "9": "styles :: { base :: Style, highlighted :: Style }",
+      "11": "Style"
+    }
+  },
+  "links = StyleX.create\n  { title:\n      { color: { default: \"purple\", \":hover\": \"indigo\" }\n      , fontSize: { default: 16, \"@media (min-width: 800px)\": 20 }\n      }\n  }": {
+    "0": {
+      "0": "links :: { title :: Style }",
+      "6": "create ::\n  forall (input :: Row Type) (output :: Row Type).\n    CompileStyles (input :: Row Type) (output :: Row Type) =>\n    {| (input :: Row Type) } -> {| (output :: Row Type) }"
+    },
+    "1": {
+      "3": "{ color :: { :hover :: String, default :: String }\n, fontSize :: { @media (min-width: 800px) :: Int, default :: Int }\n}"
+    },
+    "2": {
+      "3": "{ :hover :: String, default :: String }",
+      "7": "String"
+    },
+    "3": {
+      "3": "{ @media (min-width: 800px) :: Int, default :: Int }",
+      "7": "Int"
+    }
+  },
+  "bars = StyleX.create\n  { fill: \\(width :: Int) -> { width: width } }\n\nbar width = StyleX.props (bars.fill width)": {
+    "0": {
+      "0": "bars :: { fill :: Int -> DynamicStyle }",
+      "6": "create ::\n  forall (input :: Row Type) (output :: Row Type).\n    CompileStyles (input :: Row Type) (output :: Row Type) =>\n    {| (input :: Row Type) } -> {| (output :: Row Type) }"
+    },
+    "1": {
+      "3": "Int -> { width :: Int }",
+      "7": "Int",
+      "18": "Int",
+      "20": "Int"
+    },
+    "3": {
+      "0": "bar :: Int -> { className :: String, style :: InlineStyle }",
+      "2": "Int",
+      "8": "props :: forall input output. PropsInput input output => input -> output",
+      "11": "bars :: { fill :: Int -> DynamicStyle }",
+      "13": "Int -> DynamicStyle",
+      "15": "Int"
+    }
+  },
+  "labelProps = StyleX.recordProps styles\nlabelAttrs = StyleX.recordAttrs styles\nhtmlLabel = StyleX.attrs [ styles.base, styles.highlighted ]\n\nmeter width = StyleX.props\n  [ StyleX.dynamicStyle styles.base, bars.fill width ]": {
+    "0": {
+      "0": "labelProps :: { base :: Props, highlighted :: { className :: String } }",
+      "6": "recordProps ::\n  forall (input :: Row Type) (output :: Row Type).\n    CompileProps (input :: Row Type) (output :: Row Type) =>\n    {| (input :: Row Type) } -> {| (output :: Row Type) }",
+      "8": "styles :: { base :: Style, highlighted :: Style }"
+    },
+    "1": {
+      "0": "labelAttrs :: { base :: Attrs, highlighted :: Attrs }",
+      "6": "recordAttrs ::\n  forall (input :: Row Type) (output :: Row Type).\n    CompileAttrs (input :: Row Type) (output :: Row Type) =>\n    {| (input :: Row Type) } -> {| (output :: Row Type) }",
+      "8": "styles :: { base :: Style, highlighted :: Style }"
+    },
+    "2": {
+      "0": "htmlLabel :: Attrs",
+      "6": "attrs :: forall input output. PropsInput input output => input -> Attrs",
+      "10": "styles :: { base :: Style, highlighted :: Style }",
+      "12": "Style",
+      "15": "styles :: { base :: Style, highlighted :: Style }",
+      "17": "Style"
+    },
+    "4": {
+      "0": "meter :: Int -> { className :: String, style :: InlineStyle }",
+      "2": "Int",
+      "8": "props :: forall input output. PropsInput input output => input -> output"
+    },
+    "5": {
+      "5": "dynamicStyle :: Style -> DynamicStyle",
+      "7": "styles :: { base :: Style, highlighted :: Style }",
+      "9": "Style",
+      "12": "bars :: { fill :: Int -> DynamicStyle }",
+      "14": "Int -> DynamicStyle",
+      "16": "Int"
+    }
+  },
+  "screens = StyleX.defineConsts { wide: \"@media (min-width: 800px)\" }\npalette = StyleX.defineVars { ink: Types.color \"black\" }\ninverse = StyleX.createTheme palette { ink: Types.color \"white\" }\n\ntext = StyleX.create { body: { color: palette.ink } }\ninverseText = StyleX.props [ text.body, inverse ]": {
+    "0": {
+      "0": "screens :: { wide :: String }",
+      "6": "defineConsts ::\n  forall (constants :: Row Type).\n    {| (constants :: Row Type) } -> {| (constants :: Row Type) }",
+      "10": "String"
+    },
+    "1": {
+      "0": "palette :: { ink :: Variable (TypedValue Color String) }",
+      "6": "defineVars ::\n  forall (input :: Row Type) (output :: Row Type).\n    CompileVars (input :: Row Type) (output :: Row Type) =>\n    {| (input :: Row Type) } -> {| (output :: Row Type) }",
+      "10": "TypedValue Color String",
+      "14": "color :: forall value. StringValue value => value -> TypedValue Color value"
+    },
+    "2": {
+      "0": "inverse :: Style",
+      "6": "createTheme ::\n  forall (variables :: Row Type) (overrides :: Row Type).\n    ThemeOverrides (variables :: Row Type) (overrides :: Row Type) =>\n    {| (variables :: Row Type) } -> {| (overrides :: Row Type) } -> Style",
+      "8": "palette :: { ink :: Variable (TypedValue Color String) }",
+      "12": "TypedValue Color String",
+      "16": "color :: forall value. StringValue value => value -> TypedValue Color value"
+    },
+    "4": {
+      "0": "text :: { body :: Style }",
+      "6": "create ::\n  forall (input :: Row Type) (output :: Row Type).\n    CompileStyles (input :: Row Type) (output :: Row Type) =>\n    {| (input :: Row Type) } -> {| (output :: Row Type) }",
+      "10": "{ color :: Variable (TypedValue Color String) }",
+      "14": "Variable (TypedValue Color String)",
+      "16": "palette :: { ink :: Variable (TypedValue Color String) }",
+      "18": "Variable (TypedValue Color String)"
+    },
+    "5": {
+      "0": "inverseText :: { className :: String }",
+      "6": "props :: forall input output. PropsInput input output => input -> output",
+      "10": "text :: { body :: Style }",
+      "12": "Style",
+      "15": "inverse :: Style"
+    }
+  },
+  "parentProps = StyleX.props StyleX.defaultMarker\n\nrow = StyleX.defineMarker\nrowProps = StyleX.props [ styles.base, StyleX.markerStyle row ]\n\ndetails = StyleX.create\n  { caption:\n      { fontSize: StyleX.conditionalValue 14\n          [ StyleX.conditionalCase screens.wide 16 ]\n      , color: StyleX.conditionalValue \"gray\"\n          [ When.ancestorMarker \":hover\" row \"purple\" ]\n      }\n  }": {
+    "0": {
+      "0": "parentProps :: { className :: String }",
+      "6": "props :: forall input output. PropsInput input output => input -> output",
+      "10": "defaultMarker :: Style"
+    },
+    "2": {
+      "0": "row :: Marker",
+      "6": "defineMarker :: Marker"
+    },
+    "3": {
+      "0": "rowProps :: { className :: String }",
+      "6": "props :: forall input output. PropsInput input output => input -> output",
+      "10": "styles :: { base :: Style, highlighted :: Style }",
+      "12": "Style",
+      "17": "markerStyle :: Marker -> Style",
+      "19": "row :: Marker"
+    },
+    "5": {
+      "0": "details :: { caption :: Style }",
+      "6": "create ::\n  forall (input :: Row Type) (output :: Row Type).\n    CompileStyles (input :: Row Type) (output :: Row Type) =>\n    {| (input :: Row Type) } -> {| (output :: Row Type) }"
+    },
+    "6": {
+      "3": "{ color :: ConditionalValue String, fontSize :: ConditionalValue Int }"
+    },
+    "7": {
+      "3": "ConditionalValue Int",
+      "7": "conditionalValue ::\n  forall value. value -> Array (ConditionalCase value) -> ConditionalValue value"
+    },
+    "8": {
+      "5": "conditionalCase :: forall value. String -> value -> ConditionalCase value",
+      "7": "screens :: { wide :: String }",
+      "9": "String"
+    },
+    "9": {
+      "3": "ConditionalValue String",
+      "7": "conditionalValue ::\n  forall value. value -> Array (ConditionalCase value) -> ConditionalValue value"
+    },
+    "10": {
+      "5": "ancestorMarker ::\n  forall value. String -> Marker -> value -> ConditionalCase value",
+      "9": "row :: Marker"
+    }
+  },
+  "fade = StyleX.keyframes { from: { opacity: 0 }, to: { opacity: 1 } }\ntransition = StyleX.viewTransitionClass\n  { old: { animationDuration: \"120ms\" } }\nabove = StyleX.positionTry { positionArea: \"block-start\" }\n\npopup = StyleX.create\n  { panel:\n      { animationName: fade\n      , animationDuration: \"200ms\"\n      , viewTransitionClass: transition\n      , positionArea: \"block-end\"\n      , positionTryFallbacks: above\n      , width: StyleX.firstThatWorks [ \"fit-content\", \"auto\" ]\n      }\n  }": {
+    "0": {
+      "0": "fade :: Keyframes",
+      "6": "keyframes :: forall (frames :: Row Type). {| (frames :: Row Type) } -> Keyframes",
+      "10": "{ opacity :: Int }",
+      "14": "Int",
+      "21": "{ opacity :: Int }",
+      "25": "Int"
+    },
+    "1": {
+      "0": "transition :: String",
+      "6": "viewTransitionClass ::\n  forall (options :: Row Type). {| (options :: Row Type) } -> String"
+    },
+    "2": {
+      "3": "{ animationDuration :: String }",
+      "7": "String"
+    },
+    "3": {
+      "0": "above :: String",
+      "6": "positionTry ::\n  forall (declarations :: Row Type). {| (declarations :: Row Type) } -> String",
+      "10": "String"
+    },
+    "5": {
+      "0": "popup :: { panel :: Style }",
+      "6": "create ::\n  forall (input :: Row Type) (output :: Row Type).\n    CompileStyles (input :: Row Type) (output :: Row Type) =>\n    {| (input :: Row Type) } -> {| (output :: Row Type) }"
+    },
+    "6": {
+      "3": "{ animationDuration :: String\n, animationName :: Keyframes\n, positionArea :: String\n, positionTryFallbacks :: String\n, viewTransitionClass :: String\n, width :: String\n}"
+    },
+    "7": {
+      "3": "Keyframes",
+      "5": "fade :: Keyframes"
+    },
+    "8": {
+      "3": "String"
+    },
+    "9": {
+      "3": "String",
+      "5": "transition :: String"
+    },
+    "10": {
+      "3": "String"
+    },
+    "11": {
+      "3": "String",
+      "5": "above :: String"
+    },
+    "12": {
+      "3": "String",
+      "7": "firstThatWorks :: forall value. Array value -> value"
+    }
+  }
+}

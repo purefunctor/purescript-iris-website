@@ -40,9 +40,45 @@ async function request(method, params) {
   }
 }
 
+async function collect(uri, text, include) {
+  send({ method: "textDocument/didOpen", params: { textDocument: { uri, languageId: "purescript", version: 1, text } } });
+  const lines = {};
+  for (const [line, tokens] of tokenizeImpl("purescript")(text).entries()) {
+    let character = 0;
+    for (const [index, token] of tokens.entries()) {
+      const position = { line, character };
+      character += token.text.length;
+      if (!include(token.text)) continue;
+      const hover = await request("textDocument/hover", { textDocument: { uri }, position });
+      const type = hover?.contents.value.match(/^```purescript\n([\s\S]+?)\n```/)?.[1];
+      if (type && !type.startsWith("module ")) (lines[line] ??= {})[index] = type;
+    }
+  }
+  if (!Object.keys(lines).length) throw new Error(`No types for ${uri}`);
+  return lines;
+}
+
 try {
   await request("initialize", { processId: process.pid, rootUri, capabilities: { textDocument: { hover: { contentFormat: ["markdown"] } } } });
   send({ method: "initialized", params: {} });
+  const docs = "src/Website/Documentation";
+  const page = readFileSync(`${docs}/StyleX.purs`, "utf8");
+  const snippets = Array.from(page.matchAll(/source\s+"""([\s\S]*?)"""/g), match => match[1]);
+  const lines = await collect(pathToFileURL("src/Label.purs").href, snippets.join("\n\n"),
+    text => /^[a-z]/.test(text));
+  const blocks = {};
+  let offset = 0;
+  for (const snippet of snippets) {
+    const block = {};
+    const count = snippet.split("\n").length;
+    for (let line = 0; line < count; line++) {
+      if (lines[offset + line]) block[line] = lines[offset + line];
+    }
+    blocks[snippet] = block;
+    offset += count + 1;
+  }
+  writeFileSync(`${docs}/stylex-hovers.json`, JSON.stringify(blocks, null, 2) + "\n");
+
   const hints = {};
   for (const file of readdirSync(directory).filter(name => name.endsWith(".purs"))) {
     const path = `${directory}/${file}`;
@@ -50,21 +86,9 @@ try {
     const text = file === "Agent.purs" || file === "Handler.purs"
       ? execFileSync("iris", ["format", "--width", "64", "--file", path], { encoding: "utf8" })
       : readFileSync(path, "utf8");
-    send({ method: "textDocument/didOpen", params: { textDocument: { uri, languageId: "purescript", version: 1, text } } });
-    const lines = {};
+    const lines = await collect(uri, text, token => token.trim() &&
+      !["=", ":", "::", "->", "|", ",", ")", "}"].includes(token.trim()));
     hints[file] = { source: text, lines };
-    for (const [line, tokens] of tokenizeImpl("purescript")(text).entries()) {
-      let character = 0;
-      for (const [index, token] of tokens.entries()) {
-        const position = { line, character };
-        character += token.text.length;
-        if (!token.text.trim() || ["=", ":", "::", "->", "|", ",", ")", "}"].includes(token.text.trim())) continue;
-        const hover = await request("textDocument/hover", { textDocument: { uri }, position });
-        const type = hover?.contents.value.match(/^```purescript\n([\s\S]+?)\n```/)?.[1];
-        if (type && !type.startsWith("module ")) (lines[line] ??= {})[index] = type;
-      }
-    }
-    if (!Object.keys(lines).length) throw new Error(`No types for ${file}`);
     if (file === "Handler.purs") {
       const source = text.split("\n");
       const branches = {};
