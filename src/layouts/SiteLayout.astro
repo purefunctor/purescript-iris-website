@@ -15,7 +15,7 @@ interface Props {
   player?: { url: string; image: string; imageAlt: string };
 }
 
-const { title, description, image = "/og.png", imageAlt = "PureScript :: IRIS beside the outlined PureScript logo on pink", application = false, player } = Astro.props;
+const { title, description, image = "/og.png", imageAlt = "The fastest PureScript compiler. PureScript IRIS, beside the outlined PureScript logo on pink", application = false, player } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site!);
 const imageUrl = new URL(image, Astro.site!);
 ---

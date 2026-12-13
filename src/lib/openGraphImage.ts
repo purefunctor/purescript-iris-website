@@ -7,36 +7,47 @@ import sharp from "sharp";
 const width = 1200;
 
 export async function renderOpenGraphImage(height = 630): Promise<Uint8Array> {
-  const banner = height === 320;
+  const socialCard = height === 630;
+  const artSize = socialCard ? 600 : height;
   const [inter, mark] = await Promise.all([
     readFile(resolve("node_modules/@fontsource/inter/files/inter-latin-600-normal.woff")),
-    sharp("public/purescript-scan.svg").resize(height).png().toBuffer(),
+    sharp("public/purescript-scan.svg").resize(artSize).png().toBuffer(),
   ]);
 
   const svg = await satori(
-    React.createElement("div", {
-      style: {
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        paddingLeft: 64,
-        paddingRight: banner ? 48 : 16,
-        width,
-        height,
-        backgroundImage: "linear-gradient(165deg, #ffe5f5, #f399d2)",
-        color: "#381632",
-        fontFamily: "Inter",
-        fontSize: 102,
-        fontWeight: 600,
-        letterSpacing: -5,
-        lineHeight: 0.95,
+    React.createElement(
+      "div",
+      {
+        style: {
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          paddingLeft: socialCard ? 48 : 0,
+          gap: 48,
+          width,
+          height,
+          backgroundImage: "linear-gradient(165deg, #ffe5f5, #f399d2)",
+          color: "#381632",
+          fontFamily: "Inter",
+          fontSize: 96,
+          fontWeight: 600,
+          letterSpacing: "-0.055em",
+          lineHeight: 0.96,
+          whiteSpace: "pre",
+        },
       },
-    },
-      React.createElement("div", { style: { whiteSpace: "pre" } }, banner ? "PureScript :: IRIS" : "PureScript\n:: IRIS"),
+      socialCard
+        ? React.createElement(
+            "div",
+            { style: { display: "flex", flexDirection: "column", gap: 44, width: 480 } },
+            React.createElement("div", null, "The fastest\nPureScript\ncompiler"),
+            React.createElement("div", { style: { fontSize: 40, letterSpacing: "-0.035em" } }, "PureScript IRIS"),
+          )
+        : React.createElement("div", { style: { fontSize: 200 } }, "IRIS"),
       React.createElement("img", {
         src: `data:image/png;base64,${mark.toString("base64")}`,
-        width: height,
-        height,
+        width: artSize,
+        height: artSize,
       }),
     ),
     { width, height, fonts: [{ name: "Inter", data: inter, weight: 600, style: "normal" }] },

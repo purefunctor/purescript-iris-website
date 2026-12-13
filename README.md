@@ -42,7 +42,7 @@ Stack traces in the Output tab link to PureScript locations; the **Mapped except
 
 The site is prerendered at build time and served as [Cloudflare Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/) without a Worker script or Node server. Static asset requests have no per-request Worker invocation charge.
 
-Pages use `src/layouts/SiteLayout.astro` for canonical, Open Graph, and Twitter metadata. Set `title` and `description` on each page; pass `image` (a root-relative 1200 × 630 image URL) and `imageAlt` to override the default social image. `src/pages/og.png.ts` prerenders `/og.png` with Satori and Sharp using the Inter wordmark and the landing page illustration. The favicon (`/favicon.svg`) and Apple touch icon (`/apple-touch-icon.png`) use the same `public/purescript-scan.svg` artwork. No image-rendering service runs in production.
+Pages use `src/layouts/SiteLayout.astro` for canonical, Open Graph, and Twitter metadata. Set `title` and `description` on each page; pass `image` (a root-relative 1200 × 630 image URL) and `imageAlt` to override the default social image. `src/pages/og.png.ts` prerenders `/og.png` with Satori and Sharp using the landing page headline in Inter and the landing page illustration. The favicon (`/favicon.svg`) and Apple touch icon (`/apple-touch-icon.png`) use the same `public/purescript-scan.svg` artwork. No image-rendering service runs in production.
 
 The illustration and icons adapt the [PureScript logo](https://github.com/purescript/logo) by Gareth Hughes (2014), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
