@@ -6,10 +6,10 @@ import { layerOrder } from "#src/lib/inlineStyles";
 export const prerender = true;
 
 const FONTS = [
-  { family: "Geist Variable", file: "node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2" },
+  { family: "InterVariable", file: "node_modules/inter-ui/variable-latin/InterVariable-subset.woff2" },
   {
-    family: "Geist Mono Variable",
-    file: "node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2",
+    family: "JetBrains Mono Variable",
+    file: "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2",
   },
 ];
 
@@ -18,10 +18,10 @@ export const GET: APIRoute = async () => {
 @layer reset {
   *, ::before, ::after { box-sizing: border-box; }
   html {
-    background-color: oklch(16% 0.004 255);
-    color: oklch(96.5% 0.002 255);
-    color-scheme: dark;
-    font-family: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+    background-color: #fffdfe;
+    color: #381632;
+    color-scheme: light;
+    font-family: InterVariable, sans-serif;
     font-size: 14px;
     font-synthesis: none;
     line-height: 1.5;
@@ -29,7 +29,8 @@ export const GET: APIRoute = async () => {
   }
   body { margin: 0; }
   button, input, select, textarea { color: inherit; font: inherit; }
-  ::selection { background: oklch(71% 0.19 44 / 30%); }
+  code, pre, kbd, samp { font-family: "JetBrains Mono Variable", monospace; }
+  ::selection { background: #fce0f2; }
 }
 `;
   const fonts = await Promise.all(

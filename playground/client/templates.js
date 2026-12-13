@@ -1,32 +1,31 @@
 
 const COLORS = String.raw`-- The program runs in its own document, so it brings its own colors: the playground's.
 colors =
-  { surface1: "oklch(22% 0.005 255)"
-  , surface2: "oklch(25% 0.006 255)"
-  , surface3: "oklch(30.5% 0.007 255)"
-  , textMuted: "oklch(66% 0.008 255)"
-  , border: "oklch(91.5% 0.004 255 / 8%)"
-  , accent: "oklch(71% 0.19 44)"
-  , accentHover: "oklch(79% 0.15 52)"
-  , accentPress: "oklch(63% 0.2 38)"
-  , textOnAccent: "oklch(16% 0.004 255)"
-  , accentShadow: "0 1px 0 oklch(88% 0.08 58 / 45%)"
-  , danger: "oklch(76% 0.13 28)"
-  , focusRing: "0 0 0 2px oklch(19.2% 0.005 255), 0 0 0 4px oklch(86% 0.13 95)"
+  { surface1: "white"
+  , surface2: "#f5e9f1"
+  , textMuted: "#73546a"
+  , border: "#dbc8d5"
+  , accent: "#f6a4d9"
+  , accentHover: "#ffbde7"
+  , accentPress: "#e484be"
+  , danger: "#b02c41"
+  , focusRing: "0 0 0 2px white, 0 0 0 4px #a22874"
   , easeOut: "cubic-bezier(0.2, 0.7, 0.2, 1)"
   }`;
 
 const KEY = String.raw`  , key:
       { alignItems: "center"
       , backgroundColor:
-          { default: colors.surface2, ":hover": colors.surface3, ":active": colors.surface1 }
-      , backgroundImage: "linear-gradient(oklch(100% 0 0 / 12%), oklch(0% 0 0 / 10%))"
+          { default: colors.surface1, ":hover": colors.surface2 }
+      , backgroundImage: "linear-gradient(#ffffff47, transparent 55%, #38163208)"
       , borderRadius: 999
-      , borderStyle: "none"
+      , cornerShape: "squircle"
+      , borderStyle: "solid"
+      , borderColor: colors.border
+      , borderWidth: 1
       , boxShadow:
-          { default:
-              "inset 0 1px 0 oklch(100% 0 0 / 22%), inset 0 -1px 0 oklch(0% 0 0 / 35%), 0 1px 2px oklch(0% 0 0 / 55%)"
-          , ":active": "inset 0 1px 3px oklch(0% 0 0 / 45%)"
+          { default: "inset 0 1px 0 #ffffff99, 0 1px 2px #38163212"
+          , ":active": "inset 0 1px 4px #3816321a"
           , ":focus-visible": colors.focusRing
           }
       , cursor: "default"
@@ -39,7 +38,6 @@ const KEY = String.raw`  , key:
       , minWidth: 72
       , outlineStyle: "none"
       , paddingInline: 16
-      , textShadow: "0 -1px 0 oklch(0% 0 0 / 35%)"
       , transform: { default: "none", ":active": "translateY(1px)" }
       }`;
 
@@ -76,12 +74,10 @@ styles = StyleX.create
       , textAlign: "center"
       }
 ${KEY}
-  -- The playground's Run key: orange, with an engraved label.
   , accent:
       { backgroundColor:
           { default: colors.accent, ":hover": colors.accentHover, ":active": colors.accentPress }
-      , color: colors.textOnAccent
-      , textShadow: colors.accentShadow
+      , borderColor: colors.accentPress
       }
   }
 
@@ -96,9 +92,12 @@ styles = StyleX.create
   , input:
       { backgroundColor: colors.surface1
       , borderRadius: 999
-      , borderStyle: "none"
+      , cornerShape: "squircle"
+      , borderStyle: "solid"
+      , borderColor: colors.border
+      , borderWidth: 1
       , boxShadow:
-          { default: "inset 0 1px 2px oklch(0% 0 0 / 45%)", ":focus-visible": colors.focusRing }
+          { default: "inset 0 1px 4px #3816321a", ":focus-visible": colors.focusRing }
       , flexGrow: 1
       , height: 32
       , minWidth: 0
