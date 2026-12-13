@@ -13,6 +13,7 @@ import Website.Documentation.Prose (inlineCode, link, paragraph)
 import Yoga.React.DOM as DOM
 
 foreign import hintLines :: String -> TypeHint.Lines
+foreign import reference :: String
 
 component :: ReactComponent {}
 component = unsafePerformEffect $ Hooks.reactComponent "StyleX" \_ ->
@@ -374,92 +375,47 @@ popup = StyleX.create
     }
   , { id: "api-reference"
     , title: "Iris.StyleX API reference"
-    , body: [ example CodeBlock.PureScript "Iris.StyleX" reference ]
+    , body:
+        [ paragraph
+            [ DOM.text "Here’s the complete "
+            , link
+                "https://github.com/purefunctor/purescript-iris/blob/v0.1.20/compiler-core/prim-constants/src/prim/Iris.StyleX.purs"
+                "Iris.StyleX module from Iris 0.1.20"
+            , DOM.text
+                ". The export list shows what you can import. The type classes and instances below it show how Iris infers the types in the examples."
+            ]
+        , paragraph
+            [ DOM.text "For example, how does "
+            , inlineCode "props"
+            , DOM.text " know whether to return a record with a "
+            , inlineCode "style"
+            , DOM.text " field? In the declaration of "
+            , inlineCode "PropsInput"
+            , DOM.text ", the functional dependency "
+            , inlineCode "input -> output"
+            , DOM.text " says that the input type determines the output type. Iris selects the "
+            , inlineCode "PropsInput Style Props"
+            , DOM.text " instance for the plain label and "
+            , inlineCode "PropsInput DynamicStyle DynamicProps"
+            , DOM.text " for the bar. Only "
+            , inlineCode "DynamicProps"
+            , DOM.text " includes the inline style."
+            ]
+        , paragraph
+            [ inlineCode "CompileStyles"
+            , DOM.text " solves a similar problem one field at a time. Iris uses "
+            , inlineCode "RowList.RowToList"
+            , DOM.text " to turn the input row into a list. The "
+            , inlineCode "CompileStyleList"
+            , DOM.text " instances keep each field’s name and replace its declarations with "
+            , inlineCode "Style"
+            , DOM.text ". For a function like "
+            , inlineCode "bars.fill"
+            , DOM.text ", they keep the parameter type too, giving us "
+            , inlineCode "Int -> DynamicStyle"
+            , DOM.text "."
+            ]
+        , example CodeBlock.PureScript "Iris.StyleX.purs" reference
+        ]
     }
   ]
-
-reference :: String
-reference = """-- | Define named styles. Each field becomes a style or a function.
-create :: forall input output. CompileStyles input output =>
-  { | input } -> { | output }
-
--- | Combine styles into React props. Later styles win conflicts.
-props :: forall input output. PropsInput input output =>
-  input -> output
-
--- | Return HTML attributes with class instead of className.
-attrs :: forall input output. PropsInput input output =>
-  input -> Attrs
-
--- | Apply props to each field of a static style record.
-recordProps :: forall input output. CompileProps input output =>
-  { | input } -> { | output }
-
--- | Apply attrs to each field of a static style record.
-recordAttrs :: forall input output. CompileAttrs input output =>
-  { | input } -> { | output }
-
--- | Include a style only when the condition holds.
-conditional :: Boolean -> Style -> Style
-
--- | Include a static style in an array of dynamic styles.
-dynamicStyle :: Style -> DynamicStyle
-
--- | Define constants that StyleX substitutes at build time.
-defineConsts :: forall constants. { | constants } -> { | constants }
-
--- | Declare CSS variables and their default values.
-defineVars :: forall input output. CompileVars input output =>
-  { | input } -> { | output }
-
--- | Override variables on an element and its descendants.
-createTheme :: forall variables overrides.
-  ThemeOverrides variables overrides =>
-  { | variables } -> { | overrides } -> Style
-
--- | Combine a default property value with its conditional cases.
-conditionalValue :: forall value.
-  value -> Array (ConditionalCase value) -> ConditionalValue value
-
--- | Pair a static condition with the value to use when it matches.
-conditionalCase :: forall value.
-  String -> value -> ConditionalCase value
-
--- | Mark an element for an unnamed condition such as When.ancestor.
-defaultMarker :: Style
-
--- | Create a named marker for conditions such as When.ancestorMarker.
-defineMarker :: Marker
-
--- | Include a named marker in an array of styles.
-markerStyle :: Marker -> Style
-
--- | Define animation steps for animationName.
-keyframes :: forall frames. { | frames } -> Keyframes
-
--- | Name a set of rules for elements in a view transition.
-viewTransitionClass :: forall options. { | options } -> String
-
--- | Name a fallback position for an anchored element.
-positionTry :: forall declarations. { | declarations } -> String
-
--- | Use the first value the browser supports.
-firstThatWorks :: forall value. Array value -> value
-
--- | Styles and element attributes
-Style :: Type
-DynamicStyle :: Type
-Props :: Type
-DynamicProps :: Type
-InlineStyle :: Type
-Attrs :: Type
-
--- | Theme variables and typed CSS values
-Variable :: Type -> Type
-TypedValue :: Type -> Type -> Type
-
--- | Conditions, markers, and animations
-ConditionalValue :: Type -> Type
-ConditionalCase :: Type -> Type
-Marker :: Type
-Keyframes :: Type"""
