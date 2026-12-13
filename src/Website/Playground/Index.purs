@@ -22,7 +22,6 @@ import Website.Breakpoints (breakpoints)
 import Website.Components.ExternalLink (newTabLabel)
 import Website.Components.Icon as Icon
 import Website.Components.IconButton.Styles (iconButtonStyles)
-import Website.Components.Logo (logo)
 import Website.Jotai as Jotai
 import Website.Playground.Button.Styles (buttonStyles)
 import Website.Playground.FileTabs (fileTabs)
@@ -108,21 +107,17 @@ styles = StyleX.create
       }
   , header:
       { alignItems: "center"
-      , backgroundColor: "var(--granite-950)"
-      , borderBlockEndColor: "var(--border-subtle)"
+      , borderBlockEndColor: "var(--border-default)"
       , borderBlockEndStyle: "solid"
       , borderBlockEndWidth: 1
       , display: "flex"
       , flexShrink: 0
       , gap: StyleX.conditionalValue 10 [ StyleX.conditionalCase breakpoints.upTo600 4 ]
-      , height: "var(--nav-height)"
+      , height: StyleX.conditionalValue 60 [ StyleX.conditionalCase breakpoints.upTo600 52 ]
       , paddingInline: StyleX.conditionalValue 16 [ StyleX.conditionalCase breakpoints.upTo600 6 ]
       }
   , controls:
       { alignItems: "center"
-      , animationDuration: "260ms"
-      , animationName: { default: rise, "@media (prefers-reduced-motion: reduce)": "none" }
-      , animationTimingFunction: "var(--ease-out)"
       , display: "flex"
       , flexGrow: 1
       , gap: StyleX.conditionalValue 8 [ StyleX.conditionalCase breakpoints.upTo600 4 ]
@@ -134,7 +129,11 @@ styles = StyleX.create
       , color: "var(--text-primary)"
       , display: "inline-flex"
       , flexShrink: 0
-      , gap: 6
+      , fontSize: "clamp(13px, 3.9vw, 22px)"
+      , fontVariationSettings: "'opsz' 32"
+      , fontWeight: 650
+      , letterSpacing: "-0.03em"
+      , lineHeight: 1.1
       , boxShadow: { default: "none", ":focus-visible": "var(--shadow-focus)" }
       , outline: { default: "revert", ":focus-visible": "none" }
       , minHeight: 32
@@ -142,29 +141,6 @@ styles = StyleX.create
       , justifyContent: "center"
       , paddingInline: StyleX.conditionalValue 4 [ StyleX.conditionalCase breakpoints.upTo480 1 ]
       , textDecoration: "none"
-      }
-  , brandMark: { flexShrink: 0, height: 18, width: 18 }
-  , brandWordmark:
-      { display:
-          StyleX.conditionalValue "inline" [ StyleX.conditionalCase breakpoints.upTo600 "none" ]
-      , fontSize: 17
-      , fontWeight: 900
-      , letterSpacing: "-0.05em"
-      , lineHeight: 1
-      }
-  , brandLabel:
-      { borderInlineStartColor: "var(--border-default)"
-      , borderInlineStartStyle: "solid"
-      , borderInlineStartWidth: 1
-      , color: "var(--text-secondary)"
-      , display:
-          StyleX.conditionalValue "inline" [ StyleX.conditionalCase breakpoints.upTo960 "none" ]
-      , fontFamily: "var(--font-mono)"
-      , fontSize: 11
-      , letterSpacing: "0.06em"
-      , marginInlineStart: 4
-      , paddingInlineStart: 10
-      , textTransform: "uppercase"
       }
   , workspace:
       { containerType: "size"
@@ -516,29 +492,24 @@ styles = StyleX.create
       }
   , readout:
       { alignItems: "center"
-      , backgroundColor: "oklch(from var(--granite-950) calc(l - 0.03) c h)"
-      , boxShadow:
-          "inset 0 2px 5px oklch(0% 0 0 / 60%), inset 0 0 0 1px oklch(0% 0 0 / 50%), 0 1px 0 var(--glass-highlight)"
       , display: "inline-flex"
-      , flexShrink: 0
       , gap: StyleX.conditionalValue 8 [ StyleX.conditionalCase breakpoints.upTo480 5 ]
       , height: 32
       , minWidth: 0
-      , paddingInline: StyleX.conditionalValue 10 [ StyleX.conditionalCase breakpoints.upTo480 7 ]
+      , paddingInline: StyleX.conditionalValue 10 [ StyleX.conditionalCase breakpoints.upTo480 2 ]
       }
-  , led: { backgroundColor: "var(--granite-700)", flexShrink: 0, height: 6, width: 6 }
-  , ledReady: { backgroundColor: "var(--accent)", boxShadow: "0 0 8px var(--accent)" }
+  , led: { borderRadius: 999, flexShrink: 0, height: 7, width: 7 }
+  , ledReady: { backgroundColor: "var(--success)" }
   , ledBusy:
       { animationDuration: "1.2s"
       , animationIterationCount: "infinite"
       , animationName: { default: pulse, "@media (prefers-reduced-motion: reduce)": "none" }
-      , backgroundColor: "var(--accent)"
-      , boxShadow: "0 0 8px var(--accent)"
+      , backgroundColor: "var(--accent-text)"
       }
-  , ledFailed: { backgroundColor: "var(--red-300)", boxShadow: "0 0 8px var(--red-300)" }
+  , ledFailed: { backgroundColor: "var(--red-300)" }
   , status:
       { alignItems: "center"
-      , color: "var(--signal-300)"
+      , color: "var(--text-tertiary)"
       , display: "inline-flex"
       , fontFamily: "var(--font-mono)"
       , fontSize: 12
@@ -547,7 +518,6 @@ styles = StyleX.create
       , minWidth: 0
       , overflow: "hidden"
       , textOverflow: "ellipsis"
-      , textShadow: "0 0 10px oklch(from var(--signal-400) l c h / 45%)"
       , whiteSpace: "nowrap"
       }
   , narrowHidden:
@@ -568,8 +538,6 @@ styles = StyleX.create
   , shortStatus:
       { display:
           StyleX.conditionalValue "none" [ StyleX.conditionalCase breakpoints.upTo600 "inline" ]
-      , textTransform: "uppercase"
-      , letterSpacing: "0.06em"
       , fontSize: 11
       }
   , wideOnly:
@@ -577,7 +545,7 @@ styles = StyleX.create
           [ StyleX.conditionalCase breakpoints.upTo600 "none" ]
       }
   , statusLink:
-      { color: { default: "var(--signal-300)", ":hover": "var(--signal-200)" }
+      { color: { default: "var(--text-tertiary)", ":hover": "var(--accent-text)" }
       , cursor: "default"
       , boxShadow: { default: "none", ":focus-visible": "var(--shadow-focus)" }
       , outline: { default: "revert", ":focus-visible": "none" }
@@ -586,29 +554,8 @@ styles = StyleX.create
       }
   , commit: { fontFamily: "var(--font-mono)" }
   , externalIcon: { flexShrink: 0, fontSize: 10, marginInlineStart: -1 }
-  , iconOnly:
-      { flexShrink: 0
-      , paddingInline: 0
-      , justifyContent: "center"
-      , width: StyleX.conditionalValue 32 [ StyleX.conditionalCase breakpoints.upTo480 30 ]
-      }
-  , pressed:
-      { backgroundColor: "var(--accent-press)"
-      , boxShadow:
-          "inset 0 1px 3px oklch(0% 0 0 / 45%), inset 0 0 0 oklch(0% 0 0 / 0%), 0 0 0 oklch(0% 0 0 / 0%)"
-      , color: "var(--text-on-accent)"
-      , textShadow: "0 1px 0 oklch(from var(--signal-200) l c h / 45%)"
-      , transform: "translateY(1px)"
-      }
-  , neutral:
-      { backgroundColor:
-          { default: "var(--surface-3)"
-          , ":hover": "oklch(from var(--surface-3) calc(l + 0.04) c h)"
-          , ":active": "var(--surface-2)"
-          }
-      , color: "var(--text-primary)"
-      }
-  , icon: { display: "inline-flex", flexShrink: 0, fontSize: 12 }
+  , iconOnly: { flexShrink: 0, paddingInline: 0, justifyContent: "center", width: 34 }
+  , icon: { display: "inline-flex", flexShrink: 0, fontSize: 15 }
   , output:
       { display: "flex"
       , flexDirection: "column"
@@ -768,6 +715,15 @@ styles = StyleX.create
       , paddingInline: StyleX.conditionalValue 16 [ StyleX.conditionalCase breakpoints.upTo600 0 ]
       , width: StyleX.conditionalValue "auto" [ StyleX.conditionalCase breakpoints.upTo600 "32px" ]
       }
+  , runKey:
+      { paddingInline: StyleX.conditionalValue 14 [ StyleX.conditionalCase breakpoints.upTo400 0 ]
+      , width: StyleX.conditionalValue "auto" [ StyleX.conditionalCase breakpoints.upTo400 "34px" ]
+      , justifyContent: "center"
+      }
+  , runLabel:
+      { display:
+          StyleX.conditionalValue "inline" [ StyleX.conditionalCase breakpoints.upTo400 "none" ]
+      }
   , spinner:
       { animationDuration: "900ms"
       , animationIterationCount: "infinite"
@@ -786,9 +742,6 @@ spin = StyleX.keyframes { from: { transform: "rotate(0deg)" }, to: { transform: 
 pulse = StyleX.keyframes { from: { opacity: 1 }, "50%": { opacity: 0.35 }, to: { opacity: 1 } }
 
 fadeIn = StyleX.keyframes { from: { opacity: 0 }, to: { opacity: 1 } }
-
-rise = StyleX.keyframes
-  { from: { opacity: 0, transform: "translateY(4px)" }, to: { opacity: 1, transform: "none" } }
 
 pop = StyleX.keyframes
   { from: { transform: "scale(0.5)" }
@@ -840,11 +793,9 @@ playground { state, actions, editor, generated, frames } = DOM.div styleProps.pa
   ready = state.phase == "ready"
   noFile = isNothing (toMaybe state.active) && isNothing (toMaybe state.viewing)
 
-  brand = DOM.a { className: styleProps.brand.className, href: "/", "aria-label": "Iris home" }
-    [ logo styleProps.brandMark
-    , DOM.span styleProps.brandWordmark "IRIS"
-    , DOM.span styleProps.brandLabel "Playground"
-    ]
+  brand =
+    DOM.a { className: styleProps.brand.className, href: "/", "aria-label": "PureScript IRIS home" }
+      "PureScript IRIS"
 
   controls = DOM.div styleProps.controls
     [ DOM.button
@@ -863,7 +814,7 @@ playground { state, actions, editor, generated, frames } = DOM.div styleProps.pa
         , case toMaybe state.packages.packageSet of
             Just packageSet -> tooltipPill
               { href: ""
-              , label: "SET " <> packageSet
+              , label: "Set " <> packageSet
               , accessibleLabel: "Package set " <> packageSet
               , tooltip: "Package set"
               , className: (StyleX.props [ styles.status, styles.packageSet ]).className
@@ -875,9 +826,7 @@ playground { state, actions, editor, generated, frames } = DOM.div styleProps.pa
     , iconAction "Reset to the example" Icon.rotateCcw actions.reset
     , DOM.button
         { className:
-            ( StyleX.props
-                [ buttonStyles.action, buttonStyles.raised, styles.neutral, styles.shareKey ]
-            ).className
+            (StyleX.props [ buttonStyles.action, buttonStyles.raised, styles.shareKey ]).className
         , onClick: handler_ actions.share
         , title: "Copy a link to this project"
         , type: "button"
@@ -963,9 +912,7 @@ icon component' = element component' { "aria-hidden": true, focusable: false }
 
 iconAction :: String -> ReactComponent Icon.IconProps -> Effect Unit -> JSX
 iconAction label icon' onPress = DOM.button
-  { className:
-      ( StyleX.props [ buttonStyles.action, buttonStyles.raised, styles.neutral, styles.iconOnly ]
-      ).className
+  { className: (StyleX.props [ buttonStyles.action, styles.iconOnly ]).className
   , onClick: handler_ onPress
   , title: label
   , type: "button"
@@ -992,13 +939,8 @@ runButton = unsafePerformEffect $ Hooks.reactComponent "RunButton" \{ status, re
           ( StyleX.props
               [ buttonStyles.action
               , buttonStyles.raised
-              , if stoppable
-                then styles.neutral
-                else if busy
-                then styles.pressed
-                else if disabled
-                then buttonStyles.raised
-                else buttonStyles.accent
+              , styles.runKey
+              , StyleX.conditional (not stoppable && ready) buttonStyles.accent
               ]
           ).className
       , disabled
@@ -1029,7 +971,7 @@ runButton = unsafePerformEffect $ Hooks.reactComponent "RunButton" \{ status, re
         ).className
     , "aria-hidden": not current
     }
-    (icons <> [ DOM.text text ])
+    (icons <> [ DOM.span styleProps.runLabel text ])
 
 stackedLabel :: String -> Boolean -> JSX
 stackedLabel text current = DOM.span

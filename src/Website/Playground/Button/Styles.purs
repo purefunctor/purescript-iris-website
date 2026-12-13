@@ -5,46 +5,35 @@ import Iris.StyleX as StyleX
 buttonStyles = StyleX.create
   { action:
       { alignItems: "center"
-      , backgroundColor: { default: "var(--surface-1)", ":hover": "var(--surface-3)" }
-      , borderRadius: 0
+      , backgroundColor: { default: "transparent", ":hover": "var(--surface-2)" }
+      , borderRadius: 999
+      , cornerShape: "squircle"
       , borderStyle: "none"
       , color: "var(--text-primary)"
       , cursor: "default"
       , display: "inline-flex"
       , fontFamily: "var(--font-sans)"
       , fontSize: 13
-      , fontWeight: 500
+      , fontWeight: 550
       , gap: 6
-      , height: 32
-      , boxShadow: { default: "none", ":focus-visible": "var(--shadow-focus)" }
-      , outline: { default: "revert", ":focus-visible": "none" }
-      , paddingInline: 12
-      , transform: { default: "none", ":active": "scale(0.98)" }
-      , transitionDuration: "140ms, 80ms"
-      , transitionProperty: "background-color, transform"
+      , height: 34
+      , opacity: { default: 1, ":disabled": 0.6 }
+      , outlineColor: "var(--focus-ring)"
+      , outlineOffset: 2
+      , paddingInline: 14
+      , transform: { default: "none", ":active": "translateY(1px)" }
+      , transitionDuration: "140ms"
+      , transitionProperty: "background-color, box-shadow, opacity"
       , transitionTimingFunction: "var(--ease-out)"
       , whiteSpace: "nowrap"
       }
   , raised:
-      { backgroundColor: "var(--surface-2)"
-      , backgroundImage: "linear-gradient(oklch(100% 0 0 / 12%), oklch(0% 0 0 / 10%))"
-      , boxShadow:
-          { default:
-              "inset 0 1px 0 oklch(100% 0 0 / 22%), inset 0 -1px 0 oklch(0% 0 0 / 35%), 0 1px 2px oklch(0% 0 0 / 55%)"
-          , ":active":
-              "inset 0 1px 3px oklch(0% 0 0 / 45%), inset 0 0 0 oklch(0% 0 0 / 0%), 0 0 0 oklch(0% 0 0 / 0%)"
-          , ":focus-visible":
-              "inset 0 1px 0 oklch(100% 0 0 / 22%), inset 0 -1px 0 oklch(0% 0 0 / 35%), var(--shadow-focus)"
-          , ":disabled":
-              "inset 0 1px 0 oklch(100% 0 0 / 10%), inset 0 -1px 0 oklch(0% 0 0 / 25%), 0 1px 2px oklch(0% 0 0 / 35%)"
-          }
-      , color: "var(--text-tertiary)"
-      , fontWeight: 600
-      , paddingInline: 16
-      , textShadow: "0 -1px 0 oklch(0% 0 0 / 35%)"
-      , transform: { default: "none", ":active": "translateY(1px)" }
-      , transitionDuration: "180ms, 180ms, 180ms, 180ms, 80ms"
-      , transitionProperty: "background-color, box-shadow, color, text-shadow, transform"
+      { backgroundColor: { default: "white", ":hover": "var(--surface-2)" }
+      , backgroundImage: "linear-gradient(#ffffff47, transparent 55%, #38163208)"
+      , borderColor: "var(--granite-700)"
+      , borderStyle: "solid"
+      , borderWidth: 1
+      , boxShadow: { default: "var(--raised)", ":active": "var(--pressed)" }
       }
   , accent:
       { backgroundColor:
@@ -52,7 +41,7 @@ buttonStyles = StyleX.create
           , ":hover": "var(--accent-hover)"
           , ":active": "var(--accent-press)"
           }
+      , borderColor: "var(--accent-press)"
       , color: "var(--text-on-accent)"
-      , textShadow: "0 1px 0 oklch(from var(--signal-200) l c h / 45%)"
       }
   }

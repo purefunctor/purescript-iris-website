@@ -15,7 +15,6 @@ import React.Basic.Hooks as Hooks
 import Website.Breakpoints (breakpoints)
 import Website.Components.ExternalLink (newTabLabel)
 import Website.Components.Icon as Icon
-import Website.Components.Logo (logo)
 import Website.Jotai as Jotai
 import Website.Playground.Button.Styles (buttonStyles)
 import Website.Playground.Hooks (usePlayground)
@@ -72,28 +71,16 @@ styles = StyleX.create
       , color: "var(--text-primary)"
       , display: "inline-flex"
       , flexShrink: 0
-      , gap: 6
+      , fontSize: StyleX.conditionalValue 19 [ StyleX.conditionalCase breakpoints.upTo480 16 ]
+      , fontVariationSettings: "'opsz' 32"
+      , fontWeight: 650
+      , letterSpacing: "-0.03em"
+      , lineHeight: 1.1
       , boxShadow: { default: "none", ":focus-visible": "var(--shadow-focus)" }
       , outline: { default: "revert", ":focus-visible": "none" }
       , minHeight: 32
       , paddingInline: 4
       , textDecoration: "none"
-      }
-  , brandMark: { flexShrink: 0, height: 18, width: 18 }
-  , brandWordmark: { fontSize: 17, fontWeight: 900, letterSpacing: "-0.05em", lineHeight: 1 }
-  , brandLabel:
-      { borderInlineStartColor: "var(--border-default)"
-      , borderInlineStartStyle: "solid"
-      , borderInlineStartWidth: 1
-      , color: { default: "var(--text-secondary)", ":hover": "var(--text-primary)" }
-      , display:
-          StyleX.conditionalValue "inline" [ StyleX.conditionalCase breakpoints.upTo400 "none" ]
-      , fontFamily: "var(--font-mono)"
-      , fontSize: 11
-      , letterSpacing: "0.06em"
-      , marginInlineStart: 4
-      , paddingInlineStart: 10
-      , textTransform: "uppercase"
       }
   , iconOnly: { flexShrink: 0, justifyContent: "center", paddingInline: 0, width: 32 }
   , iconPressed: { backgroundColor: "var(--surface-3)", color: "var(--accent-text)" }
@@ -220,12 +207,9 @@ playground { state, actions, editor, generated, frames } = DOM.div styleProps.pa
           , onAuxClick: actions.openFullPlayground
           , rel: "noopener"
           , target: targetBlank
-          , "aria-label": "Open in the Iris playground" <> newTabLabel
+          , "aria-label": "Open in the PureScript IRIS Playground" <> newTabLabel
           }
-          [ logo styleProps.brandMark
-          , DOM.span styleProps.brandWordmark "IRIS"
-          , DOM.span styleProps.brandLabel "Playground"
-          ]
+          "PureScript IRIS"
       , if ready then sidebarToggle else mempty
       , DOM.div styleProps.spacer []
       , if ready then clearButton state.run actions.clearOutput else mempty
