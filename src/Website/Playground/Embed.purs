@@ -19,7 +19,7 @@ import Website.Components.Logo (logo)
 import Website.Jotai as Jotai
 import Website.Playground.Button.Styles (buttonStyles)
 import Website.Playground.Hooks (usePlayground)
-import Website.Playground.Index (output, runButton)
+import Website.Playground.Index (clearButton, output, runButton)
 import Website.Playground.Loading (loading)
 import Website.Playground.Scroll (scroll)
 import Website.Playground.Types (File, State, Template, View, Actions)
@@ -228,6 +228,7 @@ playground { state, actions, editor, generated, frames } = DOM.div styleProps.pa
           ]
       , if ready then sidebarToggle else mempty
       , DOM.div styleProps.spacer []
+      , if ready then clearButton state.run actions.clearOutput else mempty
       , if ready
         then element runButton
           { status: state.run.status

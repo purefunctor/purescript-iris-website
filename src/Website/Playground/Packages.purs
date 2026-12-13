@@ -30,13 +30,15 @@ styles = StyleX.create
       , borderBlockEndWidth: 1
       , display: "flex"
       , flexShrink: 0
+      , flexWrap: "wrap"
       , gap: 8
       , padding: 12
       }
   , input:
-      { backgroundColor: "var(--granite-950)"
-      , borderColor: { default: "var(--border-default)", ":focus": "var(--accent)" }
-      , borderRadius: 0
+      { backgroundColor: "white"
+      , borderColor: { default: "var(--granite-700)", ":focus": "var(--focus-ring)" }
+      , borderRadius: 999
+      , cornerShape: "squircle"
       , borderStyle: "solid"
       , borderWidth: 1
       , color: "var(--text-primary)"
@@ -44,41 +46,27 @@ styles = StyleX.create
       , fontSize: 14
       , height: 36
       , outlineStyle: "none"
-      , minWidth: 0
-      , paddingInline: 16
+      , minWidth: 96
+      , flexBasis: 96
+      , paddingInline: 12
       , flexGrow: 1
       }
   , filters:
-      { backgroundColor: "var(--granite-950)"
+      { backgroundColor: "var(--surface-2)"
       , borderRadius: 999
-      , boxShadow: "inset 0 1px 3px oklch(0% 0 0 / 55%), inset 0 -1px 0 oklch(100% 0 0 / 6%)"
+      , cornerShape: "squircle"
+      , boxShadow: "var(--pressed)"
       , display: "grid"
       , flexShrink: 0
       , gridTemplateColumns: "1fr 1fr"
-      , padding: 3
-      , position: "relative"
+      , padding: 4
       }
-  , thumb:
-      { backgroundColor: "var(--surface-2)"
-      , backgroundImage: "linear-gradient(oklch(100% 0 0 / 12%), oklch(0% 0 0 / 10%))"
-      , borderRadius: 999
-      , boxShadow:
-          "inset 0 1px 0 oklch(100% 0 0 / 22%), inset 0 -1px 0 oklch(0% 0 0 / 35%), 0 1px 2px oklch(0% 0 0 / 55%)"
-      , insetBlock: 3
-      , insetInlineStart: 3
-      , position: "absolute"
-      , transform: "none"
-      , transitionDuration: { default: "180ms", "@media (prefers-reduced-motion: reduce)": "0s" }
-      , transitionProperty: "transform"
-      , transitionTimingFunction: "var(--ease-out)"
-      , width: "calc(50% - 3px)"
-      }
-  , thumbEnd: { transform: "translateX(100%)" }
   , filter:
-      { backgroundColor: "transparent"
-      , borderRadius: 0
+      { backgroundColor: { default: "transparent", "[aria-pressed=true]": "white" }
+      , borderRadius: 999
+      , cornerShape: "squircle"
       , borderStyle: "none"
-      , boxShadow: { default: "none", ":focus-visible": "var(--shadow-focus)" }
+      , boxShadow: { default: "none", "[aria-pressed=true]": "var(--raised)" }
       , color:
           { default: "var(--text-tertiary)"
           , ":hover": "var(--text-primary)"
@@ -90,10 +78,8 @@ styles = StyleX.create
       , fontVariantNumeric: "tabular-nums"
       , fontWeight: 600
       , height: 28
-      , outline: { default: "revert", ":focus-visible": "none" }
-      , paddingInline: 10
-      , position: "relative"
-      , textShadow: { default: "none", "[aria-pressed=true]": "0 -1px 0 oklch(0% 0 0 / 35%)" }
+      , outlineColor: "var(--focus-ring)"
+      , paddingInline: 8
       , transitionDuration: "140ms"
       , transitionProperty: "color"
       , transitionTimingFunction: "var(--ease-out)"
@@ -115,7 +101,7 @@ styles = StyleX.create
   , list: { listStyle: "none", margin: 0, paddingBlock: 8, paddingInline: 0 }
   , row:
       { alignItems: "center"
-      , backgroundColor: { default: "transparent", ":hover": "var(--surface-1)" }
+      , backgroundColor: { default: "transparent", ":hover": "var(--surface-2)" }
       , display: "flex"
       , gap: 10
       , minHeight: 36
@@ -134,19 +120,16 @@ styles = StyleX.create
       }
   , version: { color: "var(--text-tertiary)", fontFamily: "var(--font-mono)", fontSize: 12 }
   , track:
-      { backgroundColor: "var(--granite-950)"
+      { backgroundColor: "var(--surface-3)"
       , borderRadius: 999
       , borderStyle: "none"
-      , boxShadow:
-          { default: "inset 0 1px 3px oklch(0% 0 0 / 55%), inset 0 -1px 0 oklch(100% 0 0 / 6%)"
-          , ":focus-visible":
-              "inset 0 1px 3px oklch(0% 0 0 / 55%), inset 0 -1px 0 oklch(100% 0 0 / 6%), var(--shadow-focus)"
-          }
+      , boxShadow: "var(--pressed)"
       , cursor: "default"
       , flexShrink: 0
       , height: 24
       , opacity: { default: 1, ":disabled": 0.45 }
-      , outline: { default: "revert", ":focus-visible": "none" }
+      , outlineColor: "var(--focus-ring)"
+      , outlineOffset: 2
       , padding: 0
       , position: "relative"
       , transitionDuration: { default: "180ms", "@media (prefers-reduced-motion: reduce)": "0ms" }
@@ -154,14 +137,12 @@ styles = StyleX.create
       , transitionTimingFunction: "var(--ease-out)"
       , width: 44
       }
-  , trackOn: { backgroundColor: "var(--surface-3)" }
+  , trackOn: { backgroundColor: "var(--accent-text)" }
   , knob:
       { alignItems: "center"
-      , backgroundColor: "var(--surface-2)"
-      , backgroundImage: "linear-gradient(oklch(100% 0 0 / 12%), oklch(0% 0 0 / 10%))"
+      , backgroundColor: "white"
       , borderRadius: 999
-      , boxShadow:
-          "inset 0 1px 0 oklch(100% 0 0 / 22%), inset 0 -1px 0 oklch(0% 0 0 / 35%), 0 1px 2px oklch(0% 0 0 / 55%)"
+      , boxShadow: "var(--raised)"
       , color: "var(--text-tertiary)"
       , display: "flex"
       , height: 18
@@ -250,14 +231,7 @@ packagesPanel = unsafePerformEffect $ Hooks.reactComponent "PlaygroundPackages" 
             , className: styleProps.filters.className
             , role: "group"
             }
-            [ DOM.span
-                { "aria-hidden": true
-                , className:
-                    ( StyleX.props [ styles.thumb, StyleX.conditional showAll styles.thumbEnd ]
-                    ).className
-                }
-                ([] :: Array JSX)
-            , filterButton (not showAll) (showOnly false) ("Active " <> show props.packages.active)
+            [ filterButton (not showAll) (showOnly false) ("Active " <> show props.packages.active)
             , filterButton showAll (showOnly true)
                 ("All " <> show (length props.packages.available))
             ]

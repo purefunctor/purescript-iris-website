@@ -1,4 +1,4 @@
-module Website.Playground.Index (component, output, runButton) where
+module Website.Playground.Index (clearButton, component, output, runButton) where
 
 import Prelude
 
@@ -302,13 +302,13 @@ styles = StyleX.create
       , animationTimingFunction: "var(--ease-out)"
       }
   , tabs:
-      { backgroundColor: "var(--granite-950)"
+      { backgroundColor: "var(--syn-bg)"
       , containerType: "inline-size"
-      , borderInlineStartColor: "var(--border-subtle)"
+      , borderInlineStartColor: "var(--border-default)"
       , borderInlineStartStyle:
           StyleX.conditionalValue "solid" [ StyleX.conditionalCase breakpoints.upTo960 "none" ]
       , borderInlineStartWidth: 1
-      , borderBlockStartColor: "var(--border-subtle)"
+      , borderBlockStartColor: "var(--border-default)"
       , borderBlockStartStyle:
           StyleX.conditionalValue "none" [ StyleX.conditionalCase breakpoints.upTo960 "solid" ]
       , borderBlockStartWidth: 1
@@ -321,16 +321,18 @@ styles = StyleX.create
       }
   , panelBar:
       { alignItems: "stretch"
-      , borderBlockEndColor: "var(--border-subtle)"
+      , borderBlockEndColor: "var(--border-default)"
       , borderBlockEndStyle: "solid"
       , borderBlockEndWidth: 1
       , display: "flex"
       , flexShrink: 0
-      , height: 36
+      , height: 44
       }
   , tabList:
       { display: "flex"
       , flexGrow: 1
+      , gap: 2
+      , padding: 6
       , maskImage:
           { default: "none"
           , "[data-overflow=start]": "linear-gradient(to right, transparent, black 24px)"
@@ -343,20 +345,16 @@ styles = StyleX.create
       , overscrollBehaviorX: "contain"
       , scrollbarWidth: "none"
       }
-  , panelSettings:
-      { alignItems: "center"
-      , borderInlineStartColor: "var(--border-subtle)"
-      , borderInlineStartStyle: "solid"
-      , borderInlineStartWidth: 1
-      , display: "flex"
-      , flexShrink: 0
-      , gap: 6
-      , paddingInline: 6
-      }
+  , panelSettings: { alignItems: "center", display: "flex", flexShrink: 0, paddingInlineEnd: 6 }
   , tab:
       { alignItems: "center"
-      , backgroundColor: { default: "transparent", ":hover": "var(--surface-1)" }
-      , boxShadow: { default: "none", "[data-selected]": "inset 0 -2px 0 var(--accent)" }
+      , backgroundColor:
+          { default: "transparent"
+          , ":hover": "var(--surface-2)"
+          , "[data-selected]": "var(--syn-highlight)"
+          }
+      , borderRadius: 999
+      , cornerShape: "squircle"
       , color:
           { default: "var(--text-tertiary)"
           , ":hover": "var(--text-primary)"
@@ -365,26 +363,23 @@ styles = StyleX.create
       , cursor: "default"
       , display: "flex"
       , fontSize: 13
-      , fontWeight: 500
-      , gap: 8
+      , fontWeight: 550
+      , gap: 5
       , outlineColor: "var(--focus-ring)"
       , outlineOffset: -2
       , outlineStyle: { default: "none", "[data-focus-visible]": "solid" }
       , outlineWidth: 2
-      , paddingInline: StyleX.conditionalValue 12 [ StyleX.conditionalCase breakpoints.upTo600 8 ]
+      , paddingInline: StyleX.conditionalValue 11 [ StyleX.conditionalCase breakpoints.upTo600 8 ]
       , transitionDuration: "140ms"
       , transitionProperty: "background-color, color"
       , transitionTimingFunction: "var(--ease-out)"
       }
   , badge:
-      { backgroundColor: "var(--surface-3)"
-      , borderRadius: 0
-      , color: "var(--text-primary)"
+      { color: "var(--text-tertiary)"
       , fontSize: 11
       , fontWeight: 600
       , lineHeight: "16px"
       , minWidth: 16
-      , paddingInline: 5
       , textAlign: "center"
       }
   , tabPanel:
@@ -395,23 +390,7 @@ styles = StyleX.create
       , outlineStyle: "none"
       , overflowY: "hidden"
       }
-  , subBar:
-      { alignItems: "center"
-      , borderBlockEndColor: "var(--border-subtle)"
-      , borderBlockEndStyle: "solid"
-      , borderBlockEndWidth: 1
-      , display: "flex"
-      , flexShrink: 0
-      , flexWrap: "wrap"
-      , fontFamily: "var(--font-sans)"
-      , fontSize: 12
-      , gap: 8
-      , paddingBlock: 3
-      , paddingInlineEnd: 4
-      , paddingInlineStart: 12
-      }
-  , subBarLabel: { color: "var(--text-secondary)", flexGrow: 1, overflowWrap: "anywhere" }
-  , generatedStatus:
+  , panelStatus:
       { color: "var(--text-tertiary)"
       , flexShrink: 0
       , fontFamily: "var(--font-sans)"
@@ -423,33 +402,29 @@ styles = StyleX.create
       }
   , switch:
       { alignItems: "center"
-      , backgroundColor: { default: "var(--surface-1)", ":hover": "var(--surface-2)" }
-      , borderRadius: 0
+      , backgroundColor: "transparent"
       , borderStyle: "none"
       , boxShadow: { default: "none", ":focus-visible": "var(--shadow-focus)" }
-      , color: { default: "var(--text-secondary)", ":hover": "var(--text-primary)" }
+      , color: { default: "var(--text-primary)", ":hover": "var(--accent-text)" }
       , cursor: "default"
       , display: "inline-flex"
       , flexShrink: 0
       , fontFamily: "var(--font-sans)"
-      , fontSize: 12
-      , fontWeight: 500
+      , fontSize: 14
+      , fontWeight: 600
       , gap: 10
       , height: 28
       , outline: { default: "revert", ":focus-visible": "none" }
-      , paddingBlock: 0
-      , paddingInlineEnd: 5
-      , paddingInlineStart: 10
+      , padding: 0
       , transitionDuration: "140ms"
       , transitionProperty: "background-color, color"
       , transitionTimingFunction: "var(--ease-out)"
       , whiteSpace: "nowrap"
       }
   , switchTrack:
-      { backgroundColor: "var(--granite-950)"
+      { backgroundColor: "var(--surface-3)"
       , borderRadius: 999
-      , boxShadow:
-          "inset 0 1px 2px oklch(0% 0 0 / 60%), inset 0 -1px 0 oklch(100% 0 0 / 6%), 0 0 0 oklch(from var(--accent) l c h / 0%)"
+      , boxShadow: "var(--pressed)"
       , display: "block"
       , flexShrink: 0
       , height: 18
@@ -459,16 +434,11 @@ styles = StyleX.create
       , transitionTimingFunction: "var(--ease-out)"
       , width: 30
       }
-  , switchTrackOn:
-      { backgroundColor: "var(--accent)"
-      , boxShadow:
-          "inset 0 1px 2px oklch(0% 0 0 / 35%), inset 0 -1px 0 oklch(100% 0 0 / 12%), 0 0 8px oklch(from var(--accent) l c h / 45%)"
-      }
+  , switchTrackOn: { backgroundColor: "var(--accent-text)" }
   , switchKnob:
-      { backgroundColor: "var(--granite-300)"
-      , backgroundImage: "linear-gradient(oklch(100% 0 0 / 18%), oklch(0% 0 0 / 10%))"
+      { backgroundColor: "white"
       , borderRadius: 999
-      , boxShadow: "inset 0 1px 0 oklch(100% 0 0 / 35%), 0 1px 2px oklch(0% 0 0 / 55%)"
+      , boxShadow: "var(--raised)"
       , height: 14
       , insetBlockStart: 2
       , insetInlineStart: 2
@@ -487,15 +457,17 @@ styles = StyleX.create
       , color:
           { default: "var(--text-tertiary)"
           , ":hover": "var(--text-primary)"
-          , "[aria-expanded=true]": "var(--accent)"
+          , "[aria-expanded=true]": "var(--accent-text)"
           }
       }
   , settingsPopover:
-      { backgroundColor: "var(--granite-900)"
+      { backgroundColor: "white"
       , borderColor: "var(--border-default)"
+      , borderRadius: 20
+      , cornerShape: "squircle"
       , borderStyle: "solid"
       , borderWidth: 1
-      , boxShadow: "inset 0 1px 0 var(--glass-highlight), 0 24px 40px -18px oklch(0% 0 0 / 75%)"
+      , boxShadow: "0 8px 24px #38163214"
       , opacity: { default: 1, "[data-entering]": 0, "[data-exiting]": 0 }
       , transform:
           { default: "none"
@@ -508,15 +480,7 @@ styles = StyleX.create
       , width: 296
       }
   , settingsDialog:
-      { display: "flex", flexDirection: "column", gap: 10, outline: "none", padding: 12 }
-  , settingsHeading:
-      { color: "var(--text-tertiary)"
-      , fontFamily: "var(--font-mono)"
-      , fontSize: 11
-      , letterSpacing: "0.08em"
-      , margin: 0
-      , textTransform: "uppercase"
-      }
+      { display: "flex", flexDirection: "column", gap: 6, outline: "none", padding: 16 }
   , settingsSwitch: { justifyContent: "space-between", width: "100%" }
   , settingsDescription:
       { color: "var(--text-secondary)", fontSize: 12, lineHeight: 1.5, margin: 0 }
@@ -532,7 +496,7 @@ styles = StyleX.create
       { display: StyleX.conditionalValue "none"
           [ StyleX.conditionalCase "@container (max-width: 340px)" "inline" ]
       }
-  , switchKnobOn: { backgroundColor: "var(--granite-100)", transform: "translateX(12px)" }
+  , switchKnobOn: { transform: "translateX(12px)" }
   , stackFrame:
       { backgroundColor: { default: "var(--surface-1)", ":hover": "var(--surface-2)" }
       , borderStyle: "none"
@@ -656,7 +620,8 @@ styles = StyleX.create
       }
   , clear:
       { backgroundColor: { default: "transparent", ":hover": "var(--surface-2)" }
-      , borderRadius: 0
+      , borderRadius: 999
+      , cornerShape: "squircle"
       , borderStyle: "none"
       , color: { default: "var(--text-tertiary)", ":hover": "var(--text-primary)" }
       , cursor: "default"
@@ -673,13 +638,14 @@ styles = StyleX.create
       }
   , console: { display: "flex", flexDirection: "column", flexGrow: 1, minHeight: 0 }
   , consoleScroller: { flexGrow: 1, minHeight: 0 }
+  , log: { paddingBlock: 12 }
   , view: { flexGrow: 1, minHeight: 0 }
   , overlayConsole:
       { backgroundColor: "var(--granite-950)"
       , borderBlockStartColor: "var(--border-default)"
       , borderBlockStartStyle: "solid"
       , borderBlockStartWidth: 1
-      , boxShadow: "0 -10px 24px oklch(0% 0 0 / 35%)"
+      , boxShadow: "0 -8px 20px #3816320a"
       , flexGrow: 0
       , insetBlockEnd: 0
       , insetInline: 0
@@ -730,17 +696,7 @@ styles = StyleX.create
       { alignItems: "center", display: "inline-flex", fontVariantNumeric: "tabular-nums", gap: 4 }
   , warningCount: { color: "var(--yellow-300)" }
   , errorCount: { color: "var(--red-300)" }
-  , line:
-      { borderBlockEndColor: "var(--border-subtle)"
-      , borderBlockEndStyle: "solid"
-      , borderBlockEndWidth: 1
-      , display: "flex"
-      , gap: 8
-      , lineHeight: "18px"
-      , paddingBlock: 2
-      , paddingInlineEnd: 12
-      , paddingInlineStart: 8
-      }
+  , line: { display: "flex", gap: 8, lineHeight: "18px", paddingBlock: 2, paddingInline: 16 }
   , lineIcon:
       { alignItems: "center"
       , display: "inline-flex"
@@ -754,17 +710,8 @@ styles = StyleX.create
   , logLine: { color: "var(--text-secondary)" }
   , infoLine: { color: "var(--text-tertiary)" }
   , warningLine:
-      { backgroundColor: "oklch(from var(--yellow-300) l c h / 8%)"
-      , borderBlockEndColor: "oklch(from var(--yellow-300) l c h / 22%)"
-      , boxShadow: "0 -1px 0 oklch(from var(--yellow-300) l c h / 22%)"
-      , color: "var(--yellow-300)"
-      }
-  , errorLine:
-      { backgroundColor: "oklch(from var(--red-300) l c h / 9%)"
-      , borderBlockEndColor: "oklch(from var(--red-300) l c h / 24%)"
-      , boxShadow: "0 -1px 0 oklch(from var(--red-300) l c h / 24%)"
-      , color: "var(--red-300)"
-      }
+      { backgroundColor: "oklch(from var(--yellow-300) l c h / 8%)", color: "var(--yellow-300)" }
+  , errorLine: { backgroundColor: "oklch(from var(--red-300) l c h / 9%)", color: "var(--red-300)" }
   , empty:
       { color: "var(--text-tertiary)"
       , fontFamily: "var(--font-sans)"
@@ -994,8 +941,12 @@ playground { state, actions, editor, generated, frames } = DOM.div styleProps.pa
         { selected: state.panelTab
         , select: actions.selectPanelTab
         , output: output state actions frames
-        , outputBadge: ""
-        , settings: panelSettingsMenu state actions
+        , settings: fragment
+            [ if state.panelTab == "output"
+              then clearButton state.run actions.clearOutput
+              else mempty
+            , panelSettingsMenu state actions
+            ]
         , javascript: javascriptPanel state generated
         , packages: element packagesPanel
             { packages: state.packages
@@ -1134,23 +1085,15 @@ status state = case server.status, toMaybe server.kind, toMaybe server.version o
 
 output :: State -> Actions -> Ref (Nullable Element) -> JSX
 output state actions frames = DOM.div styleProps.output
-  ( [ if null run.lines
-      then mempty
-      else DOM.div styleProps.subBar
-        [ DOM.span styleProps.subBarLabel
-            ( if state.outputStale
-              then "Previous run · rerun to navigate source locations"
-              else "Last run"
-            )
-        , clearButton run actions.clearOutput
-        ]
+  ( [ if state.outputStale && not (null run.lines)
+      then DOM.p styleProps.panelStatus "Previous run. Run again to update source locations."
+      else mempty
     ]
       <> if run.view
          then [ element outputView { frames }, if null run.lines then mempty else console true ]
          else
            [ case run.status, null run.lines of
-               "idle", true ->
-                 DOM.p styleProps.empty "Run the project to see what main prints or renders."
+               "idle", true -> DOM.p styleProps.empty "Run the project to see its output."
                "done", true -> DOM.p styleProps.empty "main finished without printing anything."
                _, _ -> console false
            ]
@@ -1218,7 +1161,7 @@ javascriptPanel state host = DOM.div styleProps.output
   [ element outputView { frames: host }
   , if state.generated.message == ""
     then mempty
-    else DOM.p styleProps.generatedStatus state.generated.message
+    else DOM.p styleProps.panelStatus state.generated.message
   ]
 
 panelSettingsMenu :: State -> Actions -> JSX
@@ -1238,11 +1181,9 @@ panelSettingsMenu state actions = element dialogTrigger
               { "aria-label": "Panel settings"
               , className: styleProps.settingsDialog.className
               , children: fragment
-                  [ DOM.p { className: styleProps.settingsHeading.className, "aria-hidden": true }
-                      "Settings"
-                  , sourceMapsSwitch state actions
+                  [ sourceMapsSwitch state actions
                   , DOM.p styleProps.settingsDescription
-                      "Link the JavaScript tab to its PureScript source, and point stack traces at PureScript lines."
+                      "Link generated JavaScript and stack traces to the PureScript source."
                   ]
               }
           }
@@ -1275,7 +1216,7 @@ sourceMapsSwitch state actions = DOM.button
 
 outputLine :: State -> Actions -> Line -> JSX
 outputLine state actions line = DOM.div (StyleX.props [ styles.line, tone ])
-  [ DOM.span styleProps.lineIcon marker
+  [ marker
   , DOM.div styleProps.lineText case toMaybe line.frames of
       Nothing -> DOM.text line.text
       Just frames -> fragment (map frame frames)
@@ -1291,8 +1232,9 @@ outputLine state actions line = DOM.div (StyleX.props [ styles.line, tone ])
       item.text
     | otherwise = DOM.div {} item.text
   { tone, marker } = case line.kind of
-    "error" -> { tone: styles.errorLine, marker: icon Icon.circleX }
-    "warning" -> { tone: styles.warningLine, marker: icon Icon.triangleAlert }
+    "error" -> { tone: styles.errorLine, marker: DOM.span styleProps.lineIcon (icon Icon.circleX) }
+    "warning" ->
+      { tone: styles.warningLine, marker: DOM.span styleProps.lineIcon (icon Icon.triangleAlert) }
     "info" -> { tone: styles.infoLine, marker: mempty }
     _ -> { tone: styles.logLine, marker: mempty }
 
@@ -1399,7 +1341,7 @@ consoleBarHeight :: Int
 consoleBarHeight = 1 + 28
 
 consoleMinHeight :: Int
-consoleMinHeight = consoleBarHeight + 10 * (18 + 2 * 2 + 1)
+consoleMinHeight = consoleBarHeight + 12 * 2 + 10 * (18 + 2 * 2)
 
 consoleArea ::
   ReactComponent
@@ -1450,7 +1392,13 @@ consoleArea = unsafePerformEffect $ Hooks.reactComponent "PlaygroundConsole" \pr
             , scrollRef: follow.scroller
             , onScroll: follow.onScroll
             }
-            [ DOM.div { "aria-live": "polite", id: "playground-console", role: "log" } props.content
+            [ DOM.div
+                { "aria-live": "polite"
+                , className: styleProps.log.className
+                , id: "playground-console"
+                , role: "log"
+                }
+                props.content
             ]
         ]
     ]
@@ -1470,7 +1418,6 @@ panelTabs ::
     { selected :: String
     , select :: String -> Effect Unit
     , output :: JSX
-    , outputBadge :: String
     , javascript :: JSX
     , settings :: JSX
     , packages :: JSX
@@ -1494,7 +1441,7 @@ panelTabs = unsafePerformEffect $ Hooks.reactComponent "PlaygroundPanelTabs" \pr
                 , className: styleProps.tabList.className
                 , ref: tabListRef
                 , children: fragment
-                    [ panelTabLabel "output" "Output" props.outputBadge
+                    [ panelTabLabel "output" "Output" ""
                     , element tab
                         { className: styleProps.tab.className
                         , id: "javascript"
