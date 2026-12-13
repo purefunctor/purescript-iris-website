@@ -20,6 +20,7 @@ import Website.Components.CodeBlock as CodeBlock
 import Website.Components.ContentShell as ContentShell
 import Website.Components.Icon as Icon
 import Website.Components.Tabs as Tabs
+import Website.Components.TypeHint as TypeHint
 import Website.Landing.Benchmarks as Benchmarks
 import Website.Landing.Example.Agent as Agent
 import Website.Landing.Example.Handler as Handler
@@ -58,7 +59,7 @@ foreign import autoplay ::
   Array (Effect Unit) ->
   { comment :: Effect Unit, warn :: Effect Unit, restore :: Effect Unit } ->
   Effect (Effect Unit)
-foreign import renderHint :: String -> String -> String -> String -> Int -> Int -> String -> JSX
+foreign import hintLines :: String -> String -> TypeHint.Lines
 
 data Preview = Complete | Commented | Warned
 
@@ -237,31 +238,6 @@ styles = StyleX.create
       }
   , warningIcon: { display: "flex", marginBlockStart: 2, fontSize: 14 }
   , failed: { color: "#ad2152" }
-  , binding:
-      { font: "inherit"
-      , color: "inherit"
-      , textDecoration: "inherit"
-      , cursor: "help"
-      , textAlign: "inherit"
-      , userSelect: "text"
-      , backgroundColor:
-          { default: "transparent", ":hover": "#ffc1e9", ":focus-visible": "#ffc1e9" }
-      }
-  , tooltip:
-      { backgroundColor: "#30182b"
-      , color: "#fff6fb"
-      , padding: "7px 10px"
-      , fontFamily: "var(--font-mono)"
-      , fontSize: 13
-      , lineHeight: 1.5
-      , borderRadius: 10
-      , cornerShape: "squircle"
-      , boxShadow: "0 3px 10px #33162e26"
-      , whiteSpace: "pre-wrap"
-      , overflowWrap: "anywhere"
-      , maxWidth: "min(54ch, 90vw)"
-      , pointerEvents: "none"
-      }
   , window:
       { backgroundColor: "white"
       , borderStyle: "solid"
@@ -648,13 +624,7 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
                 , surface: CodeBlock.Flat
                 }
             ]
-        , CodeBlock.codeBlockWith
-            ( underline 12 1
-                ( renderHint styleProps.binding.className styleProps.tooltip.className "Health.purs"
-                    healthSource
-                )
-            )
-            Nothing
+        , CodeBlock.codeBlockWith (underline 12 1 (hints "Health.purs" healthSource)) Nothing
             { code: healthSource
             , filename: "Health.purs"
             , highlight: []
@@ -745,7 +715,7 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
     , DOM.p (StyleX.props [ styles.body, styles.description ]) body
     , DOM.span styleProps.arrow (element Icon.arrowRight { "aria-hidden": true, focusable: false })
     ]
-  hints = renderHint styleProps.binding.className styleProps.tooltip.className
+  hints filename code = TypeHint.render (hintLines filename code)
   file filename code highlight annotation =
     let
       render = hints filename code

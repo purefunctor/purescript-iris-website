@@ -15,7 +15,14 @@ const definition = (source, prefix) => source.split(/\r?\n\r?\n/).find(part => p
 export const logSource = definition(consoleJS, "export const log =");
 export const intDivSource = definition(runtimeJS, "export function intDiv(");
 export { default as chatScroll } from "simplebar-react";
-export { renderHint } from "#src/Website/Landing/TypeHint.jsx";
+export const hintLines = file => source => {
+  const snapshot = hovers[file];
+  if (source === snapshot.source) return snapshot.lines;
+  if (source !== snapshot.incomplete) return {};
+  const lines = { ...snapshot.lines };
+  delete lines[snapshot.branches.reply - 1];
+  return lines;
+};
 export { default as healthSource } from "#src/Website/Landing/Example/Health.purs?raw";
 
 const compiled = (source, output) => ({

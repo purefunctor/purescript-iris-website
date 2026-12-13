@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Button } from "react-aria-components/Button";
 import { Tooltip, TooltipTrigger } from "react-aria-components/Tooltip";
-import hovers from "#src/Website/Landing/Example/hovers.json";
 
 function move(event) {
   if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
@@ -32,13 +31,13 @@ function TypeHint({ text, type, binding, tooltip, first }) {
   );
 }
 
-export const renderHint = binding => tooltip => file => source => line => index => text => {
-  const snapshot = hovers[file];
-  if (snapshot.source !== source && snapshot.incomplete !== source) return text;
-  if (source === snapshot.incomplete && line === snapshot.branches.reply - 1) return text;
-  const lines = snapshot.lines;
-  const type = lines?.[line]?.[index];
-  if (!type) return text;
-  const first = line === Number(Object.keys(lines)[0]) && index === Number(Object.keys(lines[line])[0]);
-  return <TypeHint key={file} {...{ binding, tooltip, text, type, first }} />;
+export const renderImpl = binding => tooltip => lines => {
+  const firstLine = Number(Object.keys(lines)[0]);
+  const firstIndex = Number(Object.keys(lines[firstLine] ?? {})[0]);
+  return line => index => text => {
+    const type = lines[line]?.[index];
+    if (!type) return text;
+    const first = line === firstLine && index === firstIndex;
+    return <TypeHint key={type} {...{ binding, tooltip, text, type, first }} />;
+  };
 };
