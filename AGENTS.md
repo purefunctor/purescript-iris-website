@@ -147,7 +147,7 @@ Load every active package source in the playground server
 Title merge commits `[category] description`, where the category names the area that changed. Use
 one of these categories, and check recent history on `main` when you are unsure:
 
-- `landing` for the landing page and its trailer
+- `landing` for the landing page
 - `docs` for documentation pages
 - `playground` for the playground
 - `dev` for the development server and tooling
