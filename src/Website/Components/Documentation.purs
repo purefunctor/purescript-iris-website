@@ -21,12 +21,19 @@ import Website.Components.Icon as Icon
 import Website.Components.NavigationLink as NavigationLink
 import Yoga.React.DOM as DOM
 
-data Page = GettingStarted | Installation | LanguageServer | MCP | Formatting | ModuleMetadata
+data Page
+  = GettingStarted
+  | Installation
+  | LanguageServer
+  | MCP
+  | Formatting
+  | ModuleMetadata
+  | StyleX
 
 derive instance Eq Page
 
 pages :: Array Page
-pages = [ GettingStarted, Installation, LanguageServer, MCP, Formatting, ModuleMetadata ]
+pages = [ GettingStarted, Installation, LanguageServer, MCP, Formatting, ModuleMetadata, StyleX ]
 
 pageHref :: Page -> String
 pageHref = case _ of
@@ -36,6 +43,7 @@ pageHref = case _ of
   MCP -> "/docs/mcp/"
   Formatting -> "/docs/formatting/"
   ModuleMetadata -> "/docs/module-metadata/"
+  StyleX -> "/docs/stylex/"
 
 pageNumber :: Page -> String
 pageNumber entry = case fromMaybe 0 (findIndex (_ == entry) pages) + 1 of
@@ -51,6 +59,7 @@ pageTitle = case _ of
   MCP -> "MCP"
   Formatting -> "Formatting"
   ModuleMetadata -> "Module metadata"
+  StyleX -> "StyleX"
 
 type Section = { id :: String, title :: String, body :: Array JSX }
 

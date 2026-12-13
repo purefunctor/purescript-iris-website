@@ -1,0 +1,13 @@
+---
+import DocumentationLayout from "#src/layouts/DocumentationLayout.astro";
+import * as StyleX from "#output/Website.Documentation.StyleX/index.js";
+
+export const prerender = true;
+---
+
+<DocumentationLayout
+  title="StyleX"
+  description="Follow a style from PureScript through the JavaScript that Iris emits to the CSS classes that StyleX generates."
+>
+  <StyleX.component client:load />
+</DocumentationLayout>
