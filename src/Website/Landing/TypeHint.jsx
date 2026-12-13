@@ -35,7 +35,7 @@ function TypeHint({ text, type, binding, tooltip, first }) {
 export const renderHint = binding => tooltip => file => source => line => index => text => {
   const snapshot = hovers[file];
   if (snapshot.source !== source && snapshot.incomplete !== source) return text;
-  if (source === snapshot.incomplete && line >= snapshot.branches.reply - 1) line++;
+  if (source === snapshot.incomplete && line === snapshot.branches.reply - 1) return text;
   const lines = snapshot.lines;
   const type = lines?.[line]?.[index];
   if (!type) return text;

@@ -42,7 +42,7 @@ foreign import handlerExample ::
   { source :: String
   , incomplete :: String
   , branches :: { reply :: Int, start :: Int, succeed :: Int, fail :: Int }
-  , warning :: { message :: String, line :: Int }
+  , warning :: { message :: String, line :: Int, token :: Int }
   }
 foreign import chatScroll ::
   ReactComponent
@@ -54,8 +54,13 @@ foreign import chatScroll ::
 foreign import observeChat :: Ref (Nullable Element) -> Effect (Effect Unit)
 foreign import followChat :: Ref (Nullable Element) -> Effect Unit
 foreign import autoplay ::
-  Ref (Nullable Element) -> Array (Effect Unit) -> (Boolean -> Effect Unit) -> Effect (Effect Unit)
+  Ref (Nullable Element) ->
+  Array (Effect Unit) ->
+  { comment :: Effect Unit, warn :: Effect Unit, restore :: Effect Unit } ->
+  Effect (Effect Unit)
 foreign import renderHint :: String -> String -> String -> String -> Int -> Int -> String -> JSX
+
+data Preview = Complete | Commented | Warned
 
 data Example = Hello | Equality | Recursion | Newtypes
 
@@ -201,22 +206,33 @@ styles = StyleX.create
       , outline: { default: "none", "[data-focus-visible]": "2px solid var(--focus-ring)" }
       , outlineOffset: -4
       }
+  , anchor: { display: "block", position: "relative", marginInline: 18 }
   , diagnostic:
       { display: "grid"
+      , position: "absolute"
+      , insetBlockEnd: 5
+      , insetInlineStart: "clamp(0px, 100% - 38ch, 16ch)"
+      , width: "min(38ch, 100%)"
+      , animationDelay: "250ms"
+      , animationFillMode: "backwards"
       , animationName: { default: reveal, "@media (prefers-reduced-motion: reduce)": "none" }
       , animationDuration: "180ms"
       , animationTimingFunction: "ease-out"
       , gridTemplateColumns: "auto minmax(0, 1fr)"
       , gap: 8
-      , marginBlock: 5
-      , padding: "7px 18px"
+      , padding: "7px 10px"
       , color: "#743708"
       , backgroundColor: "#fff5e1"
-      , boxShadow: "inset 2px 0 #d68b14"
+      , borderStyle: "solid"
+      , borderWidth: 1
+      , borderColor: "#d68b14"
+      , boxShadow: "0 3px 10px #33162e26"
+      , borderRadius: 6
+      , pointerEvents: "none"
       , fontSize: 12
       , lineHeight: 1.5
       , userSelect: "none"
-      , whiteSpace: "normal"
+      , whiteSpace: "pre-wrap"
       , overflowWrap: "anywhere"
       }
   , warningIcon: { display: "flex", marginBlockStart: 2, fontSize: 14 }
@@ -381,7 +397,7 @@ component :: ReactComponent {}
 component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks.do
   position /\ select <- Hooks.useState 0
   edited /\ setEdited <- Hooks.useState true
-  missing /\ setMissing <- Hooks.useState' false
+  preview /\ setPreview <- Hooks.useState' Complete
   panel <- Hooks.useRef null
   session /\ setSession <- Hooks.useState { prompt: Handler.prompt, steps: [] }
   let initial = { position: 0, highlight: [], entries: [] }
@@ -401,7 +417,8 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
   Hooks.useEffectOnce do
     Handler.start { run } chat
     pure (pure unit)
-  Hooks.useEffect (length session.steps) (autoplay panel session.steps setMissing)
+  Hooks.useEffect (length session.steps) $ autoplay panel session.steps
+    { comment: setPreview Commented, warn: setPreview Warned, restore: setPreview Complete }
   Hooks.useEffectOnce (observeChat panel)
   Hooks.useEffect replay.position do
     followChat panel
@@ -410,13 +427,17 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
   let
     icon glyph = element glyph { "aria-hidden": true, focusable: false }
     warning =
-      { line: handlerExample.warning.line
-      , content: DOM.span
-          { className: styleProps.diagnostic.className, role: "status", "aria-label": "Warning" }
-          [ DOM.span styleProps.warningIcon (icon Icon.triangleAlert)
-          , DOM.span styleProps.stack
-              (map (DOM.span {}) (split (Pattern "\n\n") handlerExample.warning.message))
-          ]
+      { line: handlerExample.warning.line - 1
+      , content: DOM.span styleProps.anchor
+          $ DOM.span
+              { className: styleProps.diagnostic.className
+              , role: "status"
+              , "aria-label": "Warning"
+              }
+              [ DOM.span styleProps.warningIcon (icon Icon.triangleAlert)
+              , DOM.span styleProps.stack
+                  (map (DOM.span {}) (split (Pattern "\n\n") handlerExample.warning.message))
+              ]
       }
     tool glyph label result = DOM.details styleProps.tool
       [ DOM.summary styleProps.toolLabel
@@ -442,10 +463,10 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
           Nothing -> "Start over"
           Just _ -> "Next step"
       )
-    handlerTab =
-      if missing
-      then file "Handler.purs" handlerExample.incomplete [] (Just warning)
-      else file "Handler.purs" handlerExample.source replay.highlight Nothing
+    handlerTab = case preview of
+      Complete -> file "Handler.purs" handlerExample.source replay.highlight Nothing
+      Commented -> file "Handler.purs" handlerExample.incomplete [] Nothing
+      Warned -> file "Handler.purs" handlerExample.incomplete [] (Just warning)
     agentTab = file "Agent.purs" agentSource [] Nothing
     options = [ Hello, Equality, Recursion, Newtypes ]
     selected = fromMaybe Hello (index options position)
@@ -550,11 +571,7 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
             , items:
                 [ handlerTab
                     { panel = fragment
-                        [ stableBlock
-                            [ CodeBlock.codeBlockSize styles.sourceSize
-                                (handlerExample.incomplete <> handlerExample.warning.message)
-                            ]
-                            handlerTab.panel
+                        [ handlerTab.panel
                         , DOM.p styleProps.body
                             [ DOM.text "Leave out the "
                             , DOM.code styleProps.inlineCode "Message"
@@ -620,7 +637,7 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
                 "Iris generates source maps so you can set breakpoints in PureScript and read stack traces in terms of the functions you wrote."
             , DOM.p styleProps.body
                 "Both assertions call the same helper. With source maps enabled, Node.js shows exactly which one failed: the response body check on line 12 of Health.purs."
-            , CodeBlock.codeBlockWith (underline 9 (\_ _ -> DOM.text)) Nothing
+            , CodeBlock.codeBlockWith (underline 9 1 (\_ _ -> DOM.text)) Nothing
                 { filename: "test.log"
                 , code:
                     "Error: Expected \"OK\", got \"Ready\"\n\nWithout source maps\n    at index.js:17:47\n    at index.js:9:81\n\nWith source maps\n    at expect (Health.purs:16:3)\n    at checkHealth (Health.purs:12:3)"
@@ -632,7 +649,7 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
                 }
             ]
         , CodeBlock.codeBlockWith
-            ( underline 12
+            ( underline 12 1
                 ( renderHint styleProps.binding.className styleProps.tooltip.className "Health.purs"
                     healthSource
                 )
@@ -714,11 +731,11 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
     , rule
     ]
   where
-  underline target render line index text =
+  underline target start render line index text =
     let
       token = render line index text
     in
-      if line + 1 == target && index > 0 then DOM.span styleProps.squiggle token else token
+      if line + 1 == target && index >= start then DOM.span styleProps.squiggle token else token
   layer active =
     DOM.div (StyleX.props [ styles.layer, StyleX.conditional (not active) styles.inactive ])
   stableBlock sizes active = DOM.div styleProps.stack
@@ -729,8 +746,14 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
     , DOM.span styleProps.arrow (element Icon.arrowRight { "aria-hidden": true, focusable: false })
     ]
   hints = renderHint styleProps.binding.className styleProps.tooltip.className
-  file filename code highlight annotation = CodeBlock.codeTab (hints filename code) annotation
-    (block CodeBlock.PureScript filename code highlight)
+  file filename code highlight annotation =
+    let
+      render = hints filename code
+      tokens = case annotation of
+        Nothing -> render
+        Just _ -> underline handlerExample.warning.line handlerExample.warning.token render
+    in
+      CodeBlock.codeTab tokens annotation (block CodeBlock.PureScript filename code highlight)
   block language filename code highlight =
     { code
     , filename

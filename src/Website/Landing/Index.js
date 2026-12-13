@@ -59,33 +59,32 @@ export const followChat = ref => () => {
   pane.scrollTop = pane.scrollHeight;
 };
 
-export const autoplay = ref => steps => setMissing => () => {
+export const autoplay = ref => steps => previewActions => () => {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   if (reduced.matches || !steps.length) return () => {};
   const panel = ref.current;
   const section = panel.closest("section");
   const pane = panel.querySelector(".simplebar-content-wrapper");
   const message = section.querySelector('[role="tabpanel"] pre code').children[handlerExample.branches.reply - 1];
-  let exit;
-  let restoreTimer;
+  let previewTimer;
+  let showing = false;
   const restore = () => {
-    setMissing(false)();
-    restoreTimer = undefined;
+    clearTimeout(previewTimer);
+    if (showing) previewActions.restore();
+    showing = false;
   };
   const preview = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) {
-      exit?.cancel();
-      return;
-    }
-    exit = message.animate(
-      [{ transform: "translateX(0)", opacity: 1 }, { transform: "translateX(-70%)", opacity: 0 }],
-      { delay: 1800, duration: 360, easing: "ease-in" },
-    );
-    exit.onfinish = () => {
+    clearTimeout(previewTimer);
+    if (!entry.isIntersecting) return;
+    previewTimer = setTimeout(() => {
       preview.disconnect();
-      setMissing(true)();
-      restoreTimer = setTimeout(restore, 3200);
-    };
+      showing = true;
+      previewActions.comment();
+      previewTimer = setTimeout(() => {
+        previewActions.warn();
+        previewTimer = setTimeout(restore, 3200);
+      }, 450);
+    }, 1800);
   }, { rootMargin: "0px 0px -80px" });
   const onWheel = () => {
     if (pane.scrollHeight > pane.clientHeight) stop();
@@ -96,7 +95,7 @@ export const autoplay = ref => steps => setMissing => () => {
     clearTimeout(timer);
     if (entry.intersectionRatio < 0.6) return;
     const tick = () => {
-      if (!restoreTimer) steps[position++]();
+      if (!showing) steps[position++]();
       if (position === steps.length) return stop();
       timer = setTimeout(tick, 2200);
     };
@@ -106,11 +105,7 @@ export const autoplay = ref => steps => setMissing => () => {
     clearTimeout(timer);
     observer.disconnect();
     preview.disconnect();
-    exit?.cancel();
-    if (restoreTimer) {
-      clearTimeout(restoreTimer);
-      restore();
-    }
+    restore();
     section.removeEventListener("pointerdown", stop);
     section.removeEventListener("focusin", stop);
     section.removeEventListener("click", stop);

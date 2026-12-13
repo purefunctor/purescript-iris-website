@@ -74,7 +74,9 @@ try {
         branches[callback] = line + 1;
       }
       hints[file].branches = branches;
-      const incomplete = source.toSpliced(branches.reply - 1, 1).join("\n");
+      const reply = branches.reply - 1;
+      source[reply] = source[reply].replace(/^(\s*)/, "$1-- ");
+      const incomplete = source.join("\n");
       send({ method: "textDocument/didChange", params: { textDocument: { uri, version: 2 }, contentChanges: [{ text: incomplete }] } });
       send({ method: "textDocument/didSave", params: { textDocument: { uri } } });
       for (;;) {
@@ -84,7 +86,9 @@ try {
         const warning = value.params.diagnostics.find(d => d.code === "MissingPatterns" && d.severity === 2);
         if (!warning) throw new Error(JSON.stringify(value.params));
         hints[file].incomplete = incomplete;
-        hints[file].warning = { message: warning.message, line: warning.range.start.line + 1 };
+        const { line, character } = warning.range.start;
+        const token = tokenizeImpl("purescript")(source[line].slice(0, character))[0].length;
+        hints[file].warning = { message: warning.message, line: line + 1, token };
         break;
       }
     }

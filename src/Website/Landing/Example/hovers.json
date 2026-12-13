@@ -232,10 +232,11 @@
       "succeed": 18,
       "fail": 19
     },
-    "incomplete": "module Website.Landing.Example.Handler where\n\nimport Effect (Effect)\nimport Prelude (Unit)\nimport Website.Landing.Example.Agent\n  (Agent, Chat, Event(..), Outcome(..))\n\nprompt :: String\nprompt = \"Make GET /health return 'Ready'.\"\n\nstart :: Agent -> Chat -> Effect Unit\nstart agent chat = agent.run prompt (update chat)\n\nupdate :: Chat -> Event -> Effect Unit\nupdate chat event = case event of\n  ToolStarted id name -> chat.start id name\n  ToolFinished id (Success output) -> chat.succeed id output\n  ToolFinished id (Failure error) -> chat.fail id error\n",
+    "incomplete": "module Website.Landing.Example.Handler where\n\nimport Effect (Effect)\nimport Prelude (Unit)\nimport Website.Landing.Example.Agent\n  (Agent, Chat, Event(..), Outcome(..))\n\nprompt :: String\nprompt = \"Make GET /health return 'Ready'.\"\n\nstart :: Agent -> Chat -> Effect Unit\nstart agent chat = agent.run prompt (update chat)\n\nupdate :: Chat -> Event -> Effect Unit\nupdate chat event = case event of\n  -- Message text -> chat.reply text\n  ToolStarted id name -> chat.start id name\n  ToolFinished id (Success output) -> chat.succeed id output\n  ToolFinished id (Failure error) -> chat.fail id error\n",
     "warning": {
       "message": "Pattern match is not exhaustive\n\nMissing pattern:\n  Message _",
-      "line": 15
+      "line": 15,
+      "token": 8
     }
   },
   "Health.purs": {
