@@ -27,11 +27,11 @@ styles = StyleX.create
       , outlineColor: "var(--focus-ring)"
       }
   , nav: { display: "flex", alignItems: "center", paddingBlock: 14, gap: 8 }
-  , link:
-      { height: 36
-      , paddingInline: StyleX.conditionalValue 14 [ StyleX.conditionalCase breakpoints.upTo400 10 ]
-      , cursor: "pointer"
-      , outlineColor: "var(--focus-ring)"
+  , link: { height: 36, paddingInline: 14, cursor: "pointer", outlineColor: "var(--focus-ring)" }
+  , destination:
+      { minWidth: 36
+      , justifyContent: "center"
+      , paddingInline: StyleX.conditionalValue 14 [ StyleX.conditionalCase breakpoints.upTo600 0 ]
       }
   , current:
       { color: "var(--accent-text)"
@@ -54,13 +54,10 @@ styles = StyleX.create
       , lineHeight: 1.1
       , color: { default: "var(--text-primary)", ":hover": "var(--accent-text)" }
       }
-  , wide:
+  , icon: { display: "inline-flex", fontSize: 18 }
+  , label:
       { display:
           StyleX.conditionalValue "block" [ StyleX.conditionalCase breakpoints.upTo600 "none" ]
-      }
-  , narrow:
-      { display:
-          StyleX.conditionalValue "none" [ StyleX.conditionalCase breakpoints.upTo600 "block" ]
       }
   , github: { fontSize: 18, width: 36, paddingInline: 0, justifyContent: "center" }
   }
@@ -69,7 +66,19 @@ styleProps = StyleX.recordProps styles
 
 component :: ReactComponent { documentation :: Boolean }
 component = unsafePerformEffect $ Hooks.reactComponent "SiteNav" \{ documentation } -> do
-  let link = [ buttons.base, buttons.white, styles.link ]
+  let
+    link = [ buttons.base, buttons.white, styles.link ]
+    destination href label icon current = DOM.a
+      { className:
+          ( StyleX.props (link <> [ styles.destination, StyleX.conditional current styles.current ])
+          ).className
+      , href
+      , "aria-label": label
+      , "aria-current": if current then "true" else "false"
+      }
+      [ DOM.span styleProps.icon (element icon { "aria-hidden": true, focusable: false })
+      , DOM.span styleProps.label label
+      ]
   pure $ DOM.header styleProps.header $ DOM.div ContentShell.contentShell
     [ DOM.a { className: (StyleX.props (link <> [ styles.skip ])).className, href: "#content" }
         "Skip to content"
@@ -80,15 +89,8 @@ component = unsafePerformEffect $ Hooks.reactComponent "SiteNav" \{ documentatio
             , "aria-label": "PureScript IRIS home"
             }
             "PureScript IRIS"
-        , DOM.a
-            { className:
-                ( StyleX.props (link <> [ StyleX.conditional documentation styles.current ])
-                ).className
-            , href: "/docs/getting-started/"
-            , "aria-current": if documentation then "true" else "false"
-            }
-            [ DOM.span styleProps.wide "Documentation", DOM.span styleProps.narrow "Docs" ]
-        , DOM.a { className: (StyleX.props link).className, href: "/playground/" } "Playground"
+        , destination "/docs/getting-started/" "Documentation" Icon.bookOpen documentation
+        , destination "/playground/" "Playground" Icon.play false
         , DOM.a
             { className: (StyleX.props (link <> [ styles.github ])).className
             , href: "https://github.com/purefunctor/purescript-iris"
