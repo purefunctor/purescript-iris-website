@@ -21,6 +21,7 @@ import Website.Components.ContentShell as ContentShell
 import Website.Components.Icon as Icon
 import Website.Components.Tabs as Tabs
 import Website.Components.TypeHint as TypeHint
+import Website.Documentation.Prose (inlineCode)
 import Website.Landing.Benchmarks as Benchmarks
 import Website.Landing.Example.Agent as Agent
 import Website.Landing.Example.Handler as Handler
@@ -146,12 +147,6 @@ styles = StyleX.create
       , lineHeight: 1.05
       }
   , body: { color: "var(--text-secondary)", maxWidth: "60ch", textWrap: "pretty" }
-  , inlineCode:
-      { fontSize: "0.88em"
-      , fontWeight: 500
-      , letterSpacing: "-0.025em"
-      , color: "var(--text-primary)"
-      }
   , bar:
       { display: "flex"
       , alignItems: "center"
@@ -558,7 +553,7 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
                 "Here’s how you might write a coding agent SDK in PureScript. Purely functional programming makes state and effects explicit, so you can follow what changes as the system grows."
             , DOM.p styleProps.body
                 [ DOM.text "The agent sends an event for each reply, tool call and result. The "
-                , DOM.code styleProps.inlineCode "update"
+                , inlineCode "update"
                 , DOM.text " function matches each event to an action in the chat."
                 ]
             , DOM.div { className: styleProps.window.className, ref: DOM.reactRef panel }
@@ -594,7 +589,7 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
                         [ handlerTab.panel
                         , DOM.p styleProps.body
                             [ DOM.text "Leave out the "
-                            , DOM.code styleProps.inlineCode "Message"
+                            , inlineCode "Message"
                             , DOM.text
                                 " case and the chat loses every reply. Iris flags the missing pattern before you run the code."
                             ]
@@ -606,7 +601,7 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
                         , DOM.p styleProps.body
                             [ DOM.text
                                 "Two tools can finish in a different order than they started. The "
-                            , DOM.code styleProps.inlineCode "CallId"
+                            , inlineCode "CallId"
                             , DOM.text " connects each result to the right tool call."
                             ]
                         ]
@@ -683,15 +678,15 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
         [ DOM.div styleProps.copy
             [ DOM.h2 styleProps.title "Built for coding agents"
             , DOM.p styleProps.body
-                [ DOM.code styleProps.inlineCode "iris watch"
+                [ inlineCode "iris watch"
                 , DOM.text
                     " starts a local build server. It keeps your project and its dependencies in memory and rebuilds as you edit."
                 ]
             , DOM.p styleProps.body
                 [ DOM.text "Your agent can query the same server from the command line with "
-                , DOM.code styleProps.inlineCode "iris watch query"
+                , inlineCode "iris watch query"
                 , DOM.text " or over MCP with "
-                , DOM.code styleProps.inlineCode "iris watch mcp"
+                , inlineCode "iris watch mcp"
                 , DOM.text
                     ". Either way, it can look up types, find definitions and check for errors."
                 ]
@@ -717,7 +712,7 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
         , DOM.div styleProps.bar
             [ DOM.p styleProps.body
                 [ DOM.text "Changing "
-                , DOM.code styleProps.inlineCode "pageSize"
+                , inlineCode "pageSize"
                 , DOM.text
                     " from 10 to 100 leaves the module outline unchanged, so Iris can reuse the resolved names and exports."
                 ]

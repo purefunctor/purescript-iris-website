@@ -11,6 +11,10 @@ styles = StyleX.create
       , fontWeight: 500
       , letterSpacing: "-0.025em"
       , color: "var(--text-primary)"
+      , backgroundColor: "var(--surface-2)"
+      , borderRadius: "0.25em"
+      , paddingInline: "0.25em"
+      , boxDecorationBreak: "clone"
       , overflowWrap: "anywhere"
       }
   , list: { paddingInlineStart: 22, display: "flex", flexDirection: "column", gap: 10 }
