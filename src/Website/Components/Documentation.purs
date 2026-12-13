@@ -1,4 +1,12 @@
-module Website.Components.Documentation (Page(..), Section, documentation) where
+module Website.Components.Documentation
+  ( Page(..)
+  , Section
+  , documentation
+  , pageHref
+  , pageTitle
+  , pages
+  )
+  where
 
 import Prelude
 

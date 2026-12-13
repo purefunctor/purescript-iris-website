@@ -10,7 +10,12 @@ interface Props {
 const { title, description } = Astro.props;
 ---
 
-<SiteLayout title={`IRIS | ${title}`} description={description}>
+<SiteLayout
+  title={`IRIS | ${title}`}
+  description={description}
+  image={`${Astro.url.pathname.replace(/\/$/, "")}/og.png`}
+  imageAlt={`${title}. PureScript IRIS Documentation, beside the outlined PureScript logo on pink`}
+>
   <Fragment slot="head">
     {/* Links between pages that use this layout swap the document instead of reloading it, without
         an animation in browsers that lack view transitions. */}
