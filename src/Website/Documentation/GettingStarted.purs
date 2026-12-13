@@ -96,7 +96,7 @@ sections =
             ]
         , Installation.installation
         , paragraph [ DOM.text "Once installed, you can check the current version:" ]
-        , Terminal.terminal [ { command: "iris --version", output: "iris 0.1.19" } ]
+        , Terminal.terminal [ { command: "iris --version", output: "iris 0.1.20" } ]
         , paragraph
             [ DOM.text
                 "The installer does not modify system or shell configuration. The installation locations are as follows:"

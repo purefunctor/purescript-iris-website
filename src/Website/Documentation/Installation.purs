@@ -75,7 +75,7 @@ sections =
         , paragraph [ DOM.text "On macOS and Linux:" ]
         , CodeBlock.codeBlock
             { code:
-                "export IRIS_VERSION=v0.1.5\ncurl -fsSL https://iris-lang.com/install.sh | sh\n# optional: unset IRIS_VERSION"
+                "export IRIS_VERSION=v0.1.20\ncurl -fsSL https://iris-lang.com/install.sh | sh\n# optional: unset IRIS_VERSION"
             , filename: "Shell"
             , highlight: []
             , language: CodeBlock.Shell
@@ -85,7 +85,7 @@ sections =
             }
         , paragraph [ DOM.text "On Windows PowerShell:" ]
         , CodeBlock.codeBlock
-            { code: "$env:IRIS_VERSION = \"v0.1.5\"\nirm https://iris-lang.com/install.ps1 | iex"
+            { code: "$env:IRIS_VERSION = \"v0.1.20\"\nirm https://iris-lang.com/install.ps1 | iex"
             , filename: "PowerShell"
             , highlight: []
             , language: CodeBlock.Shell
@@ -131,7 +131,7 @@ sections =
             ]
         , Terminal.terminal
             [ { command: "nix run github:purefunctor/purescript-iris -- --version"
-              , output: "iris 0.1.19"
+              , output: "iris 0.1.20"
               }
             ]
         , paragraph [ DOM.text "To install Iris in your Nix profile, run:" ]
@@ -163,20 +163,14 @@ sections =
             , inlineCode "main"
             , DOM.text " branch. To pin a release, add its tag to the URL, such as "
             , inlineCode "github:purefunctor/purescript-iris/v0.1.20"
-            , DOM.text ". Tags up to "
-            , inlineCode "v0.1.19"
-            , DOM.text " do not include the Iris package."
+            , DOM.text "."
             ]
         , paragraph
-            [ DOM.text "Iris built from the flake reports its package version, such as "
-            , inlineCode "iris 0.1.19"
-            , DOM.text " on "
-            , inlineCode "main"
-            , DOM.text ". Unlike "
+            [ DOM.text "Unlike "
             , link "#canary-builds" "canary builds"
-            , DOM.text ", builds from "
+            , DOM.text ", Nix builds from "
             , inlineCode "main"
-            , DOM.text " do not have a "
+            , DOM.text " report the package version without a "
             , inlineCode "-dev.<revision>"
             , DOM.text " suffix."
             ]
@@ -295,15 +289,15 @@ sections =
                 " to include a Git revision in the version reported by the CLI and language server. The revision must be 7 to 64 hexadecimal characters."
             ]
         , paragraph
-            [ DOM.text "For example, a 0.1.13 build with the revision "
-            , inlineCode "7ddab4481c3b"
+            [ DOM.text "For example, a 0.1.20 build with the revision "
+            , inlineCode "ff2c7d09337a"
             , DOM.text " reports:"
             ]
         , Terminal.terminal
-            [ { command: "iris --version", output: "iris 0.1.13-dev.7ddab4481c3b" } ]
+            [ { command: "iris --version", output: "iris 0.1.20-dev.ff2c7d09337a" } ]
         , paragraph
             [ DOM.text "Builds without the variable report only the package version, such as "
-            , inlineCode "iris 0.1.13"
+            , inlineCode "iris 0.1.20"
             , DOM.text "."
             ]
         , paragraph
