@@ -199,6 +199,16 @@ sections =
                 ]
             ]
         , paragraph
+            [ DOM.text "To find values by type, send the custom request "
+            , inlineCode "iris/searchType"
+            , DOM.text " with parameters such as "
+            , inlineCode "{ \"signature\": \"Int -> Int\" }"
+            , DOM.text
+                ". Each match includes its qualified name, signature, rank, and definition location."
+            , DOM.text
+                " In the playground, type search covers the project and its direct and transitive imports."
+            ]
+        , paragraph
             [ DOM.text "Iris handles file URIs ending in "
             , inlineCode ".purs"
             , DOM.text ", "

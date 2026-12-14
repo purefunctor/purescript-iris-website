@@ -75,7 +75,7 @@ sections =
         , paragraph [ DOM.text "On macOS and Linux:" ]
         , CodeBlock.codeBlock
             { code:
-                "export IRIS_VERSION=v0.1.20\ncurl -fsSL https://iris-lang.com/install.sh | sh\n# optional: unset IRIS_VERSION"
+                "export IRIS_VERSION=v0.2.0\ncurl -fsSL https://iris-lang.com/install.sh | sh\n# optional: unset IRIS_VERSION"
             , filename: "Shell"
             , highlight: []
             , language: CodeBlock.Shell
@@ -85,7 +85,7 @@ sections =
             }
         , paragraph [ DOM.text "On Windows PowerShell:" ]
         , CodeBlock.codeBlock
-            { code: "$env:IRIS_VERSION = \"v0.1.20\"\nirm https://iris-lang.com/install.ps1 | iex"
+            { code: "$env:IRIS_VERSION = \"v0.2.0\"\nirm https://iris-lang.com/install.ps1 | iex"
             , filename: "PowerShell"
             , highlight: []
             , language: CodeBlock.Shell
@@ -130,8 +130,8 @@ sections =
                 "The Iris repository provides a Nix flake that you can use instead of the install scripts. It supports Linux and macOS on x86-64 and ARM64. To try Iris without installing it, run:"
             ]
         , Terminal.terminal
-            [ { command: "nix run github:purefunctor/purescript-iris -- --version"
-              , output: "iris 0.1.20"
+            [ { command: "nix run github:purefunctor/purescript-iris/v0.2.0 -- --version"
+              , output: "iris 0.2.0"
               }
             ]
         , paragraph [ DOM.text "To install Iris in your Nix profile, run:" ]
@@ -162,7 +162,7 @@ sections =
             [ DOM.text "Without a tag, the URL builds the "
             , inlineCode "main"
             , DOM.text " branch. To pin a release, add its tag to the URL, such as "
-            , inlineCode "github:purefunctor/purescript-iris/v0.1.20"
+            , inlineCode "github:purefunctor/purescript-iris/v0.2.0"
             , DOM.text "."
             ]
         , paragraph
@@ -247,6 +247,19 @@ sections =
         , paragraph
             [ DOM.text "To see the available options, including how to choose a release, run:" ]
         , Terminal.terminal [ { command: "iris self update --help", output: "" } ]
+        , paragraph
+            [ link "https://github.com/purefunctor/purescript-iris/releases/tag/v0.2.0" "Iris 0.2.0"
+            , DOM.text " changes the order of the type arguments in "
+            , inlineCode "iris-effect"
+            , DOM.text ". The services row now comes first: "
+            , inlineCode "Eff services error value"
+            , DOM.text
+                ". Swap the first two arguments in signatures, type aliases, and instance heads. For example, change "
+            , inlineCode "Eff String () Unit"
+            , DOM.text " to "
+            , inlineCode "Eff () String Unit"
+            , DOM.text ". A single argument now fixes the services row instead of the error type."
+            ]
         ]
     }
   , { id: "canary-builds"
@@ -289,15 +302,14 @@ sections =
                 " to include a Git revision in the version reported by the CLI and language server. The revision must be 7 to 64 hexadecimal characters."
             ]
         , paragraph
-            [ DOM.text "For example, a 0.1.20 build with the revision "
-            , inlineCode "ff2c7d09337a"
+            [ DOM.text "For example, a 0.2.0 build with the revision "
+            , inlineCode "4a09a7e6a36f"
             , DOM.text " reports:"
             ]
-        , Terminal.terminal
-            [ { command: "iris --version", output: "iris 0.1.20-dev.ff2c7d09337a" } ]
+        , Terminal.terminal [ { command: "iris --version", output: "iris 0.2.0-dev.4a09a7e6a36f" } ]
         , paragraph
             [ DOM.text "Builds without the variable report only the package version, such as "
-            , inlineCode "iris 0.1.20"
+            , inlineCode "iris 0.2.0"
             , DOM.text "."
             ]
         , paragraph

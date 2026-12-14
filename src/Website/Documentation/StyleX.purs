@@ -379,8 +379,8 @@ popup = StyleX.create
         [ paragraph
             [ DOM.text "Here’s the complete "
             , link
-                "https://github.com/purefunctor/purescript-iris/blob/v0.1.20/compiler-core/prim-constants/src/prim/Iris.StyleX.purs"
-                "Iris.StyleX module from Iris 0.1.20"
+                "https://github.com/purefunctor/purescript-iris/blob/v0.2.0/compiler-core/prim-constants/src/prim/Iris.StyleX.purs"
+                "Iris.StyleX module from Iris 0.2.0"
             , DOM.text
                 ". The export list shows what you can import. The type classes and instances below it show how Iris infers the types in the examples."
             ]

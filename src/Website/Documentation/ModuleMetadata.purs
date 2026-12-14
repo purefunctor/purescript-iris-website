@@ -158,7 +158,7 @@ sections =
                 [ DOM.text "is the version of Iris that wrote the record, as "
                 , inlineCode "iris --version"
                 , DOM.text " prints it, including suffixes like "
-                , inlineCode "0.1.20-dev.ff2c7d09337a"
+                , inlineCode "0.2.0-dev.4a09a7e6a36f"
                 , DOM.text "."
                 ]
             , field "package"
@@ -220,7 +220,7 @@ sections =
 example :: String
 example = """{
   "version": 1,
-  "iris": "0.1.20",
+  "iris": "0.2.0",
   "package": "library",
   "editable": true,
   "source": "/home/user/project/packages/library/src/Library.purs",

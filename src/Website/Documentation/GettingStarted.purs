@@ -96,7 +96,7 @@ sections =
             ]
         , Installation.installation
         , paragraph [ DOM.text "Once installed, you can check the current version:" ]
-        , Terminal.terminal [ { command: "iris --version", output: "iris 0.1.20" } ]
+        , Terminal.terminal [ { command: "iris --version", output: "iris 0.2.0" } ]
         , paragraph
             [ DOM.text
                 "The installer does not modify system or shell configuration. The installation locations are as follows:"
@@ -127,7 +127,7 @@ sections =
             , { command: "cd hello-iris", output: "" }
             , { command: "iris new"
               , output:
-                  "Created package `hello-iris` with package set 81.6.0.\nRun `iris build` to get started."
+                  "Created package `hello-iris` with package set 87.0.0.\nRun `iris build` to get started."
               }
             ]
         , paragraph
@@ -161,12 +161,7 @@ sections =
             , note: Nothing
             , surface: CodeBlock.Flat
             }
-        , Terminal.terminal
-            [ { command: "iris run"
-              , output:
-                  "Reading Spago workspace configuration...\n\n✓ Selecting package to build: hello-iris\n\nDownloading dependencies...\nHello, Iris!"
-              }
-            ]
+        , Terminal.terminal [ { command: "iris run", output: "Hello, Iris!" } ]
         , paragraph
             [ DOM.text
                 "Congratulations! You've successfully created and run your first Iris build. Up next, setting up your coding agent or "
