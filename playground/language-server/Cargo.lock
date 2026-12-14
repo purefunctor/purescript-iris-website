@@ -37,6 +37,18 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06"
 
 [[package]]
+name = "bitvec"
+version = "1.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ddcec3d12c579d40898fe0a9a358a803c23e9c52ca3c425707f81c9436211837"
+dependencies = [
+ "funty",
+ "radium",
+ "tap",
+ "wyz",
+]
+
+[[package]]
 name = "borsh"
 version = "1.8.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -55,7 +67,7 @@ checksum = "36f64beae40a84da1b4b26ff2761a5b895c12adc41dc25aaee1c4f2bbfe97a6e"
 [[package]]
 name = "building"
 version = "0.1.0"
-source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.1.18#0474906888e2a0e68de98d9b43bb3256475fe26f"
+source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.2.0#4a09a7e6a36f038c8b79fa294bb64a0958c8894f"
 dependencies = [
  "building-types",
  "checking",
@@ -68,8 +80,8 @@ dependencies = [
  "javascript",
  "lexing",
  "line-index",
- "lock_api",
  "lowering",
+ "num-bigint",
  "parking_lot",
  "parsing",
  "prim-constants",
@@ -85,7 +97,7 @@ dependencies = [
 [[package]]
 name = "building-types"
 version = "0.1.0"
-source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.1.18#0474906888e2a0e68de98d9b43bb3256475fe26f"
+source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.2.0#4a09a7e6a36f038c8b79fa294bb64a0958c8894f"
 dependencies = [
  "files",
  "parking_lot",
@@ -136,8 +148,9 @@ checksum = "f079e83a288787bcd14a6aea84cee5c87a67c5a3e660c30f557a3d24761b3527"
 [[package]]
 name = "checking"
 version = "0.1.0"
-source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.1.18#0474906888e2a0e68de98d9b43bb3256475fe26f"
+source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.2.0#4a09a7e6a36f038c8b79fa294bb64a0958c8894f"
 dependencies = [
+ "bitvec",
  "building-types",
  "files",
  "indexing",
@@ -146,6 +159,7 @@ dependencies = [
  "itertools",
  "la-arena",
  "lowering",
+ "num-bigint",
  "parking_lot",
  "parsing",
  "petgraph",
@@ -216,7 +230,7 @@ dependencies = [
 [[package]]
 name = "documenting"
 version = "0.1.0"
-source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.1.18#0474906888e2a0e68de98d9b43bb3256475fe26f"
+source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.2.0#4a09a7e6a36f038c8b79fa294bb64a0958c8894f"
 dependencies = [
  "indexing",
  "parsing",
@@ -270,7 +284,7 @@ checksum = "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223"
 [[package]]
 name = "files"
 version = "0.1.0"
-source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.1.18#0474906888e2a0e68de98d9b43bb3256475fe26f"
+source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.2.0#4a09a7e6a36f038c8b79fa294bb64a0958c8894f"
 dependencies = [
  "rayon",
  "rustc-hash",
@@ -297,7 +311,7 @@ checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
 [[package]]
 name = "foreign-javascript"
 version = "0.1.0"
-source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.1.18#0474906888e2a0e68de98d9b43bb3256475fe26f"
+source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.2.0#4a09a7e6a36f038c8b79fa294bb64a0958c8894f"
 dependencies = [
  "building-types",
  "files",
@@ -322,7 +336,7 @@ dependencies = [
 [[package]]
 name = "formatting"
 version = "0.1.0"
-source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.1.18#0474906888e2a0e68de98d9b43bb3256475fe26f"
+source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.2.0#4a09a7e6a36f038c8b79fa294bb64a0958c8894f"
 dependencies = [
  "lexing",
  "parsing",
@@ -333,7 +347,7 @@ dependencies = [
 [[package]]
 name = "functional"
 version = "0.1.0"
-source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.1.18#0474906888e2a0e68de98d9b43bb3256475fe26f"
+source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.2.0#4a09a7e6a36f038c8b79fa294bb64a0958c8894f"
 dependencies = [
  "building-types",
  "checking",
@@ -350,6 +364,12 @@ dependencies = [
  "syntax",
  "thiserror",
 ]
+
+[[package]]
+name = "funty"
+version = "2.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e6d5a32815ae3f33302d95fdcb2ce17862f8c65363dcfd29360480ba1001fc9c"
 
 [[package]]
 name = "gen-lsp-types"
@@ -543,7 +563,7 @@ dependencies = [
 [[package]]
 name = "indexing"
 version = "0.1.0"
-source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.1.18#0474906888e2a0e68de98d9b43bb3256475fe26f"
+source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.2.0#4a09a7e6a36f038c8b79fa294bb64a0958c8894f"
 dependencies = [
  "building-types",
  "la-arena",
@@ -566,7 +586,7 @@ dependencies = [
 [[package]]
 name = "interner"
 version = "0.1.0"
-source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.1.18#0474906888e2a0e68de98d9b43bb3256475fe26f"
+source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.2.0#4a09a7e6a36f038c8b79fa294bb64a0958c8894f"
 dependencies = [
  "boxcar",
  "hashbrown 0.17.1",
@@ -577,7 +597,7 @@ dependencies = [
 [[package]]
 name = "iris-analysis"
 version = "0.1.0"
-source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.1.18#0474906888e2a0e68de98d9b43bb3256475fe26f"
+source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.2.0#4a09a7e6a36f038c8b79fa294bb64a0958c8894f"
 dependencies = [
  "building-types",
  "checking",
@@ -602,6 +622,7 @@ dependencies = [
  "smol_str",
  "stabilizing",
  "strsim",
+ "sugar",
  "syntax",
  "thiserror",
  "tracing",
@@ -611,7 +632,7 @@ dependencies = [
 [[package]]
 name = "iris-diagnostics"
 version = "0.1.0"
-source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.1.18#0474906888e2a0e68de98d9b43bb3256475fe26f"
+source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.2.0#4a09a7e6a36f038c8b79fa294bb64a0958c8894f"
 dependencies = [
  "building-types",
  "checking",
@@ -668,7 +689,7 @@ checksum = "8f42a60cbdf9a97f5d2305f08a87dc4e09308d1276d28c869c684d7777685682"
 [[package]]
 name = "javascript"
 version = "0.1.0"
-source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.1.18#0474906888e2a0e68de98d9b43bb3256475fe26f"
+source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.2.0#4a09a7e6a36f038c8b79fa294bb64a0958c8894f"
 dependencies = [
  "building-types",
  "files",
@@ -707,7 +728,7 @@ checksum = "3752f229dcc5a481d60f385fa479ff46818033d881d2d801aa27dffcfb5e8306"
 [[package]]
 name = "lexing"
 version = "0.1.0"
-source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.1.18#0474906888e2a0e68de98d9b43bb3256475fe26f"
+source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.2.0#4a09a7e6a36f038c8b79fa294bb64a0958c8894f"
 dependencies = [
  "syntax",
  "unicode_categories",
@@ -747,7 +768,7 @@ dependencies = [
 [[package]]
 name = "lowering"
 version = "0.1.0"
-source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.1.18#0474906888e2a0e68de98d9b43bb3256475fe26f"
+source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.2.0#4a09a7e6a36f038c8b79fa294bb64a0958c8894f"
 dependencies = [
  "building-types",
  "files",
@@ -755,6 +776,7 @@ dependencies = [
  "indexmap",
  "itertools",
  "la-arena",
+ "num-bigint",
  "petgraph",
  "resolving",
  "rustc-hash",
@@ -1111,7 +1133,7 @@ dependencies = [
 [[package]]
 name = "parsing"
 version = "0.1.0"
-source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.1.18#0474906888e2a0e68de98d9b43bb3256475fe26f"
+source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.2.0#4a09a7e6a36f038c8b79fa294bb64a0958c8894f"
 dependencies = [
  "building-types",
  "drop_bomb",
@@ -1212,7 +1234,7 @@ dependencies = [
 [[package]]
 name = "prim-constants"
 version = "0.1.0"
-source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.1.18#0474906888e2a0e68de98d9b43bb3256475fe26f"
+source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.2.0#4a09a7e6a36f038c8b79fa294bb64a0958c8894f"
 
 [[package]]
 name = "proc-macro2"
@@ -1231,6 +1253,12 @@ checksum = "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001"
 dependencies = [
  "proc-macro2",
 ]
+
+[[package]]
+name = "radium"
+version = "0.7.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "dc33ff2d4973d518d823d61aa239014831e521c75da58e3df4840d3f47749d09"
 
 [[package]]
 name = "radix_trie"
@@ -1274,7 +1302,7 @@ dependencies = [
 [[package]]
 name = "resolving"
 version = "0.1.0"
-source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.1.18#0474906888e2a0e68de98d9b43bb3256475fe26f"
+source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.2.0#4a09a7e6a36f038c8b79fa294bb64a0958c8894f"
 dependencies = [
  "building-types",
  "files",
@@ -1390,7 +1418,7 @@ dependencies = [
 [[package]]
 name = "stabilizing"
 version = "0.1.0"
-source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.1.18#0474906888e2a0e68de98d9b43bb3256475fe26f"
+source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.2.0#4a09a7e6a36f038c8b79fa294bb64a0958c8894f"
 dependencies = [
  "hashbrown 0.17.1",
  "rustc-hash",
@@ -1428,7 +1456,7 @@ checksum = "7da8b5736845d9f2fcb837ea5d9e2628564b3b043a70948a3f0b778838c5fb4f"
 [[package]]
 name = "sugar"
 version = "0.1.0"
-source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.1.18#0474906888e2a0e68de98d9b43bb3256475fe26f"
+source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.2.0#4a09a7e6a36f038c8b79fa294bb64a0958c8894f"
 dependencies = [
  "building-types",
  "files",
@@ -1474,10 +1502,16 @@ dependencies = [
 [[package]]
 name = "syntax"
 version = "0.1.0"
-source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.1.18#0474906888e2a0e68de98d9b43bb3256475fe26f"
+source = "git+https://github.com/purefunctor/purescript-iris?tag=v0.2.0#4a09a7e6a36f038c8b79fa294bb64a0958c8894f"
 dependencies = [
  "text-size",
 ]
+
+[[package]]
+name = "tap"
+version = "1.0.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "55937e1799185b12863d447f42597ed69d9928686b8d88a1df17376a097d8369"
 
 [[package]]
 name = "text-size"
@@ -1684,6 +1718,15 @@ name = "writeable"
 version = "0.6.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc"
+
+[[package]]
+name = "wyz"
+version = "0.5.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "05f360fc0b24296329c78fda852a1e9ae82de9cf7b27dae4b7f62f118f77b9ed"
+dependencies = [
+ "tap",
+]
 
 [[package]]
 name = "yoke"

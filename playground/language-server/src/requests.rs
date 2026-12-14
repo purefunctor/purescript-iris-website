@@ -1,8 +1,7 @@
-
 use building::QueryError;
-use iris_analysis::AnalyzerError;
+use iris_analysis::{AnalyzerError, nominal, type_search};
 use lsp_types::*;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::protocol::Rejection;
@@ -28,6 +27,7 @@ pub fn handle(workspace: &mut Workspace, method: &str, params: Value) -> Result<
         WorkspaceSymbolRequest::METHOD => {
             run::<WorkspaceSymbolRequest>(workspace, params, workspace_symbols)
         }
+        SearchTypeRequest::METHOD => run::<SearchTypeRequest>(workspace, params, search_type),
         DocumentSymbolRequest::METHOD => {
             run::<DocumentSymbolRequest>(workspace, params, document_symbols)
         }
@@ -58,7 +58,9 @@ where
 fn rejection(error: AnalyzerError) -> Rejection {
     match error {
         AnalyzerError::QueryError(QueryError::Cancelled) => Rejection::ContentModified,
-        AnalyzerError::RenameRejected(message) => Rejection::InvalidParams(message),
+        AnalyzerError::RenameRejected(message) | AnalyzerError::InvalidType(message) => {
+            Rejection::InvalidParams(message)
+        }
         AnalyzerError::Formatting(iris_analysis::formatting::FormatError::InvalidConfig(
             message,
         )) => Rejection::InvalidParams(message.into()),
@@ -180,14 +182,64 @@ fn document_highlight(
     on_non_fatal(result, None)
 }
 
+struct SearchTypeRequest;
+
+impl Request for SearchTypeRequest {
+    const METHOD: LspRequestMethod<'static> = LspRequestMethod::Custom("iris/searchType");
+    const MESSAGE_DIRECTION: MessageDirection = MessageDirection::ClientToServer;
+    type Params = SearchTypeParams;
+    type Result = Vec<SearchTypeResult>;
+}
+
+#[derive(Deserialize, Serialize)]
+struct SearchTypeParams {
+    signature: String,
+}
+
+#[derive(Deserialize, Serialize)]
+struct SearchTypeResult {
+    name: String,
+    rank: String,
+    signature: String,
+    location: Location,
+}
+
+fn search_type(
+    workspace: &mut Workspace,
+    parameters: SearchTypeParams,
+) -> Result<Vec<SearchTypeResult>, AnalyzerError> {
+    workspace.analyzer().with_type_search_context(|context| {
+        let engine = context.queries();
+        let matches = type_search::search(engine, context.source_files(), &parameters.signature)?;
+        let mut results = Vec::with_capacity(matches.len());
+        for found in matches {
+            let signature = nominal::signature_on_one_line(engine, found.item, &found.name)?;
+            let Some(signature) = signature else { continue };
+            let location = nominal::definition(context, found.item)?;
+            results.push(SearchTypeResult {
+                name: found.name,
+                rank: found.rank.as_str().to_string(),
+                signature,
+                location,
+            });
+        }
+        Ok(results)
+    })
+}
+
 fn workspace_symbols(
     workspace: &mut Workspace,
     parameters: WorkspaceSymbolParams,
 ) -> Result<Option<WorkspaceSymbolResponse>, AnalyzerError> {
     let (analyzer, _, symbols) = workspace.analyzer_with_caches();
-    let result = analyzer.with_context(|context| {
-        iris_analysis::symbols::workspace(context, symbols, &parameters.query)
-    });
+    let search = |context: &iris_analysis::AnalyzerContext<
+        crate::workspace::PlaygroundHost<'_>,
+    >| { iris_analysis::symbols::workspace(context, symbols, &parameters.query) };
+    let result = if parameters.query.starts_with("::") {
+        analyzer.with_type_search_context(search)
+    } else {
+        analyzer.with_context(search)
+    };
     on_non_fatal(result, None)
 }
 

@@ -1,5 +1,4 @@
-
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use building::QueryEngine;
@@ -11,7 +10,7 @@ use files::{FileId, ForeignSourceKind};
 use iris_analysis::completion::SuggestionsCache;
 use iris_analysis::position::PositionEncoding;
 use iris_analysis::symbols::WorkspaceSymbolsCache;
-use iris_analysis::{AnalyzerCapabilities, AnalyzerContext, AnalyzerHost};
+use iris_analysis::{AnalyzerCapabilities, AnalyzerContext, AnalyzerError, AnalyzerHost};
 use lsp_types::Uri;
 use prim_constants::MODULE_MAP;
 
@@ -233,15 +232,42 @@ impl Analyzer<'_> {
         &self,
         action: impl FnOnce(&AnalyzerContext<PlaygroundHost<'_>>) -> T,
     ) -> T {
-        let host = PlaygroundHost { engine: self.engine, files: self.files };
+        let host = PlaygroundHost { engine: self.engine, files: self.files, scope: None };
         let context = AnalyzerContext::new(&host, self.position_encoding, self.capabilities);
         action(&context)
+    }
+
+    pub fn with_type_search_context<T>(
+        &self,
+        action: impl FnOnce(&AnalyzerContext<PlaygroundHost<'_>>) -> Result<T, AnalyzerError>,
+    ) -> Result<T, AnalyzerError> {
+        let mut pending = self
+            .files
+            .source_ids()
+            .filter(|id| self.files.source_metadata(*id) == Some(&SourceMetadata::Project))
+            .collect::<Vec<_>>();
+        let mut scope = HashSet::new();
+        while let Some(id) = pending.pop() {
+            if !scope.insert(id) {
+                continue;
+            }
+            let module = self.engine.indexed(id)?;
+            pending.extend(
+                module
+                    .imports
+                    .values()
+                    .filter_map(|import| self.engine.module_file(import.name.as_deref()?)),
+            );
+        }
+        let host = PlaygroundHost { engine: self.engine, files: self.files, scope: Some(scope) };
+        action(&AnalyzerContext::new(&host, self.position_encoding, self.capabilities))
     }
 }
 
 pub struct PlaygroundHost<'a> {
     engine: &'a QueryEngine,
     files: &'a FileLifecycle<i32, SourceMetadata>,
+    scope: Option<HashSet<FileId>>,
 }
 
 impl AnalyzerHost for PlaygroundHost<'_> {
@@ -263,7 +289,7 @@ impl AnalyzerHost for PlaygroundHost<'_> {
     }
 
     fn source_files(&self) -> impl Iterator<Item = FileId> {
-        self.files.source_ids()
+        self.files.source_ids().filter(|id| self.scope.as_ref().is_none_or(|ids| ids.contains(id)))
     }
 
     fn is_editable(&self, file_id: FileId) -> bool {

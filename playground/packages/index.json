@@ -1,7 +1,7 @@
 {
-  "iris": "v0.1.18",
+  "iris": "v0.2.0",
   "packageSet": {
-    "version": "83.3.0",
+    "version": "87.0.0",
     "compiler": "0.15.17"
   },
   "packages": {
@@ -3914,7 +3914,7 @@
       "bytes": 26465
     },
     "hylograph-forces": {
-      "version": "0.1.0",
+      "version": "0.2.0",
       "owner": "afcondon",
       "dependencies": [
         "arrays",
@@ -3933,11 +3933,11 @@
         "st",
         "tuples"
       ],
-      "integrity": "sha256-HlxKt1inj+l1e3JDVkvABfD/HE0qJqektePBY0DJCgw=",
-      "bytes": 47848
+      "integrity": "sha256-Pr8L2ezn6omDAHGwE0WzRHGMV0JF7F414KhyoVYj6kE=",
+      "bytes": 67222
     },
     "hylograph-graph": {
-      "version": "0.3.1",
+      "version": "0.3.2",
       "owner": "afcondon",
       "dependencies": [
         "arrays",
@@ -3954,11 +3954,11 @@
         "tree-rose",
         "tuples"
       ],
-      "integrity": "sha256-T0HDWtlXScHC4AHsMsM5VPIBlvdWRaY02w1wOYvcT54=",
-      "bytes": 32600
+      "integrity": "sha256-j8zZNmuSzYWxPlHaO7DQaqKb0ehNAQK+nDgTuGXw7p4=",
+      "bytes": 34781
     },
     "hylograph-layout": {
-      "version": "0.6.0",
+      "version": "0.7.0",
       "owner": "afcondon",
       "dependencies": [
         "arrays",
@@ -3972,17 +3972,18 @@
         "maybe",
         "numbers",
         "ordered-collections",
+        "orders",
         "prelude",
         "strings",
         "transformers",
         "tree-rose",
         "tuples"
       ],
-      "integrity": "sha256-dLEBeBJvDasrk+W6CjiNRMhMrkK9YDqiRrzlyg+c8DI=",
-      "bytes": 98107
+      "integrity": "sha256-Mg/j92GRocaMhv0/HuIg2eEJ02X36aI6C+RoNcXfOHs=",
+      "bytes": 111705
     },
     "hylograph-music": {
-      "version": "0.4.0",
+      "version": "0.4.1",
       "owner": "afcondon",
       "dependencies": [
         "arrays",
@@ -3996,11 +3997,11 @@
         "refs",
         "tuples"
       ],
-      "integrity": "sha256-/CIQ2n1Z3oFFAN1kgtn0XxXiV0Ti+9xjWsmaj7SFEo8=",
-      "bytes": 8367
+      "integrity": "sha256-qUc9YJNScYh2f5wOfjpAwieGCVWr/5cBHuEiqn5EVmY=",
+      "bytes": 8824
     },
     "hylograph-optics": {
-      "version": "0.1.0",
+      "version": "0.2.1",
       "owner": "afcondon",
       "dependencies": [
         "arrays",
@@ -4014,16 +4015,17 @@
         "profunctor-lenses",
         "tree-rose"
       ],
-      "integrity": "sha256-MvZgzr+2gCX4qB7RbCYmCTJv947PXSuTGfC9s3BeoCY=",
-      "bytes": 4765
+      "integrity": "sha256-4f/zVa4J56UFF0jl6dSbuDLHo5AcO5EiHiAes58PcKA=",
+      "bytes": 4905
     },
     "hylograph-selection": {
-      "version": "0.6.0",
+      "version": "0.8.0",
       "owner": "afcondon",
       "dependencies": [
         "arrays",
         "colors",
         "contravariant",
+        "control",
         "datetime",
         "effect",
         "either",
@@ -4052,11 +4054,11 @@
         "web-pointerevents",
         "web-uievents"
       ],
-      "integrity": "sha256-cU/P8B9DDRuhUJytdCGGTVctGoNFxJbsQ27G5LjJZVQ=",
-      "bytes": 197850
+      "integrity": "sha256-Gqnwdr+DyQqmoGtql9ixEesrVJihWO7l+acBTAnfpMI=",
+      "bytes": 203870
     },
     "hylograph-simulation": {
-      "version": "1.1.0",
+      "version": "2.0.2",
       "owner": "afcondon",
       "dependencies": [
         "aff",
@@ -4083,8 +4085,8 @@
         "typelevel-prelude",
         "web-dom"
       ],
-      "integrity": "sha256-GgOPlLy44RnS7TDU3vHRbOT5xUperq2iIjY1rBz3+A4=",
-      "bytes": 90222
+      "integrity": "sha256-wGDABg5WJ2/ltXYBNACVMTBVVn4aHDGkhd0p28YxEUI=",
+      "bytes": 89802
     },
     "hylograph-simulation-core": {
       "version": "0.1.0",
@@ -4103,7 +4105,7 @@
       "bytes": 7292
     },
     "hylograph-simulation-halogen": {
-      "version": "0.6.0",
+      "version": "0.6.1",
       "owner": "afcondon",
       "dependencies": [
         "effect",
@@ -4113,11 +4115,11 @@
         "prelude",
         "refs"
       ],
-      "integrity": "sha256-FS6QFHFMoao8WjungH52MaayM2zdjqQ7h0v89HMpDyE=",
-      "bytes": 3117
+      "integrity": "sha256-g2YwZccSMsZPS4keo9X36KwJ65c+ur63M/lRQrxFFLM=",
+      "bytes": 3577
     },
     "hylograph-transitions": {
-      "version": "0.1.0",
+      "version": "0.1.1",
       "owner": "afcondon",
       "dependencies": [
         "arrays",
@@ -4133,11 +4135,11 @@
         "refs",
         "strings"
       ],
-      "integrity": "sha256-4OxA786UfwAbJYVyLKrbtR7Pc+B1chPKvYkmhh5ye04=",
-      "bytes": 12370
+      "integrity": "sha256-GBNkHj4E8qPHPwE98esVmDxsiStdr1IUjpvWyX7pEs4=",
+      "bytes": 13863
     },
     "hylograph-wasm-kernel": {
-      "version": "1.0.0",
+      "version": "1.0.1",
       "owner": "afcondon",
       "dependencies": [
         "aff",
@@ -4145,8 +4147,8 @@
         "hylograph-simulation",
         "prelude"
       ],
-      "integrity": "sha256-vb/AyLJMulrRAL/3QRkZVCK2VPvCvCWdFHKZIWwA49U=",
-      "bytes": 88236
+      "integrity": "sha256-60Gi2TcH9YPUh22XEalmzD2D5xznsnx6iKFY8fzqsS0=",
+      "bytes": 88923
     },
     "hyrule": {
       "version": "2.3.9",
@@ -4957,7 +4959,7 @@
       "bytes": 6414
     },
     "linear": {
-      "version": "0.1.0",
+      "version": "0.2.0",
       "owner": "afcondon",
       "dependencies": [
         "foldable-traversable",
@@ -4966,8 +4968,8 @@
         "numbers",
         "prelude"
       ],
-      "integrity": "sha256-QBTJQEIV037ilnclH5o4u9CGhYtRpxrt5njkI2D85nc=",
-      "bytes": 13795
+      "integrity": "sha256-pUvP8KPifE3dLMVXVWXxsTEHN+/ZpFFKf14QqRDwOxU=",
+      "bytes": 13797
     },
     "lists": {
       "version": "7.0.1",
@@ -6650,7 +6652,7 @@
       "bytes": 10657
     },
     "pairs": {
-      "version": "9.0.1",
+      "version": "9.0.3",
       "owner": "sharkdp",
       "dependencies": [
         "distributive",
@@ -6658,8 +6660,8 @@
         "prelude",
         "quickcheck"
       ],
-      "integrity": "sha256-5a1aKxFndbl6NWuNcVuar6j2pDyBJAZDtnab0d+98sE=",
-      "bytes": 2569
+      "integrity": "sha256-bESpTKyx/P0muXtraVstwKl1Zf8YXdDq9hxjIIte+hw=",
+      "bytes": 2545
     },
     "parallel": {
       "version": "7.0.1",
@@ -8325,7 +8327,7 @@
       "bytes": 3472
     },
     "sigil": {
-      "version": "0.3.0",
+      "version": "0.4.0",
       "owner": "afcondon",
       "dependencies": [
         "arrays",
@@ -8340,11 +8342,11 @@
         "unsafe-coerce",
         "web-dom"
       ],
-      "integrity": "sha256-AkxQmeLWPwjls15NBh6PieKztZd14NA/5ySGBkEVurE=",
-      "bytes": 31647
+      "integrity": "sha256-0lduH9IhDFwShS2/gLHCLO9G5RkWK+5LOc9MuIwE/88=",
+      "bytes": 31786
     },
     "sigil-hats": {
-      "version": "0.3.0",
+      "version": "0.3.1",
       "owner": "afcondon",
       "dependencies": [
         "hylograph-selection",
@@ -8352,8 +8354,8 @@
         "prelude",
         "sigil"
       ],
-      "integrity": "sha256-7JuNl9MCxc9nANrzXT/ZNrYBYtMxklIn5I1nfMmNKSo=",
-      "bytes": 3016
+      "integrity": "sha256-cU1zShKB9WKWBF+PM/1jJkTug4mUZWf1TxaQcaru+E0=",
+      "bytes": 3839
     },
     "signal": {
       "version": "13.0.0",
@@ -9371,7 +9373,7 @@
       "bytes": 5177
     },
     "trivial-unfold": {
-      "version": "0.5.0",
+      "version": "1.0.0",
       "owner": "UnrelatedString",
       "dependencies": [
         "bifunctors",
@@ -9391,8 +9393,8 @@
         "tuples",
         "unfoldable"
       ],
-      "integrity": "sha256-a2kgN8Zc8sd8r2mWJYpGQ6mnhKSRoCjUZC+fz4el+6o=",
-      "bytes": 12624
+      "integrity": "sha256-jDF2KIjNjWdKoy50edDq/DFOoXU0WZ79oRWP+Hj68rQ=",
+      "bytes": 12865
     },
     "ts-bridge": {
       "version": "4.0.0",
@@ -11382,7 +11384,7 @@
       "bytes": 9520
     },
     "yoga-om-layer": {
-      "version": "2.1.0",
+      "version": "2.2.0",
       "owner": "rowtype-yoga",
       "dependencies": [
         "aff",
@@ -11392,6 +11394,7 @@
         "effect",
         "exceptions",
         "foldable-traversable",
+        "foreign",
         "maybe",
         "nullable",
         "ordered-collections",
@@ -11408,8 +11411,8 @@
         "variant",
         "yoga-om"
       ],
-      "integrity": "sha256-4XxwLT/1JJQovIkH/qog5YRa4WcP8SbfKFrWs214/sQ=",
-      "bytes": 12110
+      "integrity": "sha256-sFwV7ZQLRMLOBwqwdOUDrU/3MCJYqrkcboBv2JFjG+0=",
+      "bytes": 13106
     },
     "yoga-om-strom": {
       "version": "0.4.3",
@@ -11551,7 +11554,7 @@
       "bytes": 1753
     },
     "yoga-react-dom": {
-      "version": "2.0.1",
+      "version": "3.0.0",
       "owner": "rowtype-yoga",
       "dependencies": [
         "datetime",
@@ -11562,7 +11565,6 @@
         "prelude",
         "react-basic",
         "react-basic-hooks",
-        "record",
         "type-equality",
         "typelevel-prelude",
         "unsafe-coerce",
@@ -11571,8 +11573,8 @@
         "web-html",
         "web-touchevents"
       ],
-      "integrity": "sha256-Gb/GW4UD9t2bqM3VSCaTqruvjukirGFZtww7a2ZWXB0=",
-      "bytes": 32868
+      "integrity": "sha256-CASf5m1fju5c/S+W/UHGtW62CIzAOqhqEQnI7XUk394=",
+      "bytes": 43140
     },
     "yoga-react-native": {
       "version": "0.2.1",
@@ -11636,13 +11638,14 @@
       "bytes": 7254
     },
     "yoga-shadcn": {
-      "version": "1.0.5",
+      "version": "2.0.0",
       "owner": "rowtype-yoga",
       "dependencies": [
         "arrays",
         "effect",
         "foreign-object",
         "integers",
+        "js-timers",
         "maybe",
         "newtype",
         "nullable",
@@ -11650,14 +11653,16 @@
         "react-basic",
         "react-basic-dom",
         "react-basic-hooks",
+        "strings",
         "tuples",
         "unsafe-coerce",
         "web-dom",
         "yoga-react",
-        "yoga-react-dom"
+        "yoga-react-dom",
+        "yoga-vim"
       ],
-      "integrity": "sha256-TPuMo8l37I//R77nJrc8OWsiQdGVNXNSds328Bfghw0=",
-      "bytes": 16911
+      "integrity": "sha256-wx0Sf0NCbkWsTsqXbA0wLAJo7CYBD4DmHWE9FIQPR/w=",
+      "bytes": 20550
     },
     "yoga-sql-types": {
       "version": "0.2.0",
@@ -11855,6 +11860,39 @@
       ],
       "integrity": "sha256-CJMrJGv8v2g3h3IwUegXxMn9VuNLtkgBH835NtrVxcU=",
       "bytes": 8838
+    },
+    "yoga-vim": {
+      "version": "0.1.0",
+      "owner": "rowtype-yoga",
+      "dependencies": [
+        "arrays",
+        "control",
+        "datetime",
+        "effect",
+        "filterable",
+        "foldable-traversable",
+        "integers",
+        "maybe",
+        "newtype",
+        "now",
+        "nullable",
+        "numbers",
+        "ordered-collections",
+        "prelude",
+        "react-basic",
+        "react-basic-hooks",
+        "refs",
+        "strings",
+        "tuples",
+        "variant",
+        "web-dom",
+        "web-events",
+        "web-html",
+        "web-uievents",
+        "yoga-react-dom"
+      ],
+      "integrity": "sha256-HVVaqqB1LcFEv5/xnecdSPGgUoW+oOkRA+EiSY5iatY=",
+      "bytes": 35909
     },
     "z3": {
       "version": "0.0.2",

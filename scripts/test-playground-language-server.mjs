@@ -337,6 +337,19 @@ assert.ok(missingImport.errors.some((error) => error.uri === main));
 open("src/Util.purs", UTIL);
 assert.deepEqual(errors(drainDiagnostics().get(main)), []);
 
+const matches = request("iris/searchType", { signature: "Int -> Int" });
+const double = matches.find((match) => match.name === "Util.double");
+assert.equal(double?.rank, "exact");
+assert.equal(double.signature, "Util.double :: Int -> Int");
+assert.equal(double.location.uri, PROJECT + "src/Util.purs");
+const byType = request("workspace/symbol", { query: ":: String -> Effect Unit" });
+assert.ok(byType.some((symbol) => symbol.name === "Effect.Console.log"));
+const searchId = nextId++;
+const invalidSearch = JSON.parse(server.handle(JSON.stringify({
+  jsonrpc: "2.0", id: searchId, method: "iris/searchType", params: { signature: "Int ->" },
+}))).find((message) => message.id === searchId);
+assert.equal(invalidSearch.error?.code, -32602);
+
 if (stress) {
   const uri = PROJECT + "src/Typing.purs";
   const text = MAIN.replace("module Main", "module Typing");

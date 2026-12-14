@@ -446,7 +446,6 @@ import Effect (Effect)
 import Effect.Exception (throw)
 import Iris.StyleX as StyleX
 import React.Basic (JSX)
-import React.Basic.Events (handler_)
 import React.Basic.Hooks (useState, (/\))
 import React.Basic.Hooks as React
 ${REACT_ROOT_IMPORTS}
@@ -459,7 +458,7 @@ counter = component "Counter" \_ -> React.do
   let
     key keyStyles label change = DOM.button
       { className: (StyleX.props keyStyles).className
-      , onClick: handler_ (setCount change)
+      , onClick: \_ -> setCount change
       }
       label
   pure $ DOM.div styleProps.page
@@ -478,7 +477,7 @@ ${REACT_MAIN("counter")}
   },
   {
     id: "react-todos",
-    packages: [...REACT, "react-basic-dom"],
+    packages: REACT,
     name: "React todos",
     description: "A React todo list styled with StyleX",
     files: [
@@ -489,14 +488,12 @@ ${REACT_MAIN("counter")}
 import Prelude
 
 import Data.Array (filter, length, snoc)
-import Data.Maybe (Maybe(..), fromMaybe)
+import Data.Maybe (Maybe(..))
 import Data.String (trim)
 import Effect (Effect)
 import Effect.Exception (throw)
 import Iris.StyleX as StyleX
 import React.Basic (JSX)
-import React.Basic.DOM.Events (key, targetValue)
-import React.Basic.Events (handler, handler_)
 import React.Basic.Hooks (useState, (/\))
 import React.Basic.Hooks as React
 ${REACT_ROOT_IMPORTS}
@@ -551,28 +548,28 @@ todoList = component "Todos" \_ -> React.do
               { className: styleProps.checkbox.className
               , type: "checkbox"
               , checked: todo.done
-              , onChange: handler_ (toggle todo.key)
+              , onChange: \_ -> toggle todo.key
               }
           , DOM.span (StyleX.props [ StyleX.conditional todo.done styles.done ]) todo.text
           ]
       , DOM.button
           { className: styleProps.remove.className
           , title: "Remove"
-          , onClick: handler_ (remove todo.key)
+          , onClick: \_ -> remove todo.key
           }
           (icon trashIcon)
       ]
   pure $ DOM.div styleProps.page
     [ DOM.h1 styleProps.title "React todos"
     , DOM.div styleProps.form
-        [ DOM.createBuiltinElement_ "input"
+        [ DOM.input
             { className: styleProps.input.className
             , placeholder: "What needs doing?"
             , value: draft
-            , onChange: handler targetValue \value -> setDraft (const (fromMaybe "" value))
-            , onKeyDown: handler key \pressed -> when (pressed == Just "Enter") add
+            , onChange: \value -> setDraft (const value)
+            , onKeyDown: \event -> when (event.key == "Enter") add
             }
-        , DOM.button { className: styleProps.key.className, type: "button", onClick: handler_ add }
+        , DOM.button { className: styleProps.key.className, type: "button", onClick: \_ -> add }
             [ icon plusIcon, DOM.text "Add" ]
         ]
     , DOM.ul styleProps.list (map item todos)
