@@ -35,9 +35,9 @@ sections =
             [ DOM.text
                 "Iris is available for Linux on x86-64 and ARM64, macOS on Intel and Apple silicon, and 64-bit Windows. The install scripts download the latest stable release. The "
             , link "#install-with-nix" "Nix flake"
-            , DOM.text " builds Iris from the "
+            , DOM.text " installs Iris from the "
             , inlineCode "main"
-            , DOM.text " branch and installs it in your Nix profile."
+            , DOM.text " branch in your Nix profile."
             ]
         , Installation.installation
         , paragraph
@@ -127,19 +127,60 @@ sections =
     , body:
         [ paragraph
             [ DOM.text
-                "The Iris repository provides a Nix flake that you can use instead of the install scripts. It supports Linux and macOS on x86-64 and ARM64. To try Iris without installing it, run:"
+                "The Iris flake supports Linux and macOS on x86-64 and ARM64. To try the latest revision of "
+            , inlineCode "main"
+            , DOM.text " without installing Iris, run:"
             ]
         , Terminal.terminal
-            [ { command: "nix run github:purefunctor/purescript-iris/v0.2.0 -- --version"
-              , output: "iris 0.2.0"
-              }
+            [ { command: "nix run github:purefunctor/purescript-iris -- --version", output: "" } ]
+        , paragraph
+            [ DOM.text
+                "If you trust the Iris flake, accept the Cachix URL and public key below at the prompts or pass "
+            , inlineCode "--accept-flake-config"
+            , DOM.text
+                " when running the flake directly. Nix downloads Iris when the cache has a matching store path. Otherwise, it builds Iris from source."
+            ]
+        , paragraph
+            [ DOM.text "CI builds Iris for Cachix on "
+            , inlineCode "x86_64-linux"
+            , DOM.text " and "
+            , inlineCode "aarch64-darwin"
+            , DOM.text " for pushes to "
+            , inlineCode "main"
+            , DOM.text " and for releases."
             ]
         , paragraph [ DOM.text "To install Iris in your Nix profile, run:" ]
         , Terminal.terminal
             [ { command: "nix profile install github:purefunctor/purescript-iris", output: "" } ]
         , paragraph
-            [ DOM.text
-                "The flake builds Iris from source with the same optimized profile as the release archives. There is no binary cache, so the first build takes a few minutes. Nix reuses the build until the Iris source changes."
+            [ DOM.text "To pin a release, append its tag to the URL, as in "
+            , inlineCode "github:purefunctor/purescript-iris/v0.2.0"
+            , DOM.text ". The "
+            , inlineCode "v0.2.0"
+            , DOM.text " flake predates the cache settings, so it won’t prompt you to trust Cachix."
+            ]
+        , paragraph
+            [ DOM.text "When Iris is an input to another flake, Nix ignores the input’s "
+            , inlineCode "nixConfig"
+            , DOM.text ". On NixOS, add these settings to your system configuration and run "
+            , inlineCode "sudo nixos-rebuild switch"
+            , DOM.text " to trust the cache system-wide:"
+            ]
+        , CodeBlock.codeBlock
+            { code:
+                "{\n  nix.settings = {\n    extra-substituters = [ \"https://purescript-iris.cachix.org\" ];\n    extra-trusted-public-keys = [\n      \"purescript-iris.cachix.org-1:ncKYJ/ktZcmgsvkCjlnNBZgMH5oivq1t5yEbtSZXt+U=\"\n    ];\n  };\n}"
+            , filename: "configuration.nix"
+            , highlight: []
+            , language: CodeBlock.Nix
+            , lineNumbers: false
+            , note: Nothing
+            , surface: CodeBlock.Flat
+            }
+        , paragraph
+            [ DOM.text "The first rebuild uses the old "
+            , inlineCode "nix.conf"
+            , DOM.text
+                " until NixOS activates the new configuration. To avoid compiling Iris during that rebuild, activate the cache settings before adding Iris."
             ]
         , paragraph
             [ DOM.text "To use Iris in another flake, add it as an input and use "
@@ -159,11 +200,38 @@ sections =
             , surface: CodeBlock.Flat
             }
         , paragraph
-            [ DOM.text "Without a tag, the URL builds the "
-            , inlineCode "main"
-            , DOM.text " branch. To pin a release, add its tag to the URL, such as "
-            , inlineCode "github:purefunctor/purescript-iris/v0.2.0"
-            , DOM.text "."
+            [ DOM.text "Keep the "
+            , inlineCode "nixpkgs"
+            , DOM.text " revision pinned by Iris. Setting "
+            , inlineCode "iris.inputs.nixpkgs.follows = \"nixpkgs\";"
+            , DOM.text
+                " can change the store path and force a local build even when the cache has that Iris revision."
+            ]
+        , paragraph
+            [ DOM.text "Removing "
+            , inlineCode "follows"
+            , DOM.text " can leave a different revision in "
+            , inlineCode "flake.lock"
+            , DOM.text
+                ". From your flake’s root, compare the Iris package paths for your system at the same Iris revision:"
+            ]
+        , CodeBlock.codeBlock
+            { code:
+                "nix eval --impure --json --expr '\n  let\n    iris = (builtins.getFlake (toString ./.)).inputs.iris;\n    upstream = builtins.getFlake \"github:purefunctor/purescript-iris/${iris.rev}\";\n    path = flake: flake.packages.${builtins.currentSystem}.default.outPath;\n  in { project = path iris; upstream = path upstream; }'"
+            , filename: "Shell"
+            , highlight: []
+            , language: CodeBlock.Shell
+            , lineNumbers: false
+            , note: Nothing
+            , surface: CodeBlock.Flat
+            }
+        , paragraph
+            [ DOM.text
+                "If the paths differ, pin the Iris URL to the tag or revision you want to keep. Run "
+            , inlineCode "nix flake update iris"
+            , DOM.text " to refresh Iris and its nested inputs, then compare again. Running "
+            , inlineCode "nix flake lock"
+            , DOM.text " alone can select a newer nixpkgs than Iris uses."
             ]
         , paragraph
             [ DOM.text "Unlike "
