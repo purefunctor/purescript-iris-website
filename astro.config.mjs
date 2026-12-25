@@ -69,7 +69,6 @@ export default defineConfig({
         "react-aria-components/Button",
         "react-aria-components/Dialog",
         "react-aria-components/Link",
-        "react-aria-components/Modal",
         "react-aria-components/Popover",
         "react-aria-components/Tabs",
         "react-aria-components/Tooltip",

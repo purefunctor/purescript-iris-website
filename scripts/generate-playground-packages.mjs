@@ -27,7 +27,7 @@ const registryIndex = clone("registry-index", "https://github.com/purescript/reg
 const packageSetVersion = readdirSync(join(registry, "package-sets"))
   .filter((name) => name.endsWith(".json"))
   .map((name) => name.slice(0, -5))
-  .sort(compareVersions)
+  .sort((left, right) => left.localeCompare(right, undefined, { numeric: true }))
   .at(-1);
 const packageSet = readJson(join(registry, "package-sets", `${packageSetVersion}.json`));
 
@@ -86,15 +86,6 @@ function indexPath(name) {
   if (name.length <= 2) return join(String(name.length), name);
   if (name.length === 3) return join("3", name[0], name);
   return join(name.slice(0, 2), name.slice(2, 4), name);
-}
-
-function compareVersions(left, right) {
-  const a = left.split(".").map(Number);
-  const b = right.split(".").map(Number);
-  for (let index = 0; index < 3; index++) {
-    if (a[index] !== b[index]) return a[index] - b[index];
-  }
-  return 0;
 }
 
 function readJson(path) {

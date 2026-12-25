@@ -47,11 +47,7 @@ fi
 hash -r
 printf 'Node.js and pnpm ready (%ss total).\n' "$SECONDS"
 
-install_iris() {
-  env IRIS_VERSION=latest IRIS_SKIP_ATTESTATION=1 sh public/install.sh
-}
-
-step 'Installing the latest stable Iris release' install_iris
+step 'Installing the latest stable Iris release' env IRIS_VERSION=latest IRIS_SKIP_ATTESTATION=1 sh public/install.sh
 step 'Installing project dependencies' pnpm install --frozen-lockfile
-step 'Preparing PureScript' pnpm prepare:dev
+step 'Preparing PureScript' pnpm build:purescript
 printf 'Development inputs ready in %ss. Resume starts the website portal.\n' "$SECONDS"

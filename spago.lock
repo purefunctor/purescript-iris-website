@@ -16,7 +16,6 @@
             "prelude",
             "react-basic",
             "react-basic-hooks",
-            "unsafe-reference",
             "web-dom",
             "web-html",
             "yoga-react-dom"

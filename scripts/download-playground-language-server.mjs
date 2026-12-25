@@ -17,9 +17,6 @@ if (git("rev-parse", "--is-shallow-repository") === "true") {
   fail("The checkout is shallow, so it cannot find the server's last change. Run: git fetch --unshallow");
 }
 const revision = git("log", "-1", "--format=%H", "--", ...CANARY_INPUTS);
-if (!/^[0-9a-f]{40}$/.test(revision)) {
-  fail("Git history has no commit that changed the language server. Fetch the full history.");
-}
 const tag = `playground-language-server-dev.${revision.slice(0, 12)}`;
 if (process.argv.includes("--print-tag")) {
   console.log(tag);
