@@ -17,7 +17,7 @@ concurrency:
 jobs:
   canary:
     name: Build and publish the canary
-    runs-on: ubuntu-latest
+    runs-on: boat
     permissions:
       attestations: write
       contents: write

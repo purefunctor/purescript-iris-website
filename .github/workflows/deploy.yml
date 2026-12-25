@@ -18,7 +18,7 @@ concurrency:
 jobs:
   deploy:
     if: github.event_name == 'push' || github.event.workflow_run.conclusion == 'success'
-    runs-on: ubuntu-latest
+    runs-on: boat
     steps:
       - name: Check out website
         uses: actions/checkout@v4
