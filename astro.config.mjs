@@ -97,6 +97,8 @@ export default defineConfig({
       watch: {
         ignored: [
           "**/.spago/**",
+          "**/playground/.cache/**",
+          "**/playground/language-server/target/**",
           "**/output/.iris-watch*",
           "**/*.purs",
           "!**/src/Website/Landing/Example/*.purs",
