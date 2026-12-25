@@ -384,10 +384,135 @@ styles = StyleX.create
 
 styleProps = StyleX.recordProps styles
 
+hints :: String -> String -> Int -> Int -> String -> JSX
+hints filename code = TypeHint.render (hintLines filename code)
+
+block :: CodeBlock.Language -> String -> String -> Array Int -> CodeBlock.CodeBlock
+block language filename code highlight = { code, filename, highlight, language, lineNumbers: false }
+
+gallery :: ReactComponent {}
+gallery = unsafePerformEffect $ Hooks.reactComponent "LandingGallery" \_ -> Hooks.do
+  position /\ select <- Hooks.useState 0
+  let
+    options = [ Hello, Equality, Recursion, Newtypes ]
+    selected = fromMaybe Hello (index options position)
+    step label delta icon = DOM.button
+      { type: "button"
+      , "aria-label": label
+      , className: (StyleX.props [ buttons.base, buttons.white, styles.step ]).className
+      , onClick: handler_ (select (\i -> mod (i + delta) (length options)))
+      }
+      icon
+    arrow = element Icon.arrowRight { "aria-hidden": true, focusable: false }
+    exampleFor = case _ of
+      Hello ->
+        { name: "Hello"
+        , code: examples.hello
+        , caption:
+            "Iris exports the function that log returns as main. Importing the module prints nothing. Calling main() prints “Hello, world!”"
+        }
+      Equality ->
+        { name: "Point"
+        , code: examples.point
+        , caption:
+            "Derive Eq and Iris compares the coordinates with JavaScript’s === operator. If the first pair differs, it skips the second comparison."
+        }
+      Newtypes ->
+        { name: "NonZero"
+        , code: examples.nonZero
+        , caption:
+            "The type checker requires a NonZero divisor. Iris erases the wrapper, so divide takes a plain integer without allocating a NonZero object."
+        }
+      Recursion ->
+        { name: "Factorial"
+        , code: examples.factorial
+        , caption:
+            "The recursive call comes last, so Iris turns it into a while loop. Each iteration updates the running product without growing the call stack."
+        }
+    example = exampleFor selected
+    exampleFile = example.name <> ".purs"
+    javascript filename code = CodeBlock.codeBlock (block CodeBlock.JavaScript filename code [])
+    output = javascript "index.js" example.code.output
+    outputWith filename code = DOM.div styleProps.outputFiles [ output, javascript filename code ]
+    sourceSize option = CodeBlock.codeBlockSize styles.sourceSize (exampleFor option).code.source
+    outputSize option =
+      CodeBlock.codeBlockSize (StyleX.conditional (option /= Newtypes) styles.outputSize)
+        (exampleFor option).code.output
+    caption option = layer (option == selected) (DOM.p styleProps.body (exampleFor option).caption)
+  pure $ DOM.section
+    { id: "output"
+    , className: styleProps.section.className
+    , "aria-labelledby": "gallery-title"
+    , "aria-roledescription": "carousel"
+    }
+    [ DOM.h2 { id: "gallery-title", className: styleProps.title.className }
+        "For the browser and the server"
+    , DOM.div styleProps.columns
+        [ DOM.p styleProps.body
+            "Iris emits idiomatic JavaScript as ES modules. You can see the optimisations right in the output: Iris turns tail recursion into loops and makes newtypes transparent at runtime."
+        ]
+    , DOM.div styleProps.bar
+        [ DOM.h3 { className: styleProps.slideTitle.className, "aria-live": "polite" }
+            (exampleLabel selected)
+        , DOM.div styleProps.galleryNav
+            [ step "Previous example" (-1) (DOM.span styleProps.previous arrow)
+            , DOM.text (show (position + 1) <> " / " <> show (length options))
+            , step "Next example" 1 arrow
+            ]
+        ]
+    , DOM.div styleProps.columns
+        [ DOM.div styleProps.copy
+            [ stableBlock (map sourceSize options)
+                $ CodeBlock.codeBlockWith (hints exampleFile example.code.source) Nothing
+                    (block CodeBlock.PureScript exampleFile example.code.source [])
+            , DOM.div styleProps.stack (map caption options)
+            ]
+        , stableBlock (map outputSize options) case selected of
+            Hello -> outputWith "Effect.Console/foreign.js" logSource
+            Newtypes -> outputWith "runtime.js" intDivSource
+            _ -> output
+        ]
+    ]
+  where
+  layer active =
+    DOM.div (StyleX.props [ styles.layer, StyleX.conditional (not active) styles.inactive ])
+  stableBlock sizes active = DOM.div styleProps.stack
+    ([ DOM.div (StyleX.props [ styles.layer, styles.stack ]) active ] <> sizes)
+
+buildGraph :: ReactComponent {}
+buildGraph = unsafePerformEffect $ Hooks.reactComponent "LandingBuildGraph" \_ -> Hooks.do
+  edited /\ setEdited <- Hooks.useState true
+  let
+    button pressed action label = DOM.button
+      { type: "button"
+      , className: styleProps.button.className
+      , "aria-pressed": pressed
+      , onClick: handler_ action
+      }
+      label
+  pure $ DOM.section styleProps.section
+    [ DOM.h2 styleProps.title "Inside an incremental build"
+    , DOM.div styleProps.bar
+        [ DOM.p styleProps.body
+            [ DOM.text "Changing "
+            , inlineCode "pageSize"
+            , DOM.text
+                " from 10 to 100 leaves the module outline unchanged, so Iris can reuse the resolved names and exports."
+            ]
+        , DOM.div
+            { className: styleProps.buttons.className
+            , role: "group"
+            , "aria-label": "Build to inspect"
+            }
+            [ button (not edited) (setEdited (const false)) "First build"
+            , button edited (setEdited (const true)) "After edit"
+            ]
+        ]
+    , QueryGraph.graph edited
+    ]
+
 component :: ReactComponent {}
 component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks.do
-  position /\ select <- Hooks.useState 0
-  edited /\ setEdited <- Hooks.useState true
   preview /\ setPreview <- Hooks.useState' Complete
   panel <- Hooks.useRef null
   session /\ setSession <- Hooks.useState { prompt: Handler.prompt, steps: [] }
@@ -483,58 +608,6 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
       )
     agentTab = CodeBlock.codeTab (hints "Agent.purs" agentSource) Nothing
       (block CodeBlock.PureScript "Agent.purs" agentSource [])
-    options = [ Hello, Equality, Recursion, Newtypes ]
-    selected = fromMaybe Hello (index options position)
-    step label delta icon = DOM.button
-      { type: "button"
-      , "aria-label": label
-      , className: (StyleX.props [ buttons.base, buttons.white, styles.step ]).className
-      , onClick: handler_ (select (\i -> mod (i + delta) (length options)))
-      }
-      icon
-    arrow = element Icon.arrowRight { "aria-hidden": true, focusable: false }
-    button pressed action label = DOM.button
-      { type: "button"
-      , className: styleProps.button.className
-      , "aria-pressed": pressed
-      , onClick: handler_ action
-      }
-      label
-    exampleFor = case _ of
-      Hello ->
-        { name: "Hello"
-        , code: examples.hello
-        , caption:
-            "Iris exports the function that log returns as main. Importing the module prints nothing. Calling main() prints “Hello, world!”"
-        }
-      Equality ->
-        { name: "Point"
-        , code: examples.point
-        , caption:
-            "Derive Eq and Iris compares the coordinates with JavaScript’s === operator. If the first pair differs, it skips the second comparison."
-        }
-      Newtypes ->
-        { name: "NonZero"
-        , code: examples.nonZero
-        , caption:
-            "The type checker requires a NonZero divisor. Iris erases the wrapper, so divide takes a plain integer without allocating a NonZero object."
-        }
-      Recursion ->
-        { name: "Factorial"
-        , code: examples.factorial
-        , caption:
-            "The recursive call comes last, so Iris turns it into a while loop. Each iteration updates the running product without growing the call stack."
-        }
-    example = exampleFor selected
-    exampleFile = example.name <> ".purs"
-    javascript filename code = CodeBlock.codeBlock (block CodeBlock.JavaScript filename code [])
-    output = javascript "index.js" example.code.output
-    outputWith filename code = DOM.div styleProps.outputFiles [ output, javascript filename code ]
-    sourceSize option = CodeBlock.codeBlockSize styles.sourceSize (exampleFor option).code.source
-    outputSize option =
-      CodeBlock.codeBlockSize (StyleX.conditional (option /= Newtypes) styles.outputSize)
-        (exampleFor option).code.output
-    caption option = layer (option == selected) (DOM.p styleProps.body (exampleFor option).caption)
     benchmark id glyph title comparison chart =
       DOM.figure { id, className: styleProps.window.className }
         [ DOM.figcaption styleProps.windowBar
@@ -610,40 +683,7 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
             }
         ]
     , rule
-    , DOM.section
-        { id: "output"
-        , className: styleProps.section.className
-        , "aria-labelledby": "gallery-title"
-        , "aria-roledescription": "carousel"
-        }
-        [ DOM.h2 { id: "gallery-title", className: styleProps.title.className }
-            "For the browser and the server"
-        , DOM.div styleProps.columns
-            [ DOM.p styleProps.body
-                "Iris emits idiomatic JavaScript as ES modules. You can see the optimisations right in the output: Iris turns tail recursion into loops and makes newtypes transparent at runtime."
-            ]
-        , DOM.div styleProps.bar
-            [ DOM.h3 { className: styleProps.slideTitle.className, "aria-live": "polite" }
-                (exampleLabel selected)
-            , DOM.div styleProps.galleryNav
-                [ step "Previous example" (-1) (DOM.span styleProps.previous arrow)
-                , DOM.text (show (position + 1) <> " / " <> show (length options))
-                , step "Next example" 1 arrow
-                ]
-            ]
-        , DOM.div styleProps.columns
-            [ DOM.div styleProps.copy
-                [ stableBlock (map sourceSize options)
-                    $ CodeBlock.codeBlockWith (hints exampleFile example.code.source) Nothing
-                        (block CodeBlock.PureScript exampleFile example.code.source [])
-                , DOM.div styleProps.stack (map caption options)
-                ]
-            , stableBlock (map outputSize options) case selected of
-                Hello -> outputWith "Effect.Console/foreign.js" logSource
-                Newtypes -> outputWith "runtime.js" intDivSource
-                _ -> output
-            ]
-        ]
+    , element gallery {}
     , rule
     , DOM.section styleProps.columns
         [ DOM.div styleProps.copy
@@ -703,26 +743,7 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
         , Benchmarks.methodology
         ]
     , rule
-    , DOM.section styleProps.section
-        [ DOM.h2 styleProps.title "Inside an incremental build"
-        , DOM.div styleProps.bar
-            [ DOM.p styleProps.body
-                [ DOM.text "Changing "
-                , inlineCode "pageSize"
-                , DOM.text
-                    " from 10 to 100 leaves the module outline unchanged, so Iris can reuse the resolved names and exports."
-                ]
-            , DOM.div
-                { className: styleProps.buttons.className
-                , role: "group"
-                , "aria-label": "Build to inspect"
-                }
-                [ button (not edited) (setEdited (const false)) "First build"
-                , button edited (setEdited (const true)) "After edit"
-                ]
-            ]
-        , QueryGraph.graph edited
-        ]
+    , element buildGraph {}
     , rule
     , DOM.section styleProps.section
         [ DOM.h2 styleProps.title "Built with Iris"
@@ -741,15 +762,8 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
       token = render line index text
     in
       if line + 1 == target && index >= start then DOM.span styleProps.squiggle token else token
-  layer active =
-    DOM.div (StyleX.props [ styles.layer, StyleX.conditional (not active) styles.inactive ])
-  stableBlock sizes active = DOM.div styleProps.stack
-    ([ DOM.div (StyleX.props [ styles.layer, styles.stack ]) active ] <> sizes)
   project title href body = DOM.a { href, className: styleProps.project.className }
     [ DOM.h3 styleProps.projectTitle title
     , DOM.p (StyleX.props [ styles.body, styles.description ]) body
     , DOM.span styleProps.arrow (element Icon.arrowRight { "aria-hidden": true, focusable: false })
     ]
-  hints filename code = TypeHint.render (hintLines filename code)
-  block language filename code highlight =
-    { code, filename, highlight, language, lineNumbers: false }

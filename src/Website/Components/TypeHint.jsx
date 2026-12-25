@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 import { Button } from "react-aria-components/Button";
 import { Tooltip, TooltipTrigger } from "react-aria-components/Tooltip";
 
@@ -10,7 +10,7 @@ function move(event) {
   tokens[index + (event.key === "ArrowRight" ? 1 : -1)]?.focus();
 }
 
-function TypeHint({ text, type, binding, tooltip, first }) {
+const TypeHint = memo(function TypeHint({ text, type, binding, tooltip, first }) {
   const [open, setOpen] = useState(false);
   return (
     <TooltipTrigger delay={100} closeDelay={0} isOpen={open} onOpenChange={setOpen}>
@@ -29,7 +29,7 @@ function TypeHint({ text, type, binding, tooltip, first }) {
       <Tooltip className={tooltip} placement="top start" offset={5}>{type}</Tooltip>
     </TooltipTrigger>
   );
-}
+});
 
 export const renderImpl = binding => tooltip => lines => {
   const firstLine = Number(Object.keys(lines)[0]);
