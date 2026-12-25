@@ -21,6 +21,7 @@ import Website.Playground.FileTree (iconFor)
 import Website.Playground.Hooks (usePlayground)
 import Website.Playground.Index (clearButton, output, runButton)
 import Website.Playground.Loading (loading)
+import Website.Playground.Preview (previewArea)
 import Website.Playground.Scroll (scroll)
 import Website.Playground.Types (File, State, Template, View, Actions)
 import Yoga.React.DOM as DOM
@@ -183,7 +184,7 @@ embed = unsafePerformEffect $ Hooks.reactComponent "PlaygroundEmbedWorkspace" \_
   pure (playground view)
 
 playground :: View -> JSX
-playground { state, actions, editor, frames } = DOM.div styleProps.page
+playground { state, actions, editor, preview, frames } = DOM.div styleProps.page
   [ DOM.header styleProps.header
       [ DOM.a
           { className: styleProps.brand.className
@@ -195,10 +196,10 @@ playground { state, actions, editor, frames } = DOM.div styleProps.page
           , "aria-label": "Open in the PureScript IRIS Playground" <> newTabLabel
           }
           "PureScript IRIS"
-      , if ready then sidebarToggle else mempty
+      , if shown then sidebarToggle else mempty
       , DOM.div styleProps.spacer []
-      , if ready then clearButton state.run actions.clearOutput else mempty
-      , if ready
+      , if shown then clearButton state.run actions.clearOutput else mempty
+      , if shown
         then element runButton
           { status: state.run.status
           , ready: state.server.status == "ready"
@@ -208,10 +209,14 @@ playground { state, actions, editor, frames } = DOM.div styleProps.page
         else mempty
       ]
   , DOM.div styleProps.body
-      [ if ready && state.sidebar then sidebar state actions else mempty
+      [ if shown && state.sidebar then sidebar state actions else mempty
       , DOM.createBuiltinElement "main" { className: styleProps.main.className, inert: covered }
           [ DOM.div styleProps.editor
               [ DOM.div { className: styleProps.editorHost.className, ref: DOM.reactRef editor } []
+              , case toMaybe state.preview of
+                  Just content -> DOM.div styleProps.editorHost
+                    (element previewArea { preview: content, scroller: preview })
+                  Nothing -> mempty
               ]
           , DOM.section
               { className:
@@ -220,15 +225,16 @@ playground { state, actions, editor, frames } = DOM.div styleProps.page
                   ).className
               , "aria-label": "Output"
               }
-              [ if ready then output state actions frames else mempty ]
+              [ if shown then output state actions frames else mempty ]
           ]
-      , if ready then mempty else loading state actions.retry
+      , if shown then mempty else loading state actions.retry
       ]
   , DOM.createBuiltinElement "div"
       { className: styleProps.frames.className, ref: DOM.reactRef frames, inert: covered } []
   ]
   where
-  ready = state.phase == "ready"
+  dormant = state.phase == "preview"
+  shown = dormant || state.phase == "ready"
   covered = if state.sidebar then notNull "" else null
 
   sidebarToggle = DOM.createBuiltinElement "button"
@@ -239,6 +245,7 @@ playground { state, actions, editor, frames } = DOM.div styleProps.page
             , StyleX.conditional state.sidebar styles.iconPressed
             ]
         ).className
+    , disabled: dormant
     , id: "embed-sidebar-toggle"
     , onClick: handler_ actions.toggleSidebar
     , title: if state.sidebar then "Hide files and examples" else "Show files and examples"

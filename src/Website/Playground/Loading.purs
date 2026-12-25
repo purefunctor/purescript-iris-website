@@ -130,10 +130,13 @@ loading state retry =
 
 serverNotice :: State -> Effect Unit -> JSX
 serverNotice state retry = DOM.div styleProps.notice
-  [ DOM.p styleProps.noticeHeading
-      (DOM.span { role: "status" } (heading state "The language server could not start"))
+  [ DOM.p styleProps.noticeHeading (DOM.span { role: "status" } (heading state failureHeading))
   , details state retry
   ]
+  where
+  failureHeading
+    | state.phase == "preview" = "The playground could not start"
+    | otherwise = "The language server could not start"
 
 hasFailed :: State -> Boolean
 hasFailed state = state.phase == "failed" || state.server.status == "failed"

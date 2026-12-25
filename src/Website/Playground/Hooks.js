@@ -1,8 +1,10 @@
+import { showPreview } from "#playground/client/preview.js";
 import { atom, useAtom, useAtomValue } from "jotai";
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 
 const initialState = {
   phase: "loading",
+  preview: null,
   files: [],
   open: [],
   active: null,
@@ -30,6 +32,7 @@ const stateAtom = atom(initialState);
 
 export const usePlaygroundImpl = ({ embedded }) => () => {
   const editor = useRef(null);
+  const preview = useRef(null);
   const generated = useRef(null);
   const frames = useRef(null);
   const controller = useRef(null);
@@ -38,6 +41,20 @@ export const usePlaygroundImpl = ({ embedded }) => () => {
   useEffect(() => {
     let disposed = false;
     let instance;
+    let stopPreview = () => {};
+    showPreview({
+      host: editor.current,
+      embedded,
+      onChange: (next) =>
+        setState((current) =>
+          current.phase === "loading" || current.phase === "preview" ? { ...current, ...next } : current,
+        ),
+    })
+      .then((stop) => {
+        if (instance || disposed) stop();
+        else stopPreview = stop;
+      })
+      .catch(console.error);
     import("#playground/client/playground.js")
       .then(({ createPlayground }) =>
         createPlayground({
@@ -45,11 +62,13 @@ export const usePlaygroundImpl = ({ embedded }) => () => {
           generated: generated.current,
           frames: frames.current,
           embedded,
+          previewScroll: () => preview.current?.scrollTop,
           onChange: setState,
         }),
       )
       .then((created) => {
         instance = created;
+        stopPreview();
         if (disposed) instance.dispose();
         else controller.current = instance;
       })
@@ -57,12 +76,13 @@ export const usePlaygroundImpl = ({ embedded }) => () => {
         console.error(error);
         setState((current) => ({
           ...current,
-          phase: "failed",
+          phase: current.phase === "preview" ? "preview" : "failed",
           server: { ...current.server, status: "failed", message: String(error?.message ?? error) },
         }));
       });
     return () => {
       disposed = true;
+      stopPreview();
       instance?.dispose();
       controller.current = null;
     };
@@ -113,7 +133,7 @@ export const usePlaygroundImpl = ({ embedded }) => () => {
     };
   }, []);
 
-  return { state, actions, editor, generated, frames };
+  return { state, actions, editor, preview, generated, frames };
 };
 
 export const useTabListOverflowImpl = (selected) => () => {

@@ -5,6 +5,7 @@ import Prelude
 import Data.Array (filter, length, null)
 import Data.Maybe (Maybe(..), fromMaybe, isNothing)
 import Data.Nullable (Nullable, toMaybe)
+import Data.Nullable as Nullable
 import Data.String (toLower)
 import Data.Tuple.Nested ((/\))
 import Effect (Effect)
@@ -37,6 +38,7 @@ import Website.Playground.Hooks
   )
 import Website.Playground.Loading (loading, serverNotice)
 import Website.Playground.Packages (packagesPanel)
+import Website.Playground.Preview (previewArea)
 import Website.Playground.Scroll (followingScroll)
 import Website.Playground.Templates (templateList)
 import Website.Playground.Types (Actions, Line, Run, State, View)
@@ -157,11 +159,8 @@ styles = StyleX.create
       , animationName: { default: fadeIn, "@media (prefers-reduced-motion: reduce)": "none" }
       , animationTimingFunction: "var(--ease-out)"
       }
-  , revealed:
-      { animationDuration: "320ms"
-      , animationName: { default: fadeIn, "@media (prefers-reduced-motion: reduce)": "none" }
-      , animationTimingFunction: "var(--ease-out)"
-      }
+  , dormant: { opacity: 0.6 }
+  , unseen: { visibility: "hidden" }
   , upper:
       { display: "flex"
       , flexBasis: 0
@@ -747,30 +746,34 @@ workspace = unsafePerformEffect $ Hooks.reactComponent "PlaygroundWorkspace" \_ 
   pure (playground view)
 
 playground :: View -> JSX
-playground { state, actions, editor, generated, frames } = DOM.div styleProps.page
-  [ DOM.header styleProps.header [ brand, if ready then controls else mempty ]
-  , DOM.main (StyleX.props [ styles.workspace, StyleX.conditional ready styles.revealed ])
-      [ DOM.div styleProps.upper
-          [ if ready then sidebar else mempty
+playground { state, actions, editor, preview, generated, frames } = DOM.div styleProps.page
+  [ DOM.header styleProps.header [ brand, if shown then controls else mempty ]
+  , DOM.main styleProps.workspace
+      [ DOM.div (StyleX.props [ styles.upper, StyleX.conditional (not shown) styles.unseen ])
+          [ if shown then sidebar else mempty
           , DOM.div styleProps.editorColumn
-              [ if ready then tabs else mempty
+              [ if shown then tabs else mempty
               , DOM.div styleProps.editor
                   [ DOM.div { className: styleProps.editorHost.className, ref: DOM.reactRef editor }
                       []
-                  , if ready && noFile
+                  , case toMaybe state.preview of
+                      Just content -> element previewArea { preview: content, scroller: preview }
+                      Nothing -> mempty
+                  , if shown && noFile
                     then DOM.p styleProps.noFile "Open a file from Files."
                     else mempty
                   ]
               ]
           ]
-      , if ready then panel else mempty
-      , if ready then mempty else loading state actions.retry
+      , if shown then panel else mempty
+      , if shown then mempty else loading state actions.retry
       , DOM.div { className: styleProps.frames.className, ref: DOM.reactRef frames } []
       , DOM.div { className: styleProps.frames.className, ref: DOM.reactRef generated } []
       ]
   ]
   where
-  ready = state.phase == "ready"
+  dormant = state.phase == "preview"
+  shown = dormant || state.phase == "ready"
   noFile = isNothing (toMaybe state.active) && isNothing (toMaybe state.viewing)
 
   brand =
@@ -780,6 +783,7 @@ playground { state, actions, editor, generated, frames } = DOM.div styleProps.pa
   controls = DOM.div styleProps.controls
     [ DOM.button
         { className: (StyleX.props [ buttonStyles.action, styles.iconOnly ]).className
+        , disabled: dormant
         , onClick: handler_ actions.toggleSidebar
         , title: if state.sidebar then "Hide files" else "Show files"
         , type: "button"
@@ -789,7 +793,9 @@ playground { state, actions, editor, generated, frames } = DOM.div styleProps.pa
         }
         (DOM.span styleProps.icon (icon Icon.panelLeft))
     , DOM.div styleProps.spacer []
-    , DOM.div styleProps.readout
+    , if dormant
+      then mempty
+      else DOM.div styleProps.readout
         [ status state
         , case toMaybe state.packages.packageSet of
             Just packageSet -> tooltipPill
@@ -803,10 +809,11 @@ playground { state, actions, editor, generated, frames } = DOM.div styleProps.pa
               }
             Nothing -> mempty
         ]
-    , iconAction "Reset to the example" Icon.rotateCcw actions.reset
+    , iconAction dormant "Reset to the example" Icon.rotateCcw actions.reset
     , DOM.button
         { className:
             (StyleX.props [ buttonStyles.action, buttonStyles.raised, styles.shareKey ]).className
+        , disabled: dormant
         , onClick: handler_ actions.share
         , title: "Copy a link to this project"
         , type: "button"
@@ -827,6 +834,7 @@ playground { state, actions, editor, generated, frames } = DOM.div styleProps.pa
         }
     , DOM.button
         { className: (StyleX.props [ buttonStyles.action, styles.iconOnly ]).className
+        , disabled: dormant
         , onClick: handler_ actions.togglePanel
         , title: if state.panel then "Hide output" else "Show output"
         , type: "button"
@@ -840,18 +848,28 @@ playground { state, actions, editor, generated, frames } = DOM.div styleProps.pa
     ]
 
   sidebar = element sidebarArea
-    { open: state.sidebar
+    { dormant
+    , open: state.sidebar
     , width: state.sidebarWidth
     , resize: actions.resizeSidebar
     , close: actions.closeSidebar
-    , content: DOM.div styleProps.sidebarSections
+    , content: DOM.createBuiltinElement "div"
+        { className:
+            ( StyleX.props [ styles.sidebarSections, StyleX.conditional dormant styles.dormant ]
+            ).className
+        , inert: inertWhen dormant
+        }
         [ element fileTree
             { files: state.files, active: state.active, viewing: state.viewing, actions }
         , templateList { templates: state.templates, actions }
         ]
     }
 
-  tabs = DOM.div styleProps.tabsRow
+  tabs = DOM.createBuiltinElement "div"
+    { className:
+        (StyleX.props [ styles.tabsRow, StyleX.conditional dormant styles.dormant ]).className
+    , inert: inertWhen dormant
+    }
     [ fileTabs
         { files: state.files
         , open: state.open
@@ -862,14 +880,16 @@ playground { state, actions, editor, generated, frames } = DOM.div styleProps.pa
     ]
 
   panel = element panelArea
-    { label: "Output, JavaScript and packages"
+    { dormant
+    , label: "Output, JavaScript and packages"
     , open: state.panel
     , width: state.panelWidth
     , height: state.panelHeight
     , resize: actions.resizePanel
     , close: actions.closePanel
     , content: element panelTabs
-        { selected: state.panelTab
+        { dormant
+        , selected: state.panelTab
         , select: actions.selectPanelTab
         , output: output state actions frames
         , settings: fragment
@@ -892,9 +912,13 @@ playground { state, actions, editor, generated, frames } = DOM.div styleProps.pa
 icon :: ReactComponent Icon.IconProps -> JSX
 icon component' = element component' { "aria-hidden": true, focusable: false }
 
-iconAction :: String -> ReactComponent Icon.IconProps -> Effect Unit -> JSX
-iconAction label icon' onPress = DOM.button
+inertWhen :: Boolean -> Nullable String
+inertWhen dormant = if dormant then Nullable.notNull "" else Nullable.null
+
+iconAction :: Boolean -> String -> ReactComponent Icon.IconProps -> Effect Unit -> JSX
+iconAction disabled label icon' onPress = DOM.button
   { className: (StyleX.props [ buttonStyles.action, styles.iconOnly ]).className
+  , disabled
   , onClick: handler_ onPress
   , title: label
   , type: "button"
@@ -1165,7 +1189,8 @@ sidebarId = "playground-sidebar"
 
 sidebarArea ::
   ReactComponent
-    { open :: Boolean
+    { dormant :: Boolean
+    , open :: Boolean
     , width :: Int
     , resize :: Int -> Effect Unit
     , close :: Effect Unit
@@ -1198,7 +1223,9 @@ sidebarArea = unsafePerformEffect $ Hooks.reactComponent "PlaygroundSidebar" \pr
         )
         props.content
       else mempty
-    , resizeHandle [ styles.handle, styles.sidebarHandle ]
+    , if props.dormant
+      then mempty
+      else resizeHandle [ styles.handle, styles.sidebarHandle ]
         (DOM.css { insetInlineStart: if area.shown then area.current - 3 else 0 }) area.handleProps
     ]
 
@@ -1207,7 +1234,8 @@ panelId = "playground-panel"
 
 panelArea ::
   ReactComponent
-    { label :: String
+    { dormant :: Boolean
+    , label :: String
     , open :: Boolean
     , width :: Int
     , height :: Int
@@ -1256,7 +1284,9 @@ panelArea = unsafePerformEffect $ Hooks.reactComponent "PlaygroundPanel" \props 
         )
         props.content
       else mempty
-    , resizeHandle [ styles.handle, styles.panelHandle ] (sizes area.shown) area.handleProps
+    , if props.dormant
+      then mempty
+      else resizeHandle [ styles.handle, styles.panelHandle ] (sizes area.shown) area.handleProps
     ]
 
 consoleBarHeight :: Int
@@ -1337,7 +1367,8 @@ switchedAtom = unsafePerformEffect (Jotai.atom false)
 
 panelTabs ::
   ReactComponent
-    { selected :: String
+    { dormant :: Boolean
+    , selected :: String
     , select :: String -> Effect Unit
     , output :: JSX
     , javascript :: JSX
@@ -1357,7 +1388,12 @@ panelTabs = unsafePerformEffect $ Hooks.reactComponent "PlaygroundPanelTabs" \pr
     , onSelectionChange: mkEffectFn1 \key -> setSwitched (const true) *> props.select key
     , selectedKey: props.selected
     , children: fragment
-        [ DOM.div styleProps.panelBar
+        [ DOM.createBuiltinElement "div"
+            { className:
+                ( StyleX.props [ styles.panelBar, StyleX.conditional props.dormant styles.dormant ]
+                ).className
+            , inert: inertWhen props.dormant
+            }
             [ element tabList
                 { "aria-label": "Playground panels"
                 , className: styleProps.tabList.className

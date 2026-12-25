@@ -37,6 +37,8 @@ import { StandaloneServices } from "monaco-editor/editor/standalone/browser/stan
 import { IStorageService } from "monaco-editor/platform/storage/common/storage.js";
 import EditorWorker from "monaco-editor/editor/editor.worker.js?worker";
 import { playgroundTheme } from "#src/lib/playgroundTheme.ts";
+import { EDITOR_OPTIONS } from "./editor-options.js";
+import { grammar } from "./grammar.js";
 import { LANGUAGE } from "./monaco-bridge.js";
 import "./monaco.css";
 
@@ -92,9 +94,7 @@ export function createEditor(element, options) {
     theme: "iris",
     automaticLayout: true,
     fontFamily: getComputedStyle(element).getPropertyValue("--font-mono"),
-    lineNumbersMinChars: 3,
-    fontSize: 14,
-    lineHeight: 22,
+    ...EDITOR_OPTIONS,
     fontLigatures: false,
     minimap: { enabled: false },
     scrollBeyondLastLine: false,
@@ -102,7 +102,6 @@ export function createEditor(element, options) {
     tabSize: 2,
     insertSpaces: true,
     detectIndentation: false,
-    padding: { top: 16, bottom: 16 },
     "semanticHighlighting.enabled": true,
     fixedOverflowWidgets: true,
     stickyScroll: { enabled: false },
@@ -111,43 +110,3 @@ export function createEditor(element, options) {
   widenReferences();
   return editor;
 }
-
-const grammar = {
-  defaultToken: "identifier",
-  keywords: [
-    "module", "where", "import", "data", "type", "newtype", "class", "instance", "derive", "let", "in",
-    "case", "of", "if", "then", "else", "do", "ado", "forall", "foreign", "as", "hiding", "infixl",
-    "infixr", "infix",
-  ],
-  operators: /[:!#$%&*+./<=>?@\\^|~-]+/,
-  tokenizer: {
-    root: [
-      [/\{-/, "comment", "@comment"],
-      [/--(?![:!#$%&*+./<=>?@\\^|~]).*$/, "comment"],
-      [/"""/, "string", "@rawString"],
-      [/"/, "string", "@string"],
-      [/'(?:[^'\\]|\\.)'/, "string"],
-      [/\b\d+(\.\d+)?([eE][+-]?\d+)?\b|\b0x[0-9a-fA-F]+\b/, "number"],
-      [/[A-Z][\w']*(\.[A-Z][\w']*)*/, "type"],
-      [/[a-z_][\w']*/, { cases: { "@keywords": "keyword", "@default": "identifier" } }],
-      [/[(){}[\],;`]/, "delimiter"],
-      [/@operators/, "operator"],
-      [/\s+/, "white"],
-    ],
-    comment: [
-      [/[^{-]+/, "comment"],
-      [/\{-/, "comment", "@push"],
-      [/-\}/, "comment", "@pop"],
-      [/[{-]/, "comment"],
-    ],
-    string: [
-      [/[^"\\]+/, "string"],
-      [/\\./, "string"],
-      [/"/, "string", "@pop"],
-    ],
-    rawString: [
-      [/"""/, "string", "@pop"],
-      [/[^"]+|"/, "string"],
-    ],
-  },
-};

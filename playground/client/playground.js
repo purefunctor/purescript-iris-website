@@ -2,77 +2,29 @@
 import index from "../packages/index.json";
 import { TraceMap } from "@jridgewell/trace-mapping";
 import { resolveClosure } from "../packages/registry.js";
+import { EMBEDDED_EDITOR_OPTIONS } from "./editor-options.js";
 import { createGeneratedOutput } from "./generated-output.js";
 import { LanguageClient } from "./language-client.js";
 import { applyDiagnostics, LANGUAGE, registerProviders } from "./monaco-bridge.js";
 import { configure, createEditor, monaco } from "./monaco.js";
+import { CONSOLE_HEIGHT_STORAGE_KEY, openProject, PANEL_SIZE_STORAGE_KEY, SIDEBAR_WIDTH_STORAGE_KEY } from "./project.js";
 import { link, preloadTheme, Runner } from "./runner.js";
 import { stackFrames } from "./source-maps.js";
-import { decodeProject, encodeProject, loadSavedProject, saveProject } from "./storage.js";
+import { encodeProject, saveProject } from "./storage.js";
 import { TEMPLATES } from "./templates.js";
 
 const PROJECT = "file:///project/";
-const SIDEBAR_OVERLAYS_EDITOR = "(max-width: 720px)";
 const MAX_LINES = 1000;
-const SIDEBAR_WIDTH_STORAGE_KEY = "iris-playground-sidebar-width";
-const PANEL_SIZE_STORAGE_KEY = "iris-playground-panel-size";
-const CONSOLE_HEIGHT_STORAGE_KEY = "iris-playground-console-height";
 const CORE_OWNERS = ["purescript", "purescript-contrib"];
 const CORE_PACKAGES = Object.keys(index.packages).filter((name) => CORE_OWNERS.includes(index.packages[name].owner));
 const templatePackages = (template) => [...CORE_PACKAGES, ...template.packages];
 const PACKAGES_OF_PROJECTS_SAVED_BEFORE_PACKAGE_CHOICE = TEMPLATES.flatMap(templatePackages);
-const EMBEDDED_EDITOR = {
-  fontSize: 13,
-  lineHeight: 20,
-  lineNumbersMinChars: 2,
-  lineDecorationsWidth: 10,
-  folding: false,
-  overviewRulerLanes: 0,
-  hideCursorInOverviewRuler: true,
-  tabFocusMode: true,
-  padding: { top: 10, bottom: 10 },
-};
-
-
-export async function createPlayground({ editor: host, generated: generatedHost, frames, embedded, onChange }) {
+export async function createPlayground({ editor: host, generated: generatedHost, frames, embedded, previewScroll, onChange }) {
   const query = new URLSearchParams(location.search);
-  const shared = await decodeProject(location.hash).catch(() => null);
-  const saved = embedded ? null : loadSavedProject();
-  const savesToLink = !!shared && !!saved && !sameFiles(shared, saved);
-  const project = shared ?? saved ?? { files: TEMPLATES[0].files, packages: templatePackages(TEMPLATES[0]), template: TEMPLATES[0].id };
-  const sidebarOverlaysEditor = embedded ? "all" : SIDEBAR_OVERLAYS_EDITOR;
-
-  const paths = project.files.map(({ path }) => path);
-  const listed = (project.open ?? paths).filter((path) => paths.includes(path));
-  const open = embedded && listed.length === 0 ? [paths.includes("src/Main.purs") ? "src/Main.purs" : paths[0]] : listed;
-  const active = open.includes(project.active) ? project.active : open[0] ?? null;
-  let activated = (project.packages ?? PACKAGES_OF_PROJECTS_SAVED_BEFORE_PACKAGE_CHOICE).filter((name, at, names) => index.packages[name] && names.indexOf(name) === at);
-  const preference = (action) => (embedded ? null : ifStorageAvailable(action));
-  const panelSize = preference(() => JSON.parse(localStorage.getItem(PANEL_SIZE_STORAGE_KEY))) ?? {};
-  let state = {
-    phase: "loading",
-    files: paths.map((path) => ({ path, errors: 0, warnings: 0 })),
-    open,
-    active,
-    viewing: null,
-    sidebar: !matchMedia(sidebarOverlaysEditor).matches,
-    sidebarWidth: Number(preference(() => localStorage.getItem(SIDEBAR_WIDTH_STORAGE_KEY))) || 240,
-    panel: true,
-    panelWidth: Number(panelSize.width) || 380,
-    panelHeight: Number(panelSize.height) || Math.round(innerHeight * 0.4),
-    panelTab: "output",
-    console: true,
-    consoleHeight: Number(preference(() => localStorage.getItem(CONSOLE_HEIGHT_STORAGE_KEY))) || 0,
-    server: { kind: null, version: null, revision: null, status: "starting", message: null },
-    packages: { available: [], active: 0, packageSet: index.packageSet.version, loaded: 0, total: 0, bytes: 0, totalBytes: 0 },
-    run: { status: "idle", lines: [], view: false },
-    sourceMaps: true,
-    outputStale: false,
-    generated: { status: "idle", message: "Waiting for the language server…" },
-    templates: TEMPLATES.map(({ id, name, description }) => ({ id, name, description })),
-    shared: false,
-    template: project.template ?? null,
-  };
+  const { project, savesToLink, sidebarOverlaysEditor, preference, state: opened } = await openProject(embedded);
+  const defaultPackages = project.template ? templatePackages(TEMPLATES[0]) : PACKAGES_OF_PROJECTS_SAVED_BEFORE_PACKAGE_CHOICE;
+  let activated = (project.packages ?? defaultPackages).filter((name, at, names) => index.packages[name] && names.indexOf(name) === at);
+  let state = { ...opened, packages: { ...opened.packages, packageSet: index.packageSet.version } };
   const setState = (update) => {
     state = { ...state, ...update(state) };
     onChange(state);
@@ -262,12 +214,14 @@ export async function createPlayground({ editor: host, generated: generatedHost,
   const serially = (action) => (serverWork = serverWork.then(action));
 
   const createEditorView = () => {
-    editor = createEditor(host, { model: null, wordWrap: "on", ...(embedded ? EMBEDDED_EDITOR : {}) });
+    editor = createEditor(host, { model: null, wordWrap: "on", ...(embedded ? EMBEDDED_EDITOR_OPTIONS : {}) });
     monaco.editor.registerEditorOpener({
       openCodeEditor: (_source, resource, selection) => view(resource.toString(), selection),
     });
     show(state.active);
     if (embedded) revealMain();
+    const scrolled = previewScroll();
+    if (scrolled !== undefined) editor.setScrollTop(scrolled);
   };
 
   const createGeneratedView = () =>
@@ -556,19 +510,6 @@ export async function createPlayground({ editor: host, generated: generatedHost,
       for (const model of monaco.editor.getModels()) model.dispose();
     },
   };
-}
-
-function sameFiles(left, right) {
-  const key = ({ files }) => JSON.stringify(files.map(({ path, text }) => [path, text]));
-  return key(left) === key(right);
-}
-
-function ifStorageAvailable(action) {
-  try {
-    return action();
-  } catch {
-    return null;
-  }
 }
 
 function readOnlyLabel(uri) {

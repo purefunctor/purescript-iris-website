@@ -4,11 +4,14 @@ module Website.Playground.Types
   , File
   , Line
   , Packages
+  , Preview
+  , PreviewRow
   , Run
   , Server
   , StackFrame
   , State
   , Template
+  , Token
   , View
   , Viewer
   )
@@ -24,6 +27,7 @@ import Web.DOM.Element (Element)
 
 type State =
   { phase :: String
+  , preview :: Nullable Preview
   , files :: Array File
   , open :: Array String
   , active :: Nullable String
@@ -46,6 +50,22 @@ type State =
   , shared :: Boolean
   , template :: Nullable String
   }
+
+type Preview =
+  { rows :: Array PreviewRow
+  , current :: String
+  , scrollTop :: Int
+  , fontSize :: Int
+  , lineHeight :: Int
+  , paddingTop :: Int
+  , paddingBottom :: Int
+  , numbersWidth :: Int
+  , contentLeft :: Int
+  }
+
+type PreviewRow = { number :: String, indent :: Int, tokens :: Array Token }
+
+type Token = { kind :: String, text :: String }
 
 type File = { path :: String, errors :: Int, warnings :: Int }
 
@@ -114,6 +134,7 @@ type View =
   { state :: State
   , actions :: Actions
   , editor :: Ref (Nullable Element)
+  , preview :: Ref (Nullable Element)
   , generated :: Ref (Nullable Element)
   , frames :: Ref (Nullable Element)
   }
