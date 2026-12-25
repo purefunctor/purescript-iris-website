@@ -5,6 +5,7 @@ import Prelude
 import Iris.StyleX as StyleX
 import React.Basic (JSX)
 import React.Basic.Events (handler_)
+import Website.Playground.Button.Styles (buttonStyles)
 import Website.Playground.Scroll (scroll)
 import Website.Playground.Types (Actions, Template)
 import Yoga.React.DOM as DOM
@@ -29,26 +30,13 @@ styles = StyleX.create
   , list:
       { listStyle: "none", margin: 0, paddingBlockEnd: 8, paddingBlockStart: 0, paddingInline: 6 }
   , row:
-      { backgroundColor: { default: "transparent", ":hover": "var(--surface-2)" }
-      , borderRadius: 999
+      { borderRadius: 999
       , cornerShape: "squircle"
-      , borderStyle: "none"
-      , color: { default: "var(--text-secondary)", ":hover": "var(--text-primary)" }
-      , cursor: "default"
       , fontFamily: "var(--font-sans)"
       , fontSize: 13
       , fontWeight: 500
-      , outlineColor: "var(--focus-ring)"
-      , outlineOffset: -2
-      , outlineStyle: { default: "none", ":focus-visible": "solid" }
-      , outlineWidth: 2
       , paddingBlock: 7
       , paddingInline: 10
-      , textAlign: "start"
-      , transitionDuration: "120ms"
-      , transitionProperty: "background-color, color"
-      , transitionTimingFunction: "var(--ease-out)"
-      , width: "100%"
       }
   }
 
@@ -64,7 +52,7 @@ templateList { templates, actions } =
   where
   item template = DOM.li {}
     [ DOM.button
-        { className: styleProps.row.className
+        { className: (StyleX.props [ buttonStyles.listRow, styles.row ]).className
         , onClick: handler_ (actions.loadTemplate template.id)
         , title: "Replace the project with " <> template.name <> ": " <> template.description
         , type: "button"

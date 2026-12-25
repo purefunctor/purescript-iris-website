@@ -20,7 +20,7 @@ const initialState = {
   run: { status: "idle", lines: [], view: false },
   sourceMaps: true,
   outputStale: false,
-  generated: { status: "idle", message: "", mapped: false },
+  generated: { status: "idle", message: "" },
   templates: [],
   shared: false,
   template: null,

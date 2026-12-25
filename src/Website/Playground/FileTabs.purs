@@ -1,4 +1,4 @@
-module Website.Playground.FileTabs (fileTabs) where
+module Website.Playground.FileTabs (displayPath, fileTabs) where
 
 import Prelude
 
@@ -11,6 +11,8 @@ import Iris.StyleX as StyleX
 import Iris.StyleX.When as When
 import React.Basic (JSX, ReactComponent, element)
 import React.Basic.Events (handler_)
+import Website.Playground.Button.Styles (buttonStyles)
+import Website.Playground.FileTree (problemBadge)
 import Website.Playground.Types (Actions, File, Viewer)
 import Yoga.React.DOM as DOM
 
@@ -74,37 +76,13 @@ styles = StyleX.create
       , paddingInlineEnd: 6
       , whiteSpace: "nowrap"
       }
-  , count:
-      { borderRadius: 999
-      , fontFamily: "var(--font-sans)"
-      , fontSize: 11
-      , fontWeight: 600
-      , lineHeight: "16px"
-      , minWidth: 16
-      , paddingInline: 5
-      , textAlign: "center"
-      }
-  , errorCount: { backgroundColor: "var(--red-300)", color: "var(--granite-950)" }
-  , warningCount: { backgroundColor: "var(--yellow-400)", color: "var(--granite-950)" }
   , close:
-      { alignItems: "center"
-      , backgroundColor: { default: "transparent", ":hover": "var(--surface-1)" }
-      , borderRadius: 999
-      , cornerShape: "squircle"
-      , borderStyle: "none"
-      , color: { default: "var(--text-tertiary)", ":hover": "var(--text-primary)" }
-      , cursor: "default"
-      , display: "inline-flex"
-      , fontSize: 12
-      , height: 22
-      , justifyContent: "center"
-      , boxShadow: { default: "none", ":focus-visible": "var(--shadow-focus)" }
+      { height: 22
       , opacity: StyleX.conditionalValue 0.0
           [ When.ancestor ":hover" 1.0
           , When.ancestor ":focus-within" 1.0
           , StyleX.conditionalCase "@media (hover: none)" 1.0
           ]
-      , outline: { default: "revert", ":focus-visible": "none" }
       , width: 22
       }
   , activeClose: { opacity: 1 }
@@ -141,14 +119,10 @@ openFileTab props path =
           , title: path
           , type: "button"
           }
-          [ DOM.text (label path)
-          , case find (\file -> file.path == path) props.files of
-              Just file
-                | file.errors > 0 -> countBadge styles.errorCount file.errors "errors"
-                | file.warnings > 0 -> countBadge styles.warningCount file.warnings "warnings"
-              _ -> mempty
+          [ DOM.text (displayPath path)
+          , maybe mempty problemBadge (find (\file -> file.path == path) props.files)
           ]
-      , closeButton selected ("Close " <> label path) (props.actions.closeFile path)
+      , closeButton selected ("Close " <> displayPath path) (props.actions.closeFile path)
       ]
 
 viewerTab :: Actions -> Viewer -> JSX
@@ -167,23 +141,18 @@ tabClassName selected =
   ( StyleX.props [ styles.tab, StyleX.conditional selected styles.activeTab, StyleX.defaultMarker ]
   ).className
 
-countBadge :: StyleX.Style -> Int -> String -> JSX
-countBadge tone count noun = DOM.span
-  { className: (StyleX.props [ styles.count, tone ]).className
-  , "aria-label": show count <> " " <> noun
-  }
-  (show count)
-
 closeButton :: Boolean -> String -> Effect Unit -> JSX
 closeButton selected accessibleLabel onClose = DOM.button
   { "aria-label": accessibleLabel
   , className:
-      (StyleX.props [ styles.close, StyleX.conditional selected styles.activeClose ]).className
+      ( StyleX.props
+          [ buttonStyles.ghost, styles.close, StyleX.conditional selected styles.activeClose ]
+      ).className
   , onClick: handler_ onClose
   , title: "Close"
   , type: "button"
   }
   (element closeIcon { "aria-hidden": true })
 
-label :: String -> String
-label path = fromMaybe path (stripPrefix (Pattern "src/") path)
+displayPath :: String -> String
+displayPath path = fromMaybe path (stripPrefix (Pattern "src/") path)

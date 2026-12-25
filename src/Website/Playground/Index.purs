@@ -19,7 +19,7 @@ import React.Basic.Hooks.Aff (useAff)
 import Record (merge)
 import Web.DOM.Element (Element)
 import Website.Breakpoints (breakpoints)
-import Website.Components.ExternalLink (newTabLabel)
+import Website.Components.ExternalLink (newTabLabel, visuallyHidden)
 import Website.Components.Icon as Icon
 import Website.Components.IconButton.Styles (iconButtonStyles)
 import Website.Jotai as Jotai
@@ -527,14 +527,6 @@ styles = StyleX.create
           StyleX.conditionalValue "static" [ StyleX.conditionalCase breakpoints.upTo600 "absolute" ]
       , width: StyleX.conditionalValue "auto" [ StyleX.conditionalCase breakpoints.upTo600 "1px" ]
       }
-  , statusText:
-      { clipPath: "inset(50%)"
-      , height: 1
-      , overflow: "hidden"
-      , position: "absolute"
-      , whiteSpace: "nowrap"
-      , width: 1
-      }
   , shortStatus:
       { display:
           StyleX.conditionalValue "none" [ StyleX.conditionalCase breakpoints.upTo600 "inline" ]
@@ -567,19 +559,8 @@ styles = StyleX.create
       }
   , clear:
       { backgroundColor: { default: "transparent", ":hover": "var(--surface-2)" }
-      , borderRadius: 999
-      , cornerShape: "squircle"
-      , borderStyle: "none"
-      , color: { default: "var(--text-tertiary)", ":hover": "var(--text-primary)" }
-      , cursor: "default"
       , fontFamily: "var(--font-sans)"
-      , fontSize: 12
-      , alignItems: "center"
-      , display: "inline-flex"
       , height: 28
-      , justifyContent: "center"
-      , boxShadow: { default: "none", ":focus-visible": "var(--shadow-focus)" }
-      , outline: { default: "revert", ":focus-visible": "none" }
       , padding: 0
       , width: 28
       }
@@ -676,7 +657,6 @@ styles = StyleX.create
       , color: "var(--text-secondary)"
       , outline: { default: "revert", ":focus-visible": "none" }
       , paddingInlineStart: 8
-      , textShadow: "none"
       , display: StyleX.conditionalValue "inline-flex"
           [ StyleX.conditionalCase breakpoints.upTo720 "none" ]
       }
@@ -835,7 +815,9 @@ playground { state, actions, editor, generated, frames } = DOM.div styleProps.pa
         [ DOM.span (StyleX.props [ styles.icon, StyleX.conditional state.shared styles.popped ])
             (icon (if state.shared then Icon.check else Icon.share))
         , DOM.span (StyleX.props [ styles.labels, styles.shareLabels ])
-            [ stackedLabel "Share" (not state.shared), stackedLabel "Copied" state.shared ]
+            [ stackedLabel (not state.shared) [ DOM.text "Share" ]
+            , stackedLabel state.shared [ DOM.text "Copied" ]
+            ]
         ]
     , element runButton
         { status: state.run.status
@@ -965,22 +947,16 @@ runButton = unsafePerformEffect $ Hooks.reactComponent "RunButton" \{ status, re
           ]
       )
   where
-  label text current icons = DOM.span
-    { className:
-        ( StyleX.props [ styles.label, StyleX.conditional (not current) styles.inactiveLabel ]
-        ).className
-    , "aria-hidden": not current
-    }
-    (icons <> [ DOM.span styleProps.runLabel text ])
+  label text current icons = stackedLabel current (icons <> [ DOM.span styleProps.runLabel text ])
 
-stackedLabel :: String -> Boolean -> JSX
-stackedLabel text current = DOM.span
+stackedLabel :: Boolean -> Array JSX -> JSX
+stackedLabel current content = DOM.span
   { className:
       ( StyleX.props [ styles.label, StyleX.conditional (not current) styles.inactiveLabel ]
       ).className
   , "aria-hidden": not current
   }
-  text
+  content
 
 status :: State -> JSX
 status state = case server.status, toMaybe server.kind, toMaybe server.version of
@@ -1001,7 +977,7 @@ status state = case server.status, toMaybe server.kind, toMaybe server.version o
             , tooltipClassName: (StyleX.props [ iconButtonStyles.tooltip, styles.commit ]).className
             }
         ]
-    , DOM.span { className: styleProps.statusText.className, role: "status" }
+    , DOM.span { className: visuallyHidden.className, role: "status" }
         ("Iris " <> version <> " language server ready")
     ]
   _, _, Nothing -> pill "Iris language server" "" styles.ledReady
@@ -1090,7 +1066,7 @@ clearButton :: Run -> Effect Unit -> JSX
 clearButton run clear
   | null run.lines = mempty
   | otherwise = DOM.button
-    { className: styleProps.clear.className
+    { className: (StyleX.props [ buttonStyles.ghost, styles.clear ]).className
     , onClick: handler_ clear
     , title: "Clear output"
     , type: "button"
@@ -1111,7 +1087,8 @@ panelSettingsMenu state actions = element dialogTrigger
   { children: fragment
       [ element pressable
           { "aria-label": "Panel settings"
-          , className: (StyleX.props [ styles.clear, styles.settingsTrigger ]).className
+          , className:
+              (StyleX.props [ buttonStyles.ghost, styles.clear, styles.settingsTrigger ]).className
           , children: DOM.span styleProps.icon (icon Icon.settings)
           }
       , element popover

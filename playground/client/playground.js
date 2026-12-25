@@ -68,7 +68,7 @@ export async function createPlayground({ editor: host, generated: generatedHost,
     run: { status: "idle", lines: [], view: false },
     sourceMaps: true,
     outputStale: false,
-    generated: { status: "idle", message: "Open a PureScript file to see its JavaScript.", mapped: false },
+    generated: { status: "idle", message: "Open a PureScript file to see its JavaScript." },
     templates: TEMPLATES.map(({ id, name, description }) => ({ id, name, description })),
     shared: false,
     template: project.template ?? null,
@@ -258,7 +258,7 @@ export async function createPlayground({ editor: host, generated: generatedHost,
 
   const createEditorView = () => {
     editor = createEditor(host, { model: null, wordWrap: "on", ...(embedded ? EMBEDDED_EDITOR : {}) });
-    generated = createGeneratedOutput({
+    generated = embedded ? null : createGeneratedOutput({
       host: generatedHost,
       source: editor,
       client,

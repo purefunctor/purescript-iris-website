@@ -1,8 +1,5 @@
 import { useEffect } from "react";
 
-export { default as javaScriptIcon } from "~icons/material-icon-theme/javascript";
-export { default as pureScriptIcon } from "~icons/material-icon-theme/purescript";
-
 const focusToggle = () => document.getElementById("embed-sidebar-toggle")?.focus();
 
 export const afterPick = (action) => () => {

@@ -2,9 +2,8 @@ module Website.Playground.Embed (component) where
 
 import Prelude
 
-import Data.Maybe (Maybe(..), fromMaybe)
+import Data.Maybe (Maybe(..))
 import Data.Nullable (notNull, null, toMaybe)
-import Data.String (Pattern(..), stripPrefix, stripSuffix)
 import Effect (Effect)
 import Effect.Unsafe (unsafePerformEffect)
 import Iris.StyleX as StyleX
@@ -17,6 +16,8 @@ import Website.Components.ExternalLink (newTabLabel)
 import Website.Components.Icon as Icon
 import Website.Jotai as Jotai
 import Website.Playground.Button.Styles (buttonStyles)
+import Website.Playground.FileTabs (displayPath)
+import Website.Playground.FileTree (iconFor)
 import Website.Playground.Hooks (usePlayground)
 import Website.Playground.Index (clearButton, output, runButton)
 import Website.Playground.Loading (loading)
@@ -24,10 +25,6 @@ import Website.Playground.Scroll (scroll)
 import Website.Playground.Types (File, State, Template, View, Actions)
 import Yoga.React.DOM as DOM
 import Yoga.React.DOM.Attributes.Target (targetBlank)
-
-foreign import pureScriptIcon :: ReactComponent { "aria-hidden" :: Boolean, className :: String }
-
-foreign import javaScriptIcon :: ReactComponent { "aria-hidden" :: Boolean, className :: String }
 
 foreign import afterPick :: Effect Unit -> Effect Unit
 
@@ -131,22 +128,10 @@ styles = StyleX.create
   , row:
       { alignItems: "center"
       , backgroundColor: { default: "transparent", ":hover": "var(--surface-1)" }
-      , borderStyle: "none"
-      , color: { default: "var(--text-secondary)", ":hover": "var(--text-primary)" }
-      , cursor: "default"
       , display: "flex"
       , gap: 8
       , height: 28
-      , outlineColor: "var(--focus-ring)"
-      , outlineOffset: -2
-      , outlineStyle: { default: "none", ":focus-visible": "solid" }
-      , outlineWidth: 2
       , paddingInline: 12
-      , textAlign: "start"
-      , transitionDuration: "120ms"
-      , transitionProperty: "background-color, color"
-      , transitionTimingFunction: "var(--ease-out)"
-      , width: "100%"
       }
   , activeRow:
       { backgroundColor: { default: "var(--surface-2)", ":hover": "var(--surface-2)" }
@@ -198,7 +183,7 @@ embed = unsafePerformEffect $ Hooks.reactComponent "PlaygroundEmbedWorkspace" \_
   pure (playground view)
 
 playground :: View -> JSX
-playground { state, actions, editor, generated, frames } = DOM.div styleProps.page
+playground { state, actions, editor, frames } = DOM.div styleProps.page
   [ DOM.header styleProps.header
       [ DOM.a
           { className: styleProps.brand.className
@@ -241,7 +226,6 @@ playground { state, actions, editor, generated, frames } = DOM.div styleProps.pa
       ]
   , DOM.createBuiltinElement "div"
       { className: styleProps.frames.className, ref: DOM.reactRef frames, inert: covered } []
-  , DOM.div { className: styleProps.frames.className, ref: DOM.reactRef generated } []
   ]
   where
   ready = state.phase == "ready"
@@ -308,14 +292,13 @@ sidebar state actions = fragment
         , type: "button"
         , "aria-current": if current then "true" else "false"
         }
-        [ element (if isPureScript then pureScriptIcon else javaScriptIcon)
+        [ element (iconFor file.path)
             { "aria-hidden": true, className: styleProps.fileIcon.className }
         , DOM.span (StyleX.props [ styles.fileName, styles.ellipsis ]) (displayPath file.path)
         ]
     ]
     where
     current = active == Just file.path
-    isPureScript = stripSuffix (Pattern ".purs") file.path /= Nothing
 
   exampleRow :: Template -> JSX
   exampleRow example = DOM.li {}
@@ -332,7 +315,5 @@ sidebar state actions = fragment
     current = template == Just example.id
 
   rowClassName current =
-    (StyleX.props [ styles.row, StyleX.conditional current styles.activeRow ]).className
-
-displayPath :: String -> String
-displayPath path = fromMaybe path (stripPrefix (Pattern "src/") path)
+    ( StyleX.props [ buttonStyles.listRow, styles.row, StyleX.conditional current styles.activeRow ]
+    ).className

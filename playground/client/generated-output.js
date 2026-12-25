@@ -23,7 +23,7 @@ export function createGeneratedOutput({ host, source, client, onChange }) {
   const generatedSpans = editor.createDecorationsCollection();
   const pinnedKeys = panes.map(([, pane]) => pane.createContextKey("irisSourceMapPinned", false));
 
-  let state = { status: "idle", message: NO_MODULE, mapped: false };
+  let state = { status: "idle", message: NO_MODULE };
   let pinned = false;
   let segments = [];
   let uri = "";
@@ -88,7 +88,6 @@ export function createGeneratedOutput({ host, source, client, onChange }) {
       uri = current;
       model.setValue("");
       segments = [];
-      publish({ mapped: false });
     }
     if (!uri.endsWith(".purs")) {
       publish({ status: "idle", message: NO_MODULE });
@@ -104,7 +103,6 @@ export function createGeneratedOutput({ host, source, client, onChange }) {
       if (result.status !== "generated") {
         publish({
           status: "stale",
-          mapped: false,
           message: shown
             ? "Last successful output · fix compiler errors to update"
             : "Fix compiler errors to see JavaScript.",
@@ -117,14 +115,12 @@ export function createGeneratedOutput({ host, source, client, onChange }) {
         : [];
       publish({
         status: "ready",
-        mapped: segments.length > 0,
         message: segments.length > 0 ? "" : "Source maps are unavailable for this output.",
       });
     } catch (error) {
       if (disposed || revision !== requested) return;
       publish({
         status: "unavailable",
-        mapped: false,
         message:
           error.code === -32601
             ? "This language server does not support JavaScript inspection."
@@ -145,7 +141,7 @@ export function createGeneratedOutput({ host, source, client, onChange }) {
     revision++;
     cancelAnimationFrame(hoverFrame);
     clear();
-    publish({ status: "stale", mapped: false, message: "Source changed · mappings paused until compilation finishes" });
+    publish({ status: "stale", message: "Source changed · mappings paused until compilation finishes" });
     schedule();
   };
 

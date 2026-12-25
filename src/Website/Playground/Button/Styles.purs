@@ -1,5 +1,7 @@
 module Website.Playground.Button.Styles (buttonStyles) where
 
+import Prelude
+
 import Iris.StyleX as StyleX
 
 buttonStyles = StyleX.create
@@ -43,5 +45,34 @@ buttonStyles = StyleX.create
           }
       , borderColor: "var(--accent-press)"
       , color: "var(--text-on-accent)"
+      }
+  , ghost:
+      { alignItems: "center"
+      , backgroundColor: { default: "transparent", ":hover": "var(--surface-1)" }
+      , borderRadius: 999
+      , cornerShape: "squircle"
+      , borderStyle: "none"
+      , boxShadow: { default: "none", ":focus-visible": "var(--shadow-focus)" }
+      , color: { default: "var(--text-tertiary)", ":hover": "var(--text-primary)" }
+      , cursor: "default"
+      , display: "inline-flex"
+      , fontSize: 12
+      , justifyContent: "center"
+      , outline: { default: "revert", ":focus-visible": "none" }
+      }
+  , listRow:
+      { backgroundColor: { default: "transparent", ":hover": "var(--surface-2)" }
+      , borderStyle: "none"
+      , color: { default: "var(--text-secondary)", ":hover": "var(--text-primary)" }
+      , cursor: "default"
+      , outlineColor: "var(--focus-ring)"
+      , outlineOffset: -2
+      , outlineStyle: { default: "none", ":focus-visible": "solid" }
+      , outlineWidth: 2
+      , textAlign: "start"
+      , transitionDuration: "120ms"
+      , transitionProperty: "background-color, color"
+      , transitionTimingFunction: "var(--ease-out)"
+      , width: "100%"
       }
   }

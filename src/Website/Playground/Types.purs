@@ -41,7 +41,7 @@ type State =
   , run :: Run
   , sourceMaps :: Boolean
   , outputStale :: Boolean
-  , generated :: { status :: String, message :: String, mapped :: Boolean }
+  , generated :: { status :: String, message :: String }
   , templates :: Array Template
   , shared :: Boolean
   , template :: Nullable String

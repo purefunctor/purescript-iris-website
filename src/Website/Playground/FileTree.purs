@@ -1,4 +1,4 @@
-module Website.Playground.FileTree (fileTree) where
+module Website.Playground.FileTree (fileTree, problemBadge, iconFor) where
 
 import Prelude
 
@@ -11,7 +11,7 @@ import Data.Maybe (Maybe(..), fromMaybe, isJust, isNothing)
 import Data.Nullable (Nullable, notNull, null, toMaybe)
 import Data.Set (Set)
 import Data.Set as Set
-import Data.String (Pattern(..), drop, lastIndexOf, localeCompare, split)
+import Data.String (Pattern(..), localeCompare, split, stripSuffix)
 import Data.Tuple (Tuple(..), fst)
 import Data.Tuple.Nested ((/\))
 import Effect (Effect)
@@ -25,6 +25,7 @@ import Unsafe.Coerce (unsafeCoerce)
 import Web.DOM.Element (Element, getBoundingClientRect)
 import Web.HTML.HTMLInputElement as HTMLInputElement
 import Website.Jotai as Jotai
+import Website.Playground.Button.Styles (buttonStyles)
 import Website.Playground.Scroll (scroll)
 import Website.Playground.Types (Actions, File, Viewer)
 import Yoga.React.DOM as DOM
@@ -39,13 +40,9 @@ foreign import pencilIcon :: ReactComponent { "aria-hidden" :: Boolean }
 
 foreign import trashIcon :: ReactComponent { "aria-hidden" :: Boolean }
 
-foreign import fileIcon :: ReactComponent IconProps
-
 foreign import javaScriptIcon :: ReactComponent IconProps
 
 foreign import pureScriptIcon :: ReactComponent IconProps
-
-foreign import reactIcon :: ReactComponent IconProps
 
 foreign import portalToBody :: JSX -> JSX
 
@@ -84,28 +81,15 @@ styles = StyleX.create
   , item: { position: "relative" }
   , row:
       { alignItems: "center"
-      , backgroundColor: { default: "transparent", ":hover": "var(--surface-2)" }
       , borderRadius: 999
       , cornerShape: "squircle"
-      , borderStyle: "none"
-      , color: { default: "var(--text-secondary)", ":hover": "var(--text-primary)" }
-      , cursor: "default"
       , display: "flex"
       , fontFamily: "var(--font-mono)"
       , fontSize: 13
       , gap: 6
       , height: 32
-      , outlineColor: "var(--focus-ring)"
-      , outlineOffset: -2
-      , outlineStyle: { default: "none", ":focus-visible": "solid" }
-      , outlineWidth: 2
       , paddingInlineEnd: 64
       , paddingInlineStart: "calc(8px + var(--depth) * 14px)"
-      , textAlign: "start"
-      , transitionDuration: "120ms"
-      , transitionProperty: "background-color, color"
-      , transitionTimingFunction: "var(--ease-out)"
-      , width: "100%"
       }
   , activeRow:
       { backgroundColor: "var(--syn-highlight)"
@@ -151,22 +135,7 @@ styles = StyleX.create
       , transitionProperty: "opacity"
       , transitionTimingFunction: "var(--ease-out)"
       }
-  , action:
-      { alignItems: "center"
-      , backgroundColor: { default: "transparent", ":hover": "var(--surface-1)" }
-      , borderRadius: 999
-      , cornerShape: "squircle"
-      , borderStyle: "none"
-      , boxShadow: { default: "none", ":focus-visible": "var(--shadow-focus)" }
-      , color: { default: "var(--text-tertiary)", ":hover": "var(--text-primary)" }
-      , cursor: "default"
-      , display: "inline-flex"
-      , fontSize: 12
-      , height: 24
-      , justifyContent: "center"
-      , outline: { default: "revert", ":focus-visible": "none" }
-      , width: 24
-      }
+  , action: { height: 24, width: 24 }
   , input:
       { backgroundColor: "white"
       , borderColor: "var(--focus-ring)"
@@ -243,14 +212,8 @@ errorsIn (Folder folder) =
   sum (map _.errors folder.files) + sum (map errorsIn (Map.values folder.folders))
 
 iconFor :: String -> ReactComponent IconProps
-iconFor name = case lastIndexOf (Pattern ".") name of
-  Just dot
-    | dot > 0 -> case drop (dot + 1) name of
-      "purs" -> pureScriptIcon
-      "js" -> javaScriptIcon
-      "jsx" -> reactIcon
-      _ -> fileIcon
-  _ -> fileIcon
+iconFor path =
+  if isJust (stripSuffix (Pattern ".purs") path) then pureScriptIcon else javaScriptIcon
 
 collapsedAtom :: Jotai.Atom (Set String)
 collapsedAtom = unsafePerformEffect (Jotai.atom Set.empty)
@@ -346,7 +309,7 @@ fileTree = unsafePerformEffect $ Hooks.reactComponent "PlaygroundFileTree" \prop
         [ DOM.h2 { className: styleProps.title.className, id: "playground-files" } "Files"
         , DOM.button
             { "aria-label": "New file"
-            , className: styleProps.action.className
+            , className: actionClassName
             , onClick: handler_ props.actions.createFile
             , title: "New file"
             , type: "button"
@@ -376,7 +339,7 @@ folderRow tree level (Tuple name folder@(Folder { path })) =
     DOM.li { className: styleProps.item.className, key: path }
       [ DOM.button
           { "aria-expanded": open
-          , className: styleProps.row.className
+          , className: (StyleX.props [ buttonStyles.listRow, styles.row ]).className
           , onClick: handler_ (tree.toggle path)
           , style: depthStyle level
           , type: "button"
@@ -411,7 +374,11 @@ fileRow tree level file
         [ DOM.button
             { "aria-current": if selected then "true" else "false"
             , className:
-                ( StyleX.props [ styles.row, StyleX.conditional selected styles.activeRow ]
+                ( StyleX.props
+                    [ buttonStyles.listRow
+                    , styles.row
+                    , StyleX.conditional selected styles.activeRow
+                    ]
                 ).className
             , onClick: handler_ (tree.actions.openFile file.path)
             , onDoubleClick: handler_ (tree.startRename file.path)
@@ -422,16 +389,12 @@ fileRow tree level file
             [ element (iconFor file.name)
                 { "aria-hidden": true, className: styleProps.icon.className }
             , DOM.span styleProps.name file.name
-            , if file.errors > 0
-              then countBadge styles.errorCount file.errors "errors"
-              else if file.warnings > 0
-              then countBadge styles.warningCount file.warnings "warnings"
-              else mempty
+            , problemBadge file
             ]
         , DOM.span styleProps.actions
             [ DOM.button
                 { "aria-label": "Rename " <> file.path
-                , className: styleProps.action.className
+                , className: actionClassName
                 , onClick: handler_ (tree.startRename file.path)
                 , title: "Rename"
                 , type: "button"
@@ -440,7 +403,7 @@ fileRow tree level file
             , if Array.length tree.files > 1
               then DOM.button
                 { "aria-label": "Delete " <> file.path
-                , className: styleProps.action.className
+                , className: actionClassName
                 , onClick: handler_ (tree.actions.deleteFile file.path)
                 , title: "Delete"
                 , type: "button"
@@ -479,6 +442,12 @@ renameProblem message { top, left } = portalToBody
       message
   )
 
+problemBadge :: forall r. { errors :: Int, warnings :: Int | r } -> JSX
+problemBadge { errors, warnings }
+  | errors > 0 = countBadge styles.errorCount errors "errors"
+  | warnings > 0 = countBadge styles.warningCount warnings "warnings"
+  | otherwise = mempty
+
 countBadge :: StyleX.Style -> Int -> String -> JSX
 countBadge tone count noun = DOM.span
   { "aria-label": show count <> " " <> noun
@@ -488,6 +457,9 @@ countBadge tone count noun = DOM.span
 
 depthStyle :: Int -> DOM.CSS
 depthStyle level = DOM.css { "--depth": level }
+
+actionClassName :: String
+actionClassName = (StyleX.props [ buttonStyles.ghost, styles.action ]).className
 
 itemClassName :: String
 itemClassName = (StyleX.props [ styles.item, StyleX.defaultMarker ]).className

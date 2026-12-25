@@ -70,16 +70,7 @@ type Resizable =
   , handleProps :: HandleProps
   }
 
-usePlayground :: { embedded :: Boolean } -> Hook UsePlayground View
-usePlayground options = unsafeHook (usePlaygroundImpl options)
-
-useTabListOverflow :: String -> Hook UseTabListOverflow (Ref (Nullable Element))
-useTabListOverflow selected = unsafeHook (useTabListOverflowImpl selected)
-
-useFrameSlot :: Ref (Nullable Element) -> Hook UseFrameSlot (Ref (Nullable Element))
-useFrameSlot frames = unsafeHook (useFrameSlotImpl frames)
-
-useResizable ::
+type ResizableOptions =
   { id :: String
   , label :: String
   , open :: Boolean
@@ -92,7 +83,18 @@ useResizable ::
   , share :: Number
   , resize :: Int -> Effect Unit
   , close :: Effect Unit
-  } -> Hook UseResizable Resizable
+  }
+
+usePlayground :: { embedded :: Boolean } -> Hook UsePlayground View
+usePlayground options = unsafeHook (usePlaygroundImpl options)
+
+useTabListOverflow :: String -> Hook UseTabListOverflow (Ref (Nullable Element))
+useTabListOverflow selected = unsafeHook (useTabListOverflowImpl selected)
+
+useFrameSlot :: Ref (Nullable Element) -> Hook UseFrameSlot (Ref (Nullable Element))
+useFrameSlot frames = unsafeHook (useFrameSlotImpl frames)
+
+useResizable :: ResizableOptions -> Hook UseResizable Resizable
 useResizable options = unsafeHook (useResizableImpl options)
 
 usePanelBelowEditor :: Hook UsePanelBelowEditor Boolean
@@ -108,20 +110,7 @@ foreign import useTabListOverflowImpl :: String -> Effect (Ref (Nullable Element
 
 foreign import useFrameSlotImpl :: Ref (Nullable Element) -> Effect (Ref (Nullable Element))
 
-foreign import useResizableImpl ::
-  { id :: String
-  , label :: String
-  , open :: Boolean
-  , size :: Int
-  , min :: Int
-  , max :: Int
-  , collapse :: Int
-  , vertical :: Boolean
-  , fromEnd :: Boolean
-  , share :: Number
-  , resize :: Int -> Effect Unit
-  , close :: Effect Unit
-  } -> Effect Resizable
+foreign import useResizableImpl :: ResizableOptions -> Effect Resizable
 
 foreign import usePanelBelowEditorImpl :: Effect Boolean
 
