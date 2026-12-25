@@ -12,9 +12,6 @@ module Website.Components.Icon
   , fileCode
   , flame
   , gitHub
-  , maximize
-  , minimize
-  , pause
   , loaderCircle
   , panelBottom
   , panelLeft
@@ -46,9 +43,6 @@ foreign import externalLink :: ReactComponent IconProps
 foreign import fileCode :: ReactComponent IconProps
 foreign import flame :: ReactComponent IconProps
 foreign import gitHub :: ReactComponent IconProps
-foreign import maximize :: ReactComponent IconProps
-foreign import minimize :: ReactComponent IconProps
-foreign import pause :: ReactComponent IconProps
 foreign import loaderCircle :: ReactComponent IconProps
 foreign import panelBottom :: ReactComponent IconProps
 foreign import panelLeft :: ReactComponent IconProps

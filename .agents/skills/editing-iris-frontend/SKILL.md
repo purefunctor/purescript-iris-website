@@ -14,7 +14,6 @@ For rendering or hydration faults, compare PureScript with the emitted JavaScrip
 - Export the main `ReactComponent` as `component`. Import it qualified: `import Website.Landing.Index as Index`, then `Index.component`. Astro and JavaScript use that export. Give additional components descriptive names and name effectful `Component props` constructors after their content, such as `header`.
 - Use `#src/*` and `#output/*` across directories. In FFI, use `#src/Website/...` even for neighbouring JavaScript. Iris copies FFI into `output/`, breaking relative paths.
 - Import React Aria by component subpath, such as `react-aria-components/Button`. Add each new FFI npm package or React Aria subpath to `optimizeDeps.include` in `astro.config.mjs` to avoid a first-visit dev reload.
-- Use `Website.Components.VideoPlayer`. Static assets ignore Range requests, so streamed media cannot seek and Safari cannot play it.
 
 ## Styles and design
 

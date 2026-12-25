@@ -47,7 +47,6 @@ export default defineConfig({
         "form-action 'none'",
         "connect-src 'self'",
         "img-src 'self' data:",
-        "media-src 'self' blob:",
       ],
       scriptDirective: { resources: ["'self'", "https://static.cloudflareinsights.com"] },
       styleDirective: { hashes: inlineStyleHashes },
