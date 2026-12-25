@@ -8,6 +8,10 @@ const STYLEX = "@stylexjs/stylex";
 const PROVIDED_NPM_SPECIFIER = /^(react(-dom)?(\/|$)|@stylexjs\/stylex$)/;
 const NPM_DIRECTORY = "npm/";
 const STATIC_IMPORT = -1;
+const LOADS_WITHIN = 10_000;
+const STARTS_WITHIN = 500;
+const STARTS_WHILE_LOADING_WITHIN = 1_000;
+const UNLOADABLE = "Could not load the program sandbox. Check your connection and run again.";
 
 const onceRetryingFailures = (load) => {
   let promise = null;
@@ -61,17 +65,27 @@ function compileStylexBeforeRewrite(files, compiler) {
   return { files: compiled, css: compiler.styleSheet(rules) };
 }
 
+const parsedImports = new Map();
+
+function importsOf({ path, text }) {
+  let parsed = parsedImports.get(path);
+  if (parsed?.text !== text) parsedImports.set(path, (parsed = { text, imports: parse(text)[0] }));
+  return parsed.imports;
+}
+
 function rewrite(files, provided) {
   const paths = new Set(files.map((file) => file.path));
   const linked = {};
   const maps = {};
+  const staticImports = {};
   const missing = new Set();
   for (const file of files) {
     if (!file.path.endsWith(".js")) continue;
-    const [imports] = parse(file.text);
+    const imports = importsOf(file);
     const edits = [];
     let text = "";
     let last = 0;
+    const imported = (staticImports[`${IMPORT_MAP_PREFIX}${file.path}`] = []);
     for (const { n: specifier, s: start, e: end, d: dynamic } of imports) {
       if (specifier === undefined) continue;
       const relative = specifier.startsWith("./") || specifier.startsWith("../");
@@ -85,15 +99,32 @@ function rewrite(files, provided) {
       if (!paths.has(resolved)) missing.add(`${resolved} (imported by ${file.path})`);
       const importMapKey = `${IMPORT_MAP_PREFIX}${resolved}`;
       const replacement = dynamic === STATIC_IMPORT ? importMapKey : JSON.stringify(importMapKey);
+      if (dynamic === STATIC_IMPORT) imported.push(importMapKey);
       edits.push({ start, end, replacement });
       text += file.text.slice(last, start) + replacement;
       last = end;
     }
     const code = text + file.text.slice(last);
     linked[`${IMPORT_MAP_PREFIX}${file.path}`] = code;
-    if (file.map) maps[file.path] = rewriteMap(file.map, file.text, code, edits);
+    if (file.map) {
+      let map;
+      const get = () => (map ??= rewriteMap(file.map, file.text, code, edits));
+      Object.defineProperty(maps, file.path, { enumerable: true, get });
+    }
   }
-  return { files: linked, maps, missing: [...missing].sort() };
+  return { files: linked, maps, imports: staticImports, missing: [...missing].sort() };
+}
+
+export function packageImports(imports, entry, modules) {
+  const directories = new Set(modules.map(({ path }) => path.split("/")[0]));
+  const reached = new Set([`${IMPORT_MAP_PREFIX}${entry}`]);
+  const packages = new Set();
+  for (const path of reached) {
+    for (const imported of imports[path] ?? []) {
+      (directories.has(imported.split("/")[1]) ? reached : packages).add(imported);
+    }
+  }
+  return [...packages];
 }
 
 const lineStarts = (text) => [
@@ -156,30 +187,85 @@ function rewriteMap(map, before, after, edits) {
 export class Runner {
   #container;
   #onEvent;
-  #frame = null;
-  #listener = null;
+  #current = null;
+  #standby = null;
+  #whenAnswered = null;
 
   constructor(container, onEvent) {
     this.#container = container;
     this.#onEvent = onEvent;
   }
 
+  prepare(files, entry, css, preload) {
+    if (this.#standby?.files === files && this.#standby.entry === entry) return;
+    this.discardStandby();
+    const create = () => {
+      this.#standby = this.#load({ files, entry, css, preload, standby: true, shared: this.#current !== null });
+    };
+    if (!this.#current) return create();
+    if (!this.#current.loaded) return;
+    this.#whenAnswered = create;
+    this.#current.frame.contentWindow.postMessage({ type: "ping" }, "*");
+  }
+
   run(files, entry, css) {
+    const standby = this.#standby?.files === files && this.#standby.entry === entry ? this.#standby : null;
+    if (standby) this.#standby = null;
+    this.discardStandby();
     this.stop();
+    this.#start(standby ?? this.#load({ files, entry, css, preload: [], standby: false }));
+  }
+
+  stop() {
+    if (this.#current) this.#remove(this.#current);
+    this.#current = null;
+    this.#whenAnswered = null;
+  }
+
+  discardStandby() {
+    this.#whenAnswered = null;
+    if (this.#standby) this.#remove(this.#standby);
+    this.#standby = null;
+  }
+
+  dispose() {
+    this.stop();
+    this.discardStandby();
+  }
+
+  #load(program) {
+    const { files, entry, css, preload } = program;
     const frame = document.createElement("iframe");
     frame.setAttribute("sandbox", "allow-scripts allow-forms");
     frame.setAttribute("referrerpolicy", "no-referrer");
     frame.setAttribute("aria-hidden", "true");
     frame.tabIndex = -1;
     frame.title = "Program sandbox";
-    frame.style.cssText = "display:block;width:100%;height:100%;border:0;visibility:hidden";
+    frame.style.cssText = "display:block;position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden";
+    const record = { ...program, frame, answered: false, loaded: false, prepared: false };
     const themeOrUnstyled = loadTheme().catch(() => null);
-    this.#listener = ({ source, data }) => {
+    record.listener = ({ source, data }) => {
       if (source !== frame.contentWindow || typeof data !== "object" || data === null) return;
       if (data.type === "ready") {
+        record.answered = true;
+        clearTimeout(record.deadline);
+        clearTimeout(record.watchdog);
         themeOrUnstyled.then((theme) => {
-          if (this.#frame === frame) frame.contentWindow.postMessage({ type: "run", files, entry: `${IMPORT_MAP_PREFIX}${entry}`, css, theme }, "*");
+          if (!frame.isConnected) return;
+          if (!theme && record === this.#standby) return this.discardStandby();
+          frame.contentWindow.postMessage({ type: "load", files, entry: `${IMPORT_MAP_PREFIX}${entry}`, css, theme, preload }, "*");
+          record.loaded = true;
+          if (record === this.#current) this.#post(record);
         });
+      } else if (data.type === "prepared") {
+        record.prepared = true;
+      } else if (record !== this.#current) {
+        return;
+      } else if (data.type === "running") {
+        clearTimeout(record.watchdog);
+      } else if (data.type === "pong") {
+        this.#whenAnswered?.();
+        this.#whenAnswered = null;
       } else if (data.type === "view") {
         frame.removeAttribute("aria-hidden");
         frame.tabIndex = 0;
@@ -190,16 +276,49 @@ export class Runner {
         this.#onEvent({ type: data.type, level: String(data.level ?? ""), text: String(data.text ?? "") });
       }
     };
-    window.addEventListener("message", this.#listener);
+    window.addEventListener("message", record.listener);
+    record.deadline = setTimeout(() => this.#fail(record), LOADS_WITHIN);
     frame.src = SANDBOX;
-    this.#frame = frame;
     this.#container.append(frame);
+    return record;
   }
 
-  stop() {
-    if (this.#listener) window.removeEventListener("message", this.#listener);
-    this.#frame?.remove();
-    this.#frame = null;
-    this.#listener = null;
+  #start(record) {
+    this.#current = record;
+    record.frame.style.position = "static";
+    if (record.loaded) this.#post(record);
+    else if (!record.answered) this.#watch(record);
+  }
+
+  #post(record) {
+    record.frame.contentWindow.postMessage({ type: "run" }, "*");
+    this.#watch(record);
+  }
+
+  #watch(record) {
+    if (!record.shared) return;
+    const patience = record.prepared ? STARTS_WITHIN : STARTS_WHILE_LOADING_WITHIN;
+    record.watchdog = setTimeout(() => this.#replace(record), patience);
+  }
+
+  #replace({ files, entry, css }) {
+    this.stop();
+    this.discardStandby();
+    this.#start(this.#load({ files, entry, css, preload: [], standby: false }));
+  }
+
+  #fail(record) {
+    if (record === this.#standby) return this.discardStandby();
+    if (record !== this.#current) return;
+    if (record.standby) return this.#replace(record);
+    this.stop();
+    this.#onEvent({ type: "error", text: UNLOADABLE, unloadable: true });
+  }
+
+  #remove(record) {
+    clearTimeout(record.deadline);
+    clearTimeout(record.watchdog);
+    window.removeEventListener("message", record.listener);
+    record.frame.remove();
   }
 }

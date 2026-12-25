@@ -4,7 +4,7 @@ import { registerHooks } from "node:module";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
 import { TraceMap, encodedMap, originalPositionFor } from "@jridgewell/trace-mapping";
-import { link } from "./runner.js";
+import { link, packageImports } from "./runner.js";
 
 const source = "file:///project/src/Main.purs";
 const sourceMap = (mappings, sources = [source]) => encodedMap(new TraceMap({
@@ -77,6 +77,24 @@ test("unchanged maps, missing imports and unmapped FFI retain the public link co
   assert.deepEqual((await link([foreign])).maps, {});
 });
 
+test("a prepared frame evaluates only the packages the entry's modules import", async () => {
+  const { imports } = await link([
+    { path: "Main/index.js", text: 'import "../Helper/index.js"; import "../Data.Show/index.js"; export const main = () => import("../Data.Lazy/index.js");' },
+    { path: "Helper/index.js", text: 'import "./foreign.js"; import "../Effect.Console/index.js";' },
+    { path: "Helper/foreign.js", text: "export {};" },
+    { path: "Unused/index.js", text: 'import "../Data.Maybe/index.js";' },
+    { path: "Data.Show/index.js", text: "export {};" },
+    { path: "Data.Lazy/index.js", text: "export {};" },
+    { path: "Data.Maybe/index.js", text: "export {};" },
+    { path: "Effect.Console/index.js", text: "export {};" },
+  ]);
+  const modules = [{ path: "Main/index.js" }, { path: "Helper/index.js" }, { path: "Unused/index.js" }];
+  assert.deepEqual(packageImports(imports, "Main/index.js", modules), [
+    "iris-output/Data.Show/index.js",
+    "iris-output/Effect.Console/index.js",
+  ]);
+});
+
 test("StyleX composes source locations through Babel and import rewriting", async (t) => {
   const { bundlePlaygroundStylex } = await import("../../src/lib/playgroundStylex.ts");
   const compiler = await bundlePlaygroundStylex();
@@ -135,12 +153,13 @@ test("sandbox posts stable raw URLs for console, errors and rejection stacks", a
     document: { body: {}, head: { append() {} }, createElement: () => ({}) },
   });
   assert.equal(messages[0].type, "ready");
-  await events.get("message")({ source: parent, data: {
-    type: "run", entry: "iris-output/Main/index.js", files: {
+  events.get("message")({ source: parent, data: {
+    type: "load", entry: "iris-output/Main/index.js", files: {
       "iris-output/Main/index.js": "export const main = () => {};\n//# sourceURL=old-name.js",
       "iris-output/Main/foreign.js": foreign.text,
     },
   } });
+  await events.get("message")({ source: parent, data: { type: "run" } });
   assert.match(await blobs[0].text(), /old-name\.js\n\/\/# sourceURL=iris-playground:\/\/\/Main\/index\.js\n$/);
   console.log("at blob:null/module-1:1:33", "ffi@blob:null/module-2:2:9");
   const error = new Error("failed");

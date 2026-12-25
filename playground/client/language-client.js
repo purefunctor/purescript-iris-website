@@ -66,16 +66,20 @@ export class LanguageClient {
     return this.info;
   }
 
-  request(method, params, signal) {
+  request(method, params, signal, idle = false) {
     const id = this.#nextId++;
     return new Promise((resolve, reject) => {
       this.#pending.set(id, { resolve, reject });
-      this.#post({ type: "lsp", message: { jsonrpc: "2.0", id, method, params } });
+      this.#post({ type: "lsp", idle, message: { jsonrpc: "2.0", id, method, params } });
       signal?.addEventListener("abort", () => {
         if (!this.#pending.has(id)) return;
         this.#post({ type: "lsp", message: { jsonrpc: "2.0", method: "$/cancelRequest", params: { id } } });
       });
     });
+  }
+
+  hurry() {
+    this.#post({ type: "hurry" });
   }
 
   notify(method, params) {

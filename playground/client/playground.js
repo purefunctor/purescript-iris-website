@@ -6,7 +6,7 @@ import { createGeneratedOutput } from "./generated-output.js";
 import { LanguageClient } from "./language-client.js";
 import { applyDiagnostics, LANGUAGE, registerProviders } from "./monaco-bridge.js";
 import { configure, createEditor, monaco } from "./monaco.js";
-import { link, Runner } from "./runner.js";
+import { link, packageImports, Runner } from "./runner.js";
 import { stackFrames } from "./source-maps.js";
 import { decodeProject, encodeProject, loadSavedProject, saveProject } from "./storage.js";
 import { TEMPLATES } from "./templates.js";
@@ -14,6 +14,7 @@ import { TEMPLATES } from "./templates.js";
 const PROJECT = "file:///project/";
 const SIDEBAR_OVERLAYS_EDITOR = "(max-width: 720px)";
 const MAX_LINES = 1000;
+const STANDBY_DELAY = 250;
 const SIDEBAR_WIDTH_STORAGE_KEY = "iris-playground-sidebar-width";
 const PANEL_SIZE_STORAGE_KEY = "iris-playground-panel-size";
 const CONSOLE_HEIGHT_STORAGE_KEY = "iris-playground-console-height";
@@ -85,6 +86,9 @@ export async function createPlayground({ editor: host, generated: generatedHost,
   let projectRevision = 0;
   let runGeneration = 0;
   let runMaps = new Map();
+  let compiled = null;
+  let standbyTimer;
+  let preparesStandby = !embedded;
   let generatedShown = null;
   const models = new Map();
   let providers = null;
@@ -92,6 +96,8 @@ export async function createPlayground({ editor: host, generated: generatedHost,
 
   const changed = () => {
     projectRevision++;
+    discardCompiled();
+    prepareSoon();
     generated?.invalidate();
     setState(() => ({ outputStale: true }));
   };
@@ -157,7 +163,10 @@ export async function createPlayground({ editor: host, generated: generatedHost,
           phase: current.phase === "ready" ? "ready" : status === "failed" ? "failed" : "loading",
           server: { ...current.server, ...(server ?? {}), status, message: message ?? null },
         }));
-        if (status !== "ready") generated?.invalidate();
+        if (status !== "ready") {
+          discardCompiled();
+          generated?.invalidate();
+        }
       },
       onProgress: ({ loaded, total, bytes, totalBytes }) =>
         setState((current) => ({ packages: { ...current.packages, loaded, total, bytes, totalBytes } })),
@@ -170,6 +179,8 @@ export async function createPlayground({ editor: host, generated: generatedHost,
       },
       onRestart: () => {
         openEveryDocument();
+        discardCompiled();
+        prepareSoon();
         generated?.invalidate();
       },
     },
@@ -202,6 +213,7 @@ export async function createPlayground({ editor: host, generated: generatedHost,
           text: change.text,
         })),
       });
+      preparesStandby = true;
       changed();
       save();
     });
@@ -296,6 +308,7 @@ export async function createPlayground({ editor: host, generated: generatedHost,
     if (first) createEditorView();
     setState(() => ({ phase: "ready" }));
     if (first && embedded) run();
+    else prepareSoon();
   });
 
   const activate = (packages) => {
@@ -343,6 +356,7 @@ export async function createPlayground({ editor: host, generated: generatedHost,
     runGeneration++;
     runner.stop();
     runMaps = new Map();
+    preparesStandby = !embedded;
     for (const path of [...models.keys()]) removeModel(path);
     for (const file of template.files) openDocument(file.path, addModel(file.path, file.text));
     const paths = template.files.map(({ path }) => path);
@@ -372,7 +386,57 @@ export async function createPlayground({ editor: host, generated: generatedHost,
     }
   };
 
+  const compile = async (signal, idle) => {
+    const emitted = await client.request("iris/emit", {}, signal, idle);
+    return { emitted, linked: emitted.status === "failed" || signal.aborted ? null : await link(emitted.files) };
+  };
+
+  const compiledProject = ({ idle = false } = {}) => {
+    if (compiled?.revision !== projectRevision) {
+      const abort = new AbortController();
+      const next = { revision: projectRevision, abort, result: compile(abort.signal, idle) };
+      next.result.catch(() => {
+        if (compiled === next) compiled = null;
+      });
+      compiled = next;
+    } else if (!idle) {
+      client.hurry();
+    }
+    if (!idle) compiled.abort = null;
+    return compiled.result;
+  };
+
+  const discardCompiled = () => {
+    compiled?.abort?.abort();
+    compiled = null;
+    runner.discardStandby();
+  };
+
+  const entryOf = (modules) =>
+    modules.find((module) => module.name === "Main") ??
+    modules.find((module) => module.uri === uriOf(state.active)) ??
+    modules[0];
+
+  const prepareSoon = () => {
+    clearTimeout(standbyTimer);
+    if (preparesStandby) standbyTimer = setTimeout(prepareStandby, STANDBY_DELAY);
+  };
+
+  const prepareStandby = async () => {
+    if (state.server.status !== "ready") return;
+    const revision = projectRevision;
+    try {
+      const { emitted, linked } = await compiledProject({ idle: true });
+      if (revision !== projectRevision || !linked || linked.missing.length > 0) return;
+      const entry = entryOf(emitted.modules);
+      if (entry) runner.prepare(linked.files, entry.path, linked.css, packageImports(linked.imports, entry.path, emitted.modules));
+    } catch {
+      return;
+    }
+  };
+
   const run = async () => {
+    clearTimeout(standbyTimer);
     const generation = ++runGeneration;
     const revision = projectRevision;
     runner.stop();
@@ -384,7 +448,7 @@ export async function createPlayground({ editor: host, generated: generatedHost,
       panelTab: "output",
     }));
     try {
-      const emitted = await client.request("iris/emit", {});
+      const { emitted, linked } = await compiledProject();
       if (generation !== runGeneration) return;
       if (emitted.status === "failed") {
         const lines = emitted.errors.map(({ uri, diagnostic }) => ({
@@ -393,17 +457,12 @@ export async function createPlayground({ editor: host, generated: generatedHost,
         }));
         return setState(() => ({ run: { status: "failed", lines, view: false } }));
       }
-      const entry =
-        emitted.modules.find((module) => module.name === "Main") ??
-        emitted.modules.find((module) => module.uri === uriOf(state.active)) ??
-        emitted.modules[0];
+      const entry = entryOf(emitted.modules);
       if (!entry) {
         return setState(() => ({
           run: { status: "failed", lines: [{ kind: "error", text: "There is no module to run." }], view: false },
         }));
       }
-      const linked = await link(emitted.files);
-      if (generation !== runGeneration) return;
       if (revision !== projectRevision) {
         return setState(() => ({ run: { status: "failed", lines: [{ kind: "info", text: "The project changed while compiling. Run it again." }], view: false } }));
       }
@@ -414,7 +473,7 @@ export async function createPlayground({ editor: host, generated: generatedHost,
         }));
         return setState(() => ({ run: { status: "failed", lines, view: false } }));
       }
-      runMaps = new Map(Object.entries(linked.maps ?? {}).map(([path, map]) => [path, new TraceMap(map)]));
+      runMaps = lazyTraces(linked.maps);
       setState(() => ({ run: { status: "running", lines: [], view: false } }));
       runner.run(linked.files, entry.path, linked.css);
     } catch (error) {
@@ -424,6 +483,7 @@ export async function createPlayground({ editor: host, generated: generatedHost,
   };
 
   const runner = new Runner(frames, (event) => {
+    const wasRunning = state.run.status === "running";
     setState((current) => {
       if (event.type === "view") return { run: { ...current.run, view: true }, panel: true, panelTab: "output" };
       if (event.type === "done") return { run: { ...current.run, status: "done" } };
@@ -432,6 +492,7 @@ export async function createPlayground({ editor: host, generated: generatedHost,
       const lines = [...current.run.lines, { kind, text: event.text, frames }].slice(-MAX_LINES);
       return { run: { ...current.run, status: event.type === "error" ? "failed" : current.run.status, lines } };
     });
+    if (wasRunning && state.run.status !== "running" && !event.unloadable) prepareSoon();
   });
 
   const actions = {
@@ -514,10 +575,11 @@ export async function createPlayground({ editor: host, generated: generatedHost,
     run,
     stop: () => {
       runGeneration++;
-      runner.stop();
+      runner.dispose();
       setState((current) => ({
         run: { status: "stopped", lines: [...current.run.lines, { kind: "info", text: "Stopped" }], view: false },
       }));
+      prepareSoon();
     },
     clearOutput: () => setState((current) => ({ run: { ...current.run, lines: [] } })),
     share: async () => {
@@ -549,8 +611,10 @@ export async function createPlayground({ editor: host, generated: generatedHost,
     actions,
     dispose: () => {
       runGeneration++;
+      projectRevision++;
       clearTimeout(saveTimer);
-      runner.stop();
+      clearTimeout(standbyTimer);
+      runner.dispose();
       generated?.dispose();
       providers?.dispose();
       client.dispose();
@@ -563,6 +627,16 @@ export async function createPlayground({ editor: host, generated: generatedHost,
 function sameFiles(left, right) {
   const key = ({ files }) => JSON.stringify(files.map(({ path, text }) => [path, text]));
   return key(left) === key(right);
+}
+
+function lazyTraces(maps) {
+  const traces = new Map();
+  return {
+    get: (path) => {
+      if (!traces.has(path) && Object.hasOwn(maps, path)) traces.set(path, new TraceMap(maps[path]));
+      return traces.get(path);
+    },
+  };
 }
 
 function ifStorageAvailable(action) {

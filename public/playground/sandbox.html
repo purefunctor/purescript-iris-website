@@ -72,15 +72,7 @@
         addEventListener("error", (event) => send({ type: "error", text: format(event.error ?? event.message) }));
         addEventListener("unhandledrejection", (event) => send({ type: "error", text: format(event.reason) }));
 
-        addEventListener("message", async (event) => {
-          if (event.source !== parent || event.data?.type !== "run") return;
-          const observer = new MutationObserver(() => {
-            observer.disconnect();
-            post({ type: "view" });
-            flush();
-          });
-          observer.observe(document.body, { childList: true, subtree: true });
-          const { files, entry, css, theme } = event.data;
+        const load = async ({ files, entry, css, theme, preload = [] }) => {
           for (const text of [theme?.css, css]) {
             if (!text) continue;
             const style = document.createElement("style");
@@ -103,8 +95,20 @@
           map.type = "importmap";
           map.textContent = JSON.stringify({ imports });
           document.head.append(map);
+          await Promise.all(preload.map((path) => import(path).catch(() => {})));
+          return entry;
+        };
+
+        let loading;
+        const run = async () => {
+          const observer = new MutationObserver(() => {
+            observer.disconnect();
+            post({ type: "view" });
+            flush();
+          });
+          observer.observe(document.body, { childList: true, subtree: true });
           try {
-            const module = await import(entry);
+            const module = await import(await loading);
             if (typeof module.main !== "function") {
               send({ type: "error", text: "The entry module does not export main." });
             } else {
@@ -115,7 +119,21 @@
             send({ type: "error", text: format(error) });
           }
           release();
-        }, { once: false });
+        };
+        addEventListener("message", (event) => {
+          if (event.source !== parent) return;
+          switch (event.data?.type) {
+            case "ping":
+              return post({ type: "pong" });
+            case "load":
+              loading = load(event.data);
+              return loading.then(() => post({ type: "prepared" }), () => {});
+            case "run":
+              if (event.data.files) loading = load(event.data);
+              post({ type: "running" });
+              return run();
+          }
+        });
 
         post({ type: "ready" });
       })();

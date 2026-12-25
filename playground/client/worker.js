@@ -11,6 +11,7 @@ let server;
 let packages;
 let crashed = false;
 const queue = [];
+let whenIdle = [];
 let draining = false;
 let idle;
 
@@ -19,7 +20,10 @@ self.onmessage = async ({ data }) => {
     case "start":
       return start(data.server, data.packages);
     case "lsp":
-      queue.push(data.message);
+      (data.idle ? whenIdle : queue).push(data.message);
+      return schedule();
+    case "hurry":
+      queue.push(...whenIdle.splice(0));
       return schedule();
     case "read":
       return self.postMessage({ type: "read", id: data.id, text: readSource(data.uri) });
@@ -72,6 +76,8 @@ function drain() {
   const cancelled = new Set(
     batch.filter((message) => message.method === "$/cancelRequest").map((message) => message.params.id),
   );
+  batch.push(...whenIdle.filter((message) => cancelled.has(message.id)));
+  whenIdle = whenIdle.filter((message) => !cancelled.has(message.id));
   try {
     for (const message of batch) {
       if (message.method === "$/cancelRequest") continue;
@@ -99,7 +105,11 @@ function collectDiagnostics() {
   if (crashed || queue.length > 0) return;
   try {
     const next = server.nextDiagnostics();
-    if (next === undefined) return;
+    if (next === undefined) {
+      if (whenIdle.length === 0) return;
+      queue.push(...whenIdle.splice(0));
+      return schedule();
+    }
     send(JSON.parse(next));
   } catch (error) {
     return fail(error);
