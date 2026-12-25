@@ -67,5 +67,9 @@ release and the Iris release that the landing page names:
 bun scripts/benchmark-builds.ts --purs node_modules/purescript/purs.bin --iris "$(command -v iris)"
 ```
 
+A full run takes about 25 minutes, and `purs` uses about 5 GB of memory. Stop the website service first
+and run nothing else until it finishes, because other work skews the figures. Use the full run only to
+update the published figures. To check the script or compare two versions, pass `--runs 1 --edits 5`.
+
 Copy the figures, versions, and bar widths from the output into
 `src/Website/Landing/Benchmarks.purs`. Report compiler time separately from Spago and Vite overhead.
