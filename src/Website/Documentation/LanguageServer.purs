@@ -2,32 +2,29 @@ module Website.Documentation.LanguageServer (component) where
 
 import Prelude
 
-import Effect.Unsafe (unsafePerformEffect)
 import React.Basic (ReactComponent)
-import React.Basic.Hooks as Hooks
 import Website.Components.CodeBlock as CodeBlock
 import Website.Components.Documentation as Documentation
-import Website.Documentation.Prose (inlineCode, item, link, list, paragraph)
+import Website.Documentation.Prose (codeSample, inlineCode, item, link, list, paragraph)
 import Yoga.React.DOM as DOM
 
 component :: ReactComponent {}
-component = unsafePerformEffect $ Hooks.reactComponent "LanguageServer" \_ ->
-  pure $ Documentation.documentation
-    { page: Documentation.LanguageServer
-    , intro:
-        [ paragraph
-            [ DOM.text "Iris includes a language server for PureScript. Start it with "
-            , inlineCode "iris lsp"
-            , DOM.text
-                ". It provides type information, completion, diagnostics, navigation, rename, and formatting through the Language Server Protocol (LSP)."
-            ]
-        , paragraph
-            [ DOM.text
-                "Install the Visual Studio Code extension to use it in your editor, or connect another editor with an LSP client. This page also describes the protocol and settings for developers building an integration."
-            ]
-        ]
-    , sections
-    }
+component = Documentation.documentationPage "LanguageServer"
+  { page: Documentation.LanguageServer
+  , intro:
+      [ paragraph
+          [ DOM.text "Iris includes a language server for PureScript. Start it with "
+          , inlineCode "iris lsp"
+          , DOM.text
+              ". It provides type information, completion, diagnostics, navigation, rename, and formatting through the Language Server Protocol (LSP)."
+          ]
+      , paragraph
+          [ DOM.text
+              "Install the Visual Studio Code extension to use it in your editor, or connect another editor with an LSP client. This page also describes the protocol and settings for developers building an integration."
+          ]
+      ]
+  , sections
+  }
 
 sections :: Array Documentation.Section
 sections =
@@ -57,14 +54,8 @@ sections =
             , inlineCode "settings.json"
             , DOM.text ":"
             ]
-        , CodeBlock.codeBlock
-            { code:
-                "{\n  \"iris.client.serverPath\": \"\",\n  \"iris.server.diagnostics.onOpen\": null,\n  \"iris.server.diagnostics.onSave\": null,\n  \"iris.server.diagnostics.onChange\": true\n}"
-            , filename: "settings.json"
-            , highlight: []
-            , language: CodeBlock.JSON
-            , lineNumbers: false
-            }
+        , codeSample CodeBlock.JSON "settings.json"
+            "{\n  \"iris.client.serverPath\": \"\",\n  \"iris.server.diagnostics.onOpen\": null,\n  \"iris.server.diagnostics.onSave\": null,\n  \"iris.server.diagnostics.onChange\": true\n}"
         , paragraph
             [ inlineCode "iris.client.serverPath"
             , DOM.text
@@ -303,14 +294,8 @@ sections =
             , inlineCode "null"
             , DOM.text " is not a valid result. For example:"
             ]
-        , CodeBlock.codeBlock
-            { code:
-                "[\n  {\n    \"diagnostics\": {\n      \"onOpen\": true,\n      \"onSave\": true,\n      \"onChange\": false\n    }\n  }\n]"
-            , filename: "workspace/configuration result"
-            , highlight: []
-            , language: CodeBlock.JSON
-            , lineNumbers: false
-            }
+        , codeSample CodeBlock.JSON "workspace/configuration result"
+            "[\n  {\n    \"diagnostics\": {\n      \"onOpen\": true,\n      \"onSave\": true,\n      \"onChange\": false\n    }\n  }\n]"
         , paragraph
             [ DOM.text "Each response replaces the previous configuration. A missing or "
             , inlineCode "null"

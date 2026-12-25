@@ -2,26 +2,23 @@ module Website.Documentation.ModuleMetadata (component) where
 
 import Prelude
 
-import Effect.Unsafe (unsafePerformEffect)
 import React.Basic (JSX, ReactComponent)
-import React.Basic.Hooks as Hooks
 import Website.Components.CodeBlock as CodeBlock
 import Website.Components.Documentation as Documentation
-import Website.Documentation.Prose (inlineCode, item, list, paragraph)
+import Website.Documentation.Prose (codeSample, inlineCode, item, list, paragraph)
 import Yoga.React.DOM as DOM
 
 component :: ReactComponent {}
-component = unsafePerformEffect $ Hooks.reactComponent "ModuleMetadata" \_ ->
-  pure $ Documentation.documentation
-    { page: Documentation.ModuleMetadata
-    , intro:
-        [ paragraph
-            [ DOM.text
-                "Next to each module's generated JavaScript, Iris writes a metadata.json file. It records the package the module belongs to, whether that package is editable, where the module's source file is, and the name of its foreign file. Tools such as bundler plugins can read it instead of guessing which package a module comes from."
-            ]
-        ]
-    , sections
-    }
+component = Documentation.documentationPage "ModuleMetadata"
+  { page: Documentation.ModuleMetadata
+  , intro:
+      [ paragraph
+          [ DOM.text
+              "Next to each module's generated JavaScript, Iris writes a metadata.json file. It records the package the module belongs to, whether that package is editable, where the module's source file is, and the name of its foreign file. Tools such as bundler plugins can read it instead of guessing which package a module comes from."
+          ]
+      ]
+  , sections
+  }
 
 field :: String -> Array JSX -> JSX
 field name description = item ([ inlineCode name, DOM.text " " ] <> description)
@@ -135,13 +132,7 @@ sections =
             , inlineCode "library"
             , DOM.text ":"
             ]
-        , CodeBlock.codeBlock
-            { code: example
-            , filename: "output/Library/metadata.json"
-            , highlight: []
-            , language: CodeBlock.JSON
-            , lineNumbers: false
-            }
+        , codeSample CodeBlock.JSON "output/Library/metadata.json" example
         , paragraph
             [ DOM.text
                 "The record is indented JSON. It has no timestamp or build counter, so the same module and Iris version always produce the same record. Its fields are:"

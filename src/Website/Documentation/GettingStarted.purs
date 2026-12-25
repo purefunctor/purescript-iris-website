@@ -2,9 +2,7 @@ module Website.Documentation.GettingStarted (component) where
 
 import Prelude
 
-import Effect.Unsafe (unsafePerformEffect)
 import React.Basic (ReactComponent)
-import React.Basic.Hooks as Hooks
 import Website.Components.CodeBlock as CodeBlock
 import Website.Components.Documentation as Documentation
 import Website.Components.Installation as Installation
@@ -13,24 +11,22 @@ import Website.Documentation.Prose (inlineCode, item, link, list, note, paragrap
 import Yoga.React.DOM as DOM
 
 component :: ReactComponent {}
-component = unsafePerformEffect $ Hooks.reactComponent "GettingStarted" \_ ->
-  pure $ Documentation.documentation
-    { page: Documentation.GettingStarted
-    , intro:
-        [ paragraph
-            [ DOM.text "At the end of this page, you will have a project that prints “Hello, Iris!”"
-            ]
-        , paragraph
-            [ DOM.text
-                "Please note that this guide is intended for existing users of the PureScript programming language. If you are new to PureScript, it is highly recommended to go through the "
-            , link "https://github.com/purescript/documentation" "official documentation"
-            , DOM.text " as well as the "
-            , link "https://book.purescript.org/" "PureScript book"
-            , DOM.text "."
-            ]
-        ]
-    , sections
-    }
+component = Documentation.documentationPage "GettingStarted"
+  { page: Documentation.GettingStarted
+  , intro:
+      [ paragraph
+          [ DOM.text "At the end of this page, you will have a project that prints “Hello, Iris!”" ]
+      , paragraph
+          [ DOM.text
+              "Please note that this guide is intended for existing users of the PureScript programming language. If you are new to PureScript, it is highly recommended to go through the "
+          , link "https://github.com/purescript/documentation" "official documentation"
+          , DOM.text " as well as the "
+          , link "https://book.purescript.org/" "PureScript book"
+          , DOM.text "."
+          ]
+      ]
+  , sections
+  }
 
 sections :: Array Documentation.Section
 sections =

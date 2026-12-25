@@ -1,7 +1,7 @@
 module Website.Components.Documentation
   ( Page(..)
   , Section
-  , documentation
+  , documentationPage
   , pageHref
   , pageTitle
   , pages
@@ -13,9 +13,11 @@ import Prelude
 import Data.Array (findIndex, index, length)
 import Data.Foldable (foldMap)
 import Data.Maybe (fromMaybe)
+import Effect.Unsafe (unsafePerformEffect)
 import Iris.StyleX as StyleX
 import Iris.StyleX.When as When
 import React.Basic (JSX, ReactComponent, element, fragment)
+import React.Basic.Hooks as Hooks
 import Website.Breakpoints (breakpoints)
 import Website.Components.Icon as Icon
 import Website.Components.NavigationLink as NavigationLink
@@ -377,6 +379,11 @@ styles = StyleX.create
   }
 
 styleProps = StyleX.recordProps styles
+
+documentationPage ::
+  String -> { page :: Page, intro :: Array JSX, sections :: Array Section } -> ReactComponent {}
+documentationPage name content = unsafePerformEffect $ Hooks.reactComponent name \_ ->
+  pure $ documentation content
 
 documentation :: { page :: Page, intro :: Array JSX, sections :: Array Section } -> JSX
 documentation { page, intro, sections } = DOM.div styleProps.layout

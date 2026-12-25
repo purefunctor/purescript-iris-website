@@ -2,28 +2,25 @@ module Website.Documentation.Installation (component) where
 
 import Prelude
 
-import Effect.Unsafe (unsafePerformEffect)
 import React.Basic (ReactComponent)
-import React.Basic.Hooks as Hooks
 import Website.Components.CodeBlock as CodeBlock
 import Website.Components.Documentation as Documentation
 import Website.Components.Installation as Installation
 import Website.Components.Terminal as Terminal
-import Website.Documentation.Prose (inlineCode, item, link, list, paragraph)
+import Website.Documentation.Prose (codeSample, inlineCode, item, link, list, paragraph)
 import Yoga.React.DOM as DOM
 
 component :: ReactComponent {}
-component = unsafePerformEffect $ Hooks.reactComponent "Installation" \_ ->
-  pure $ Documentation.documentation
-    { page: Documentation.Installation
-    , intro:
-        [ paragraph
-            [ DOM.text
-                "The official installer is the easiest way to install Iris on macOS, Linux, and Windows. This page covers how to choose a version or installation directory, verify releases, and keep Iris up to date."
-            ]
-        ]
-    , sections
-    }
+component = Documentation.documentationPage "Installation"
+  { page: Documentation.Installation
+  , intro:
+      [ paragraph
+          [ DOM.text
+              "The official installer is the easiest way to install Iris on macOS, Linux, and Windows. This page covers how to choose a version or installation directory, verify releases, and keep Iris up to date."
+          ]
+      ]
+  , sections
+  }
 
 sections :: Array Documentation.Section
 sections =
@@ -72,22 +69,11 @@ sections =
                 ]
             ]
         , paragraph [ DOM.text "On macOS and Linux:" ]
-        , CodeBlock.codeBlock
-            { code:
-                "export IRIS_VERSION=v0.2.0\ncurl -fsSL https://iris-lang.com/install.sh | sh\n# optional: unset IRIS_VERSION"
-            , filename: "Shell"
-            , highlight: []
-            , language: CodeBlock.Shell
-            , lineNumbers: false
-            }
+        , codeSample CodeBlock.Shell "Shell"
+            "export IRIS_VERSION=v0.4.0\ncurl -fsSL https://iris-lang.com/install.sh | sh\n# optional: unset IRIS_VERSION"
         , paragraph [ DOM.text "On Windows PowerShell:" ]
-        , CodeBlock.codeBlock
-            { code: "$env:IRIS_VERSION = \"v0.2.0\"\nirm https://iris-lang.com/install.ps1 | iex"
-            , filename: "PowerShell"
-            , highlight: []
-            , language: CodeBlock.Shell
-            , lineNumbers: false
-            }
+        , codeSample CodeBlock.Shell "PowerShell"
+            "$env:IRIS_VERSION = \"v0.4.0\"\nirm https://iris-lang.com/install.ps1 | iex"
         ]
     }
   , { id: "verify-releases"
@@ -149,10 +135,8 @@ sections =
             [ { command: "nix profile install github:purefunctor/purescript-iris", output: "" } ]
         , paragraph
             [ DOM.text "To pin a release, append its tag to the URL, as in "
-            , inlineCode "github:purefunctor/purescript-iris/v0.2.0"
-            , DOM.text ". The "
-            , inlineCode "v0.2.0"
-            , DOM.text " flake predates the cache settings, so it won’t prompt you to trust Cachix."
+            , inlineCode "github:purefunctor/purescript-iris/v0.4.0"
+            , DOM.text "."
             ]
         , paragraph
             [ DOM.text "When Iris is an input to another flake, Nix ignores the input’s "
@@ -161,14 +145,8 @@ sections =
             , inlineCode "sudo nixos-rebuild switch"
             , DOM.text " to trust the cache system-wide:"
             ]
-        , CodeBlock.codeBlock
-            { code:
-                "{\n  nix.settings = {\n    extra-substituters = [ \"https://purescript-iris.cachix.org\" ];\n    extra-trusted-public-keys = [\n      \"purescript-iris.cachix.org-1:ncKYJ/ktZcmgsvkCjlnNBZgMH5oivq1t5yEbtSZXt+U=\"\n    ];\n  };\n}"
-            , filename: "configuration.nix"
-            , highlight: []
-            , language: CodeBlock.Nix
-            , lineNumbers: false
-            }
+        , codeSample CodeBlock.Nix "configuration.nix"
+            "{\n  nix.settings = {\n    extra-substituters = [ \"https://purescript-iris.cachix.org\" ];\n    extra-trusted-public-keys = [\n      \"purescript-iris.cachix.org-1:ncKYJ/ktZcmgsvkCjlnNBZgMH5oivq1t5yEbtSZXt+U=\"\n    ];\n  };\n}"
         , paragraph
             [ DOM.text "The first rebuild uses the old "
             , inlineCode "nix.conf"
@@ -206,14 +184,8 @@ sections =
             , DOM.text
                 ". From your flake’s root, compare the Iris package paths for your system at the same Iris revision:"
             ]
-        , CodeBlock.codeBlock
-            { code:
-                "nix eval --impure --json --expr '\n  let\n    iris = (builtins.getFlake (toString ./.)).inputs.iris;\n    upstream = builtins.getFlake \"github:purefunctor/purescript-iris/${iris.rev}\";\n    path = flake: flake.packages.${builtins.currentSystem}.default.outPath;\n  in { project = path iris; upstream = path upstream; }'"
-            , filename: "Shell"
-            , highlight: []
-            , language: CodeBlock.Shell
-            , lineNumbers: false
-            }
+        , codeSample CodeBlock.Shell "Shell"
+            "nix eval --impure --json --expr '\n  let\n    iris = (builtins.getFlake (toString ./.)).inputs.iris;\n    upstream = builtins.getFlake \"github:purefunctor/purescript-iris/${iris.rev}\";\n    path = flake: flake.packages.${builtins.currentSystem}.default.outPath;\n  in { project = path iris; upstream = path upstream; }'"
         , paragraph
             [ DOM.text
                 "If the paths differ, pin the Iris URL to the tag or revision you want to keep. Run "

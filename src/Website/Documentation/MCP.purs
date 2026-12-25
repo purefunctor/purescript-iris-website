@@ -2,28 +2,25 @@ module Website.Documentation.MCP (component) where
 
 import Prelude
 
-import Effect.Unsafe (unsafePerformEffect)
 import React.Basic (JSX, ReactComponent)
-import React.Basic.Hooks as Hooks
 import Website.Components.CodeBlock as CodeBlock
 import Website.Components.Documentation as Documentation
-import Website.Documentation.Prose (inlineCode, item, link, list, paragraph)
+import Website.Documentation.Prose (codeSample, inlineCode, item, link, list, paragraph)
 import Yoga.React.DOM as DOM
 
 component :: ReactComponent {}
-component = unsafePerformEffect $ Hooks.reactComponent "MCP" \_ ->
-  pure $ Documentation.documentation
-    { page: Documentation.MCP
-    , intro:
-        [ paragraph
-            [ DOM.text
-                "Iris includes a Model Context Protocol (MCP) server. It lets your coding agent query the compiler about your project and its dependencies, using the same build that "
-            , inlineCode "iris watch"
-            , DOM.text " keeps in memory."
-            ]
-        ]
-    , sections
-    }
+component = Documentation.documentationPage "MCP"
+  { page: Documentation.MCP
+  , intro:
+      [ paragraph
+          [ DOM.text
+              "Iris includes a Model Context Protocol (MCP) server. It lets your coding agent query the compiler about your project and its dependencies, using the same build that "
+          , inlineCode "iris watch"
+          , DOM.text " keeps in memory."
+          ]
+      ]
+  , sections
+  }
 
 query :: String -> Array JSX -> JSX
 query name description = item ([ inlineCode name, DOM.text " " ] <> description)
@@ -49,8 +46,7 @@ sections =
             , inlineCode "mcpServers"
             , DOM.text ", add this entry:"
             ]
-        , CodeBlock.codeBlock
-            { code: """{
+        , codeSample CodeBlock.JSON "MCP configuration" """{
   "mcpServers": {
     "iris": {
       "command": "iris",
@@ -58,11 +54,6 @@ sections =
     }
   }
 }"""
-            , filename: "MCP configuration"
-            , highlight: []
-            , language: CodeBlock.JSON
-            , lineNumbers: false
-            }
         , paragraph
             [ DOM.text "If you started the watcher with "
             , inlineCode "iris watch --output generated"
@@ -87,13 +78,7 @@ sections =
             , inlineCode "signature"
             , DOM.text " tool returns the function's documentation and type:"
             ]
-        , CodeBlock.codeBlock
-            { code: "take :: forall a. Int -> Array a -> Array a"
-            , filename: "Data.Array"
-            , highlight: []
-            , language: CodeBlock.PureScript
-            , lineNumbers: false
-            }
+        , codeSample CodeBlock.PureScript "Data.Array" "take :: forall a. Int -> Array a -> Array a"
         , DOM.h3 {} "Find a declaration"
         , list
             [ query "search"

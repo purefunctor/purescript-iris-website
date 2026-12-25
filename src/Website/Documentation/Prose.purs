@@ -1,7 +1,8 @@
-module Website.Documentation.Prose (inlineCode, item, link, list, note, paragraph) where
+module Website.Documentation.Prose (codeSample, inlineCode, item, link, list, note, paragraph) where
 
 import Iris.StyleX as StyleX
 import React.Basic (JSX)
+import Website.Components.CodeBlock as CodeBlock
 import Yoga.React.DOM as DOM
 
 styles = StyleX.create
@@ -57,3 +58,7 @@ item = DOM.li {}
 
 note :: Array JSX -> JSX
 note = DOM.aside styleProps.note
+
+codeSample :: CodeBlock.Language -> String -> String -> JSX
+codeSample language filename code =
+  CodeBlock.codeBlock { code, filename, highlight: [], language, lineNumbers: false }

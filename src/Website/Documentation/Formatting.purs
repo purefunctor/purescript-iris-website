@@ -2,29 +2,26 @@ module Website.Documentation.Formatting (component) where
 
 import Prelude
 
-import Effect.Unsafe (unsafePerformEffect)
 import React.Basic (ReactComponent)
-import React.Basic.Hooks as Hooks
 import Website.Components.CodeBlock as CodeBlock
 import Website.Components.Documentation as Documentation
 import Website.Components.Terminal as Terminal
-import Website.Documentation.Prose (inlineCode, item, link, list, paragraph)
+import Website.Documentation.Prose (codeSample, inlineCode, item, link, list, paragraph)
 import Yoga.React.DOM as DOM
 
 component :: ReactComponent {}
-component = unsafePerformEffect $ Hooks.reactComponent "Formatting" \_ ->
-  pure $ Documentation.documentation
-    { page: Documentation.Formatting
-    , intro:
-        [ paragraph
-            [ DOM.text "Iris includes a formatter for PureScript. Run "
-            , inlineCode "iris format"
-            , DOM.text
-                " to format a Spago workspace, check formatting in CI, or format a file without a workspace. You can also format an open document in your editor."
-            ]
-        ]
-    , sections
-    }
+component = Documentation.documentationPage "Formatting"
+  { page: Documentation.Formatting
+  , intro:
+      [ paragraph
+          [ DOM.text "Iris includes a formatter for PureScript. Run "
+          , inlineCode "iris format"
+          , DOM.text
+              " to format a Spago workspace, check formatting in CI, or format a file without a workspace. You can also format an open document in your editor."
+          ]
+      ]
+  , sections
+  }
 
 sections :: Array Documentation.Section
 sections =
@@ -135,14 +132,8 @@ sections =
             , inlineCode "settings.json"
             , DOM.text ":"
             ]
-        , CodeBlock.codeBlock
-            { code:
-                "{\n  \"[purescript]\": {\n    \"editor.tabSize\": 2,\n    \"editor.detectIndentation\": false\n  }\n}"
-            , filename: "settings.json"
-            , highlight: []
-            , language: CodeBlock.JSON
-            , lineNumbers: false
-            }
+        , codeSample CodeBlock.JSON "settings.json"
+            "{\n  \"[purescript]\": {\n    \"editor.tabSize\": 2,\n    \"editor.detectIndentation\": false\n  }\n}"
         , paragraph
             [ DOM.text
                 "The preferred line width defaults to 100 columns. LSP clients that send custom formatting options can set "
@@ -191,23 +182,11 @@ sections =
             , DOM.text
                 " first. It does not sort or merge import lists. For example, given this file:"
             ]
-        , CodeBlock.codeBlock
-            { code:
-                "module Main where\n\nimport Effect\nimport Prelude\n\nmain :: Effect Unit\nmain= pure unit"
-            , filename: "src/Main.purs"
-            , highlight: []
-            , language: CodeBlock.PureScript
-            , lineNumbers: false
-            }
+        , codeSample CodeBlock.PureScript "src/Main.purs"
+            "module Main where\n\nimport Effect\nimport Prelude\n\nmain :: Effect Unit\nmain= pure unit"
         , paragraph [ DOM.text "Iris produces:" ]
-        , CodeBlock.codeBlock
-            { code:
-                "module Main where\n\nimport Prelude\n\nimport Effect\n\nmain :: Effect Unit\nmain = pure unit"
-            , filename: "Formatted output"
-            , highlight: []
-            , language: CodeBlock.PureScript
-            , lineNumbers: false
-            }
+        , codeSample CodeBlock.PureScript "Formatted output"
+            "module Main where\n\nimport Prelude\n\nimport Effect\n\nmain :: Effect Unit\nmain = pure unit"
         , paragraph
             [ DOM.text
                 "The formatter wraps expressions, types, and lists to fit the preferred width. It preserves comments and section separation outside the import block. For the full layout conventions, see the "

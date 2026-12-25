@@ -3,9 +3,7 @@ module Website.Documentation.StyleX (component) where
 import Prelude
 
 import Data.Maybe (Maybe(..))
-import Effect.Unsafe (unsafePerformEffect)
 import React.Basic (JSX, ReactComponent)
-import React.Basic.Hooks as Hooks
 import Website.Components.CodeBlock as CodeBlock
 import Website.Components.Documentation as Documentation
 import Website.Components.TypeHint as TypeHint
@@ -16,26 +14,21 @@ foreign import hintLines :: String -> TypeHint.Lines
 foreign import reference :: String
 
 component :: ReactComponent {}
-component = unsafePerformEffect $ Hooks.reactComponent "StyleX" \_ ->
-  pure $ Documentation.documentation
-    { page: Documentation.StyleX
-    , intro:
-        [ paragraph
-            [ link "https://stylexjs.com/" "StyleX"
-            , DOM.text
-                " lets you define styles next to the components that use them. Iris compiles those definitions to JavaScript, and the StyleX plugin turns them into CSS classes at build time."
-            ]
-        ]
-    , sections
-    }
+component = Documentation.documentationPage "StyleX"
+  { page: Documentation.StyleX
+  , intro:
+      [ paragraph
+          [ link "https://stylexjs.com/" "StyleX"
+          , DOM.text
+              " lets you define styles next to the components that use them. Iris compiles those definitions to JavaScript, and the StyleX plugin turns them into CSS classes at build time."
+          ]
+      ]
+  , sections
+  }
 
 example :: CodeBlock.Language -> String -> String -> JSX
-example language filename code =
-  render { code, filename, highlight: [], language, lineNumbers: false }
-  where
-  render = case language of
-    CodeBlock.PureScript -> CodeBlock.codeBlockWith (TypeHint.render (hintLines code)) Nothing
-    _ -> CodeBlock.codeBlock
+example language filename code = CodeBlock.codeBlockWith (TypeHint.render (hintLines code)) Nothing
+  { code, filename, highlight: [], language, lineNumbers: false }
 
 source :: String -> JSX
 source = example CodeBlock.PureScript "src/Label.purs"
