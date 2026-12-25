@@ -1,6 +1,7 @@
 
 import { createRequire } from "node:module";
 import { rolldown } from "rolldown";
+import { virtualModules } from "./virtualModules.ts";
 
 const require = createRequire(import.meta.url);
 
@@ -35,13 +36,7 @@ export async function bundlePlaygroundModules(): Promise<PlaygroundModules> {
     input: Object.fromEntries(Object.values(ENTRIES).map(({ file }) => [file.slice(0, -".js".length), virtual(file)])),
     platform: "browser",
     transform: { define: { "process.env.NODE_ENV": JSON.stringify("production") } },
-    plugins: [
-      {
-        name: "playground-module-entries",
-        resolveId: (id) => (sources.has(id) ? id : null),
-        load: (id) => sources.get(id) ?? null,
-      },
-    ],
+    plugins: [virtualModules("playground-module-entries", sources)],
   });
   try {
     const { output } = await bundle.generate({

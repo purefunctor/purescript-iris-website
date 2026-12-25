@@ -1,5 +1,6 @@
 
 import { rolldown } from "rolldown";
+import { virtualModules } from "./virtualModules.ts";
 
 const ENTRY = "\0playground-stylex";
 
@@ -34,13 +35,7 @@ export async function bundlePlaygroundStylex(): Promise<string> {
     input: ENTRY,
     platform: "browser",
     transform: { define: { "process.env.NODE_ENV": JSON.stringify("production") } },
-    plugins: [
-      {
-        name: "playground-stylex",
-        resolveId: (id) => (id === ENTRY ? id : null),
-        load: (id) => (id === ENTRY ? SOURCE : null),
-      },
-    ],
+    plugins: [virtualModules("playground-stylex", new Map([[ENTRY, SOURCE]]))],
   });
   try {
     const { output } = await bundle.generate({ format: "es", minify: true, codeSplitting: false });

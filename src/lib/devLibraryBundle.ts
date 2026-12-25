@@ -2,7 +2,8 @@ import { access, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { init, parse } from "es-module-lexer";
 import { rolldown } from "rolldown";
-import type { DevEnvironment, Logger, Plugin } from "vite";
+import { virtualModules } from "./virtualModules.ts";
+import type { DevEnvironment, Plugin } from "vite";
 
 const bundleId = "virtual:iris-library";
 const resolvedBundleId = `\0${bundleId}`;
@@ -11,22 +12,6 @@ const entryId = "\0iris-library-entry";
 const bundleExportName = (module: string) => module.replaceAll(".", "$");
 
 type ModuleMetadata = { version: number; editable: boolean; source: string };
-
-const compilerProvidedModules = new Set([
-  "Prim",
-  "Prim.Boolean",
-  "Prim.Coerce",
-  "Prim.Int",
-  "Prim.Ordering",
-  "Prim.Row",
-  "Prim.RowList",
-  "Prim.Symbol",
-  "Prim.TypeError",
-  "Iris.Effect",
-  "Iris.StyleX",
-  "Iris.StyleX.When",
-  "Iris.StyleX.Types",
-]);
 
 const isBareImport = (id: string) => !id.startsWith("\0") && !id.startsWith(".") && !path.isAbsolute(id);
 
@@ -37,7 +22,6 @@ const namedImport = /^import\s*\{([^}]*)\}\s*from\s*["'][^"']+["']\s*;?$/;
 
 export function devLibraryBundle(): Plugin {
   let output = "";
-  let logger: Logger | undefined;
   let bundled: Set<string> | undefined;
   let building: Promise<string> | undefined;
   const warned = new Set<string>();
@@ -60,10 +44,6 @@ export function devLibraryBundle(): Plugin {
         },
         () => {
           metadata.delete(module);
-          if (!compilerProvidedModules.has(module) && !warned.has(module)) {
-            warned.add(module);
-            logger?.warn(`${module} has no metadata.json, so the library bundle ignores it. Iris 0.1.8 and later write it.`);
-          }
           return undefined;
         },
       );
@@ -115,13 +95,7 @@ export function devLibraryBundle(): Plugin {
     const bundle = await rolldown({
       input: entryId,
       external: isBareImport,
-      plugins: [
-        {
-          name: "iris-library-entry",
-          resolveId: (id) => (id === entryId ? id : null),
-          load: (id) => (id === entryId ? entry : null),
-        },
-      ],
+      plugins: [virtualModules("iris-library-entry", new Map([[entryId, entry]]))],
     });
     try {
       const { output: chunks } = await bundle.generate({ format: "es" });
@@ -147,7 +121,6 @@ export function devLibraryBundle(): Plugin {
     applyToEnvironment: (environment) => environment.name === "client",
     configResolved(config) {
       output = path.join(config.root, "output");
-      logger = config.logger;
     },
     resolveId(id) {
       return id === bundleId ? resolvedBundleId : null;
