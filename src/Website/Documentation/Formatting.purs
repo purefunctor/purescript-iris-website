@@ -2,7 +2,6 @@ module Website.Documentation.Formatting (component) where
 
 import Prelude
 
-import Data.Maybe (Maybe(..))
 import Effect.Unsafe (unsafePerformEffect)
 import React.Basic (ReactComponent)
 import React.Basic.Hooks as Hooks
@@ -143,8 +142,6 @@ sections =
             , highlight: []
             , language: CodeBlock.JSON
             , lineNumbers: false
-            , note: Nothing
-            , surface: CodeBlock.Flat
             }
         , paragraph
             [ DOM.text
@@ -201,8 +198,6 @@ sections =
             , highlight: []
             , language: CodeBlock.PureScript
             , lineNumbers: false
-            , note: Nothing
-            , surface: CodeBlock.Flat
             }
         , paragraph [ DOM.text "Iris produces:" ]
         , CodeBlock.codeBlock
@@ -212,8 +207,6 @@ sections =
             , highlight: []
             , language: CodeBlock.PureScript
             , lineNumbers: false
-            , note: Nothing
-            , surface: CodeBlock.Flat
             }
         , paragraph
             [ DOM.text

@@ -91,7 +91,6 @@
     --glass-fill-strong: oklch(from var(--granite-900) calc(l + 0.017) c h / 74%);
     --overlay-scrim: oklch(from var(--granite-950) l c h / 72%);
     --glass-border: oklch(from var(--granite-100) l c h / 11%);
-    --glass-highlight: oklch(from var(--granite-50) calc(l + 0.03) c h / 7%);
     --border-subtle: oklch(from var(--granite-100) l c h / 8%);
     --border-default: oklch(from var(--granite-100) l c h / 14%);
     --border-strong: oklch(from var(--granite-100) l c h / 26%);
@@ -124,7 +123,6 @@
     --syn-namespace: oklch(from var(--spectrum-blue) l calc(c + 0.08) h);
     --syn-declaration: oklch(from var(--cyan-300) l calc(c + 0.045) h);
     --syn-highlight: oklch(from var(--signal-400) l c h / 9%);
-    --shadow-glass: inset 0 1px 0 var(--glass-highlight), 0 14px 40px -14px oklch(0% 0 0 / 55%);
     --shadow-focus: 0 0 0 2px var(--granite-900), 0 0 0 4px var(--focus-ring);
     --canvas-texture: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320'><filter id='l'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 9 0 0 0 -5.6'/><feComponentTransfer><feFuncA type='linear' slope='.075'/></feComponentTransfer></filter><filter id='d'><feTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' seed='11' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 8 0 0 0 -4.8'/><feComponentTransfer><feFuncA type='linear' slope='.35'/></feComponentTransfer></filter><rect width='100%' height='100%' filter='url(%23d)'/><rect width='100%' height='100%' filter='url(%23l)'/></svg>");
     --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);

@@ -24,7 +24,6 @@ styles = StyleX.create
       , insetInlineStart: "50%"
       , transform: "translateX(-50%)"
       , zIndex: 20
-      , outlineColor: "var(--focus-ring)"
       }
   , nav: { display: "flex", alignItems: "center", paddingBlock: 14, gap: 8 }
   , link: { height: 36, paddingInline: 14, cursor: "pointer", outlineColor: "var(--focus-ring)" }

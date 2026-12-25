@@ -1,5 +1,4 @@
 const spacing = 22;
-const clearRadius = 0.62;
 export const palette = [
   "--spectrum-red",
   "--spectrum-orange",
@@ -82,8 +81,7 @@ export function makeOcean(oceanSeed) {
 
 export const makeField = fieldSeed => ({ noise: makeNoise(fieldSeed), hue: makeNoise(fieldSeed + 7) });
 
-export function layoutField(width, height, time, { noise, hue, ocean }, ring, clearing = true) {
-  const narrow = width < 1100;
+export function layoutField(width, height, time, { noise, hue, ocean }) {
   const rowHeight = spacing * 0.866;
   const scale = 1 / Math.max(90, Math.min(260, Math.max(width, height) * 0.3));
   const hueScale = scale * 1.4;
@@ -92,20 +90,13 @@ export function layoutField(width, height, time, { noise, hue, ocean }, ring, cl
     for (let column = -1, x0 = -spacing; x0 < width + spacing; column++, x0 = column * spacing) {
       const x = x0 + (row & 1 ? spacing / 2 : 0);
       const y = y0;
-      const distance = Math.hypot(x, y) / Math.hypot(width, height);
-      const [wave, dx, dy] = ring ? ring(x, y) : [0, 0, 0];
-      const open = clearing ? smoothstep(clearRadius * 0.58, clearRadius, distance) * (narrow ? 0.55 : 1) : 1;
-      const mask = Math.max(open, wave);
-      if (mask < 0.02) continue;
       const [ox, oy, z] = ocean(x, y, time / 1000);
-      const push = wave * spacing * 0.6;
-      points.push([ox + dx * push, oy + dy * push, mask, noise(x * scale, y * scale), hue(x * hueScale + 3, y * hueScale + 3), z, wave]);
+      points.push([ox, oy, noise(x * scale, y * scale), hue(x * hueScale + 3, y * hueScale + 3), z]);
     }
   }
-  if (!points.length) return [];
 
-  const noises = points.map(point => point[3]).sort((a, b) => a - b);
-  const hues = points.map(point => point[4]).sort((a, b) => a - b);
+  const noises = points.map(point => point[2]).sort((a, b) => a - b);
+  const hues = points.map(point => point[3]).sort((a, b) => a - b);
   const hueRank = value => {
     let low = 0;
     let high = hues.length;
@@ -120,16 +111,14 @@ export function layoutField(width, height, time, { noise, hue, ocean }, ring, cl
   const swellFrom = percentile(0.5);
   const swellTo = Math.max(swellFrom + 0.02, percentile(0.95));
   const dots = [];
-  for (const [x, y, mask, n, h, z, wave] of points) {
-    const edge = smoothstep(0.02, 0.55, mask);
-    if (edge < 0.02) continue;
-    const lift = (1 + z * 0.45) * (1 + wave * 0.8);
-    const value = smoothstep(swellFrom, swellTo, n) * mask;
+  for (const [x, y, n, h, z] of points) {
+    const lift = 1 + z * 0.45;
+    const value = smoothstep(swellFrom, swellTo, n);
     dots.push({
       x,
       y,
-      radius: spacing * (0.03 * (0.4 + 0.6 * edge) + value * 0.045 + wave * 0.06) * lift,
-      alpha: Math.min(1, (0.45 + value * 0.55) * edge * (0.82 + z * 0.22) + wave * 0.5),
+      radius: spacing * (0.03 + value * 0.045) * lift,
+      alpha: Math.min(1, (0.45 + value * 0.55) * (0.82 + z * 0.22)),
       color: Math.min(palette.length - 1, Math.floor(hueRank(h) * palette.length)),
     });
   }

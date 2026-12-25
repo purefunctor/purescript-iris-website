@@ -14,7 +14,6 @@ styles = StyleX.create
       { scrollbarGutter:
           StyleX.conditionalValue "stable" [ StyleX.conditionalCase breakpoints.upTo800 "auto" ]
       , colorScheme: "light"
-      , overscrollBehaviorY: "none"
       , scrollPaddingTop: 0
       , "--icon-button-radius": "999px"
       , "--window-radius": "22px"
@@ -42,7 +41,6 @@ styles = StyleX.create
       , "--focus-ring": "#a22874"
       , "--glass-fill": "#f5e9f1"
       , "--glass-fill-strong": "white"
-      , "--shadow-glass": "none"
       , "--syn-bg": "#fffdfe"
       , "--syn-highlight": "#fce0f2"
       , "--syn-comment": "#73546a"

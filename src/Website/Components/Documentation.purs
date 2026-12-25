@@ -152,8 +152,7 @@ styles = StyleX.create
       , borderBlockEndWidth: 1
       }
   , trigger:
-      { display: "flex"
-      , alignItems: "center"
+      { alignItems: "center"
       , gap: 12
       , height: "100%"
       , paddingInline: 16

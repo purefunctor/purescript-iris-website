@@ -659,8 +659,6 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
                 , language: CodeBlock.Shell
                 , highlight: []
                 , lineNumbers: false
-                , note: Nothing
-                , surface: CodeBlock.Flat
                 }
             ]
         , CodeBlock.codeBlockWith (underline 12 1 (hints "Health.purs" healthSource)) Nothing
@@ -669,8 +667,6 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
             , highlight: []
             , language: CodeBlock.PureScript
             , lineNumbers: true
-            , note: Nothing
-            , surface: CodeBlock.Flat
             }
         ]
     , rule
@@ -756,11 +752,4 @@ component = unsafePerformEffect $ Hooks.reactComponent "LandingPage" \_ -> Hooks
     ]
   hints filename code = TypeHint.render (hintLines filename code)
   block language filename code highlight =
-    { code
-    , filename
-    , highlight
-    , language
-    , lineNumbers: false
-    , note: Nothing
-    , surface: CodeBlock.Flat
-    }
+    { code, filename, highlight, language, lineNumbers: false }

@@ -2,7 +2,6 @@ module Website.Documentation.MCP (component) where
 
 import Prelude
 
-import Data.Maybe (Maybe(..))
 import Effect.Unsafe (unsafePerformEffect)
 import React.Basic (JSX, ReactComponent)
 import React.Basic.Hooks as Hooks
@@ -63,8 +62,6 @@ sections =
             , highlight: []
             , language: CodeBlock.JSON
             , lineNumbers: false
-            , note: Nothing
-            , surface: CodeBlock.Flat
             }
         , paragraph
             [ DOM.text "If you started the watcher with "
@@ -96,8 +93,6 @@ sections =
             , highlight: []
             , language: CodeBlock.PureScript
             , lineNumbers: false
-            , note: Nothing
-            , surface: CodeBlock.Flat
             }
         , DOM.h3 {} "Find a declaration"
         , list

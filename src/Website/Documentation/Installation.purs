@@ -2,7 +2,6 @@ module Website.Documentation.Installation (component) where
 
 import Prelude
 
-import Data.Maybe (Maybe(..))
 import Effect.Unsafe (unsafePerformEffect)
 import React.Basic (ReactComponent)
 import React.Basic.Hooks as Hooks
@@ -80,8 +79,6 @@ sections =
             , highlight: []
             , language: CodeBlock.Shell
             , lineNumbers: false
-            , note: Nothing
-            , surface: CodeBlock.Flat
             }
         , paragraph [ DOM.text "On Windows PowerShell:" ]
         , CodeBlock.codeBlock
@@ -90,8 +87,6 @@ sections =
             , highlight: []
             , language: CodeBlock.Shell
             , lineNumbers: false
-            , note: Nothing
-            , surface: CodeBlock.Flat
             }
         ]
     }
@@ -173,8 +168,6 @@ sections =
             , highlight: []
             , language: CodeBlock.Nix
             , lineNumbers: false
-            , note: Nothing
-            , surface: CodeBlock.Flat
             }
         , paragraph
             [ DOM.text "The first rebuild uses the old "
@@ -196,8 +189,6 @@ sections =
             , highlight: [ 4, 14 ]
             , language: CodeBlock.Nix
             , lineNumbers: false
-            , note: Nothing
-            , surface: CodeBlock.Flat
             }
         , paragraph
             [ DOM.text "Keep the "
@@ -222,8 +213,6 @@ sections =
             , highlight: []
             , language: CodeBlock.Shell
             , lineNumbers: false
-            , note: Nothing
-            , surface: CodeBlock.Flat
             }
         , paragraph
             [ DOM.text

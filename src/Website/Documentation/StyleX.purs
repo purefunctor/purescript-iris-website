@@ -30,15 +30,8 @@ component = unsafePerformEffect $ Hooks.reactComponent "StyleX" \_ ->
     }
 
 example :: CodeBlock.Language -> String -> String -> JSX
-example language filename code = render
-  { code
-  , filename
-  , highlight: []
-  , language
-  , lineNumbers: false
-  , note: Nothing
-  , surface: CodeBlock.Flat
-  }
+example language filename code =
+  render { code, filename, highlight: [], language, lineNumbers: false }
   where
   render = case language of
     CodeBlock.PureScript -> CodeBlock.codeBlockWith (TypeHint.render (hintLines code)) Nothing

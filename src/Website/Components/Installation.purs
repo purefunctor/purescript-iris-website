@@ -3,7 +3,6 @@ module Website.Components.Installation (installation) where
 import Iris.StyleX as StyleX
 import React.Basic (JSX, ReactComponent, element)
 import Website.Components.CopyButton as CopyButton
-import Website.Components.Tabs.Styles (tabStyles)
 
 foreign import installationImpl ::
   ReactComponent
@@ -31,14 +30,38 @@ styles = StyleX.create
       , containerName: "install"
       }
   , switcher:
-      { padding: 3
+      { display: "flex"
+      , gap: 2
+      , padding: 3
       , boxShadow: "var(--pressed)"
       , backgroundColor: "var(--surface-2)"
       , borderRadius: 999
       , cornerShape: "squircle"
       }
   , choice:
-      { borderRadius: 999
+      { alignItems: "center"
+      , backgroundColor:
+          { default: "transparent"
+          , ":hover": "var(--glass-fill)"
+          , "[data-selected]": "var(--glass-fill-strong)"
+          }
+      , color:
+          { default: "var(--text-tertiary)"
+          , ":hover": "var(--text-primary)"
+          , "[data-selected]": "var(--text-primary)"
+          }
+      , cursor: "default"
+      , display: "inline-flex"
+      , fontWeight: 500
+      , gap: 5
+      , lineHeight: 1
+      , outline: { default: "revert", ":focus-visible": "none" }
+      , paddingBlock: 7
+      , transitionDuration: "140ms"
+      , transitionProperty: "background-color, color"
+      , transitionTimingFunction: "var(--ease-out)"
+      , whiteSpace: "nowrap"
+      , borderRadius: 999
       , cornerShape: "squircle"
       , paddingInline: { default: 8, "@container install (max-width: 312px)": 5 }
       , fontSize: { default: 13, "@container install (max-width: 312px)": 12 }
@@ -109,8 +132,6 @@ styles = StyleX.create
   , command:
       { color: "var(--text-primary)"
       , flexGrow: 1
-      , fontFamily: "var(--font-mono)"
-      , fontSize: 14
       , lineHeight: 1.45
       , minWidth: 0
       , overflowWrap: "anywhere"
@@ -132,6 +153,6 @@ installation = element installationImpl
   , sourceClassName: styleProps.source.className
   , sourceIconClassName: styleProps.sourceIcon.className
   , systemClassName: styleProps.system.className
-  , tabClassName: (StyleX.props [ tabStyles.tab, styles.choice ]).className
-  , tabListClassName: (StyleX.props [ tabStyles.tabList, styles.switcher ]).className
+  , tabClassName: styleProps.choice.className
+  , tabListClassName: styleProps.switcher.className
   }

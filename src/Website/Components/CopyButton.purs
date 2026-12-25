@@ -1,4 +1,4 @@
-module Website.Components.CopyButton (Size(..), copyButton, installCopy) where
+module Website.Components.CopyButton (copyButton, installCopy) where
 
 import Iris.StyleX as StyleX
 import React.Basic (JSX, ReactComponent, element)
@@ -15,8 +15,6 @@ foreign import copyButtonImpl ::
     , text :: String
     , tooltipClassName :: String
     }
-
-data Size = Small | Medium
 
 styles = StyleX.create
   { copied: { color: "var(--success)" }
@@ -53,16 +51,11 @@ installCopy text = element copyButtonImpl
   , tooltipClassName: (StyleX.props styles.confirmation).className
   }
 
-sizeStyle :: Size -> StyleX.Style
-sizeStyle = case _ of
-  Small -> iconButtonStyles.small
-  Medium -> iconButtonStyles.medium
-
-copyButton :: { label :: String, size :: Size, text :: String } -> JSX
-copyButton { label, size, text } = element copyButtonImpl
-  { className: (StyleX.props [ iconButtonStyles.button, sizeStyle size ]).className
+copyButton :: { label :: String, text :: String } -> JSX
+copyButton { label, text } = element copyButtonImpl
+  { className: (StyleX.props [ iconButtonStyles.button, iconButtonStyles.small ]).className
   , copiedClassName:
-      (StyleX.props [ iconButtonStyles.button, sizeStyle size, styles.copied ]).className
+      (StyleX.props [ iconButtonStyles.button, iconButtonStyles.small, styles.copied ]).className
   , fallbackClassName: (StyleX.props styles.fallback).className
   , label
   , placement: "top end"

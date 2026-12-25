@@ -66,7 +66,7 @@ export function createNavigationOcean(canvas) {
     const pressure = Math.exp(-(now - pulseStart) / 240);
     context.clearRect(0, 0, width, height);
     canvas.setAttribute("data-ocean", "");
-    for (const dot of layoutField(width * density, height * density, elapsed, field, null, false)) {
+    for (const dot of layoutField(width * density, height * density, elapsed, field)) {
       const x = dot.x / density;
       const y = dot.y / density;
       context.fillStyle = colors[dot.color];

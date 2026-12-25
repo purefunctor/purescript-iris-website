@@ -2,7 +2,6 @@ module Website.Documentation.GettingStarted (component) where
 
 import Prelude
 
-import Data.Maybe (Maybe(..))
 import Effect.Unsafe (unsafePerformEffect)
 import React.Basic (ReactComponent)
 import React.Basic.Hooks as Hooks
@@ -158,8 +157,6 @@ sections =
             , highlight: [ 10 ]
             , language: CodeBlock.PureScript
             , lineNumbers: true
-            , note: Nothing
-            , surface: CodeBlock.Flat
             }
         , Terminal.terminal [ { command: "iris run", output: "Hello, Iris!" } ]
         , paragraph

@@ -4,7 +4,6 @@ import Prelude
 
 import Data.Array (filter, length, null, sortBy)
 import Data.Maybe (isJust)
-import Data.Ord (comparing)
 import Data.Set (Set)
 import Data.Set as Set
 import Data.String (Pattern(..), contains, localeCompare, stripPrefix, toLower, trim)

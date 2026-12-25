@@ -2,7 +2,6 @@ module Website.Documentation.LanguageServer (component) where
 
 import Prelude
 
-import Data.Maybe (Maybe(..))
 import Effect.Unsafe (unsafePerformEffect)
 import React.Basic (ReactComponent)
 import React.Basic.Hooks as Hooks
@@ -65,8 +64,6 @@ sections =
             , highlight: []
             , language: CodeBlock.JSON
             , lineNumbers: false
-            , note: Nothing
-            , surface: CodeBlock.Flat
             }
         , paragraph
             [ inlineCode "iris.client.serverPath"
@@ -313,8 +310,6 @@ sections =
             , highlight: []
             , language: CodeBlock.JSON
             , lineNumbers: false
-            , note: Nothing
-            , surface: CodeBlock.Flat
             }
         , paragraph
             [ DOM.text "Each response replaces the previous configuration. A missing or "

@@ -9,9 +9,7 @@ breakpoints = StyleX.defineConsts
   , upTo720: "@media (max-width: 720px)"
   , upTo800: "@media (max-width: 800px)"
   , upTo960: "@media (max-width: 960px)"
-  , from960: "@media (min-width: 960px)"
   , upTo1160: "@media (max-width: 1160px)"
   , above720To1160: "@media (720px < width <= 1160px)"
   , above800To1160: "@media (800px < width <= 1160px)"
-  , above960To1160: "@media (960px < width <= 1160px)"
   }

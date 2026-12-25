@@ -21,7 +21,6 @@ iconButtonStyles = StyleX.create
       , transitionTimingFunction: "var(--ease-out)"
       }
   , small: { fontSize: 12, height: 28, width: 28 }
-  , medium: { fontSize: 13, height: 36, width: 36 }
   , tooltip:
       { backgroundColor: "var(--surface-3)"
       , borderRadius: "var(--icon-button-radius, 0px)"

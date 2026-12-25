@@ -1,7 +1,6 @@
 module Website.Components.CodeBlock
   ( CodeBlock
   , Language(..)
-  , Surface(..)
   , codeBlock
   , codeBlockSize
   , codeBlockWith
@@ -12,14 +11,12 @@ module Website.Components.CodeBlock
 import Prelude
 
 import Data.Array (elem, insertAt, mapWithIndex, null)
-import Data.Foldable (foldMap)
 import Data.Maybe (Maybe(..), fromMaybe)
 import Iris.StyleX as StyleX
 import React.Basic (JSX, element, fragment)
 import Website.Breakpoints (breakpoints)
 import Website.Components.CopyButton as CopyButton
 import Website.Components.Icon as Icon
-import Website.Components.InfoButton as InfoButton
 import Website.Components.Tabs as Tabs
 import Yoga.React.DOM as DOM
 
@@ -33,16 +30,12 @@ foreign import tokenizeImpl :: String -> String -> Array (Array Token)
 
 data Language = PureScript | JavaScript | JSON | Nix | Shell
 
-data Surface = Flat | Glass
-
 type CodeBlock =
   { code :: String
   , filename :: String
   , highlight :: Array Int
   , language :: Language
   , lineNumbers :: Boolean
-  , note :: Maybe String
-  , surface :: Surface
   }
 
 overflowCue = StyleX.keyframes
@@ -63,13 +56,6 @@ styles = StyleX.create
       , position: "relative"
       }
   , flat: { backgroundColor: "var(--syn-bg)", borderColor: "var(--border-subtle)" }
-  , glass:
-      { "WebkitBackdropFilter": "blur(18px) saturate(1.25)"
-      , backdropFilter: "blur(18px) saturate(1.25)"
-      , backgroundColor: "var(--glass-fill)"
-      , borderColor: "var(--glass-border)"
-      , boxShadow: "var(--shadow-glass)"
-      }
   , head:
       { alignItems: "center"
       , borderBlockEndColor: "var(--border-subtle)"
@@ -154,11 +140,6 @@ styles = StyleX.create
 
 styleProps = StyleX.recordProps styles
 
-surfaceStyle :: Surface -> StyleX.Style
-surfaceStyle = case _ of
-  Flat -> styles.flat
-  Glass -> styles.glass
-
 tokenStyle :: String -> StyleX.Style
 tokenStyle = case _ of
   "keyword" -> styles.keyword
@@ -210,16 +191,10 @@ codeTab render annotation block =
   }
 
 renderBlock :: JSX -> RenderToken -> Maybe Annotation -> CodeBlock -> JSX
-renderBlock heading
-  render
-  annotation
-  { code, filename, highlight, language, lineNumbers, note, surface } =
-  DOM.figure (StyleX.props [ styles.root, surfaceStyle surface ])
+renderBlock heading render annotation { code, filename, highlight, language, lineNumbers } =
+  DOM.figure (StyleX.props [ styles.root, styles.flat ])
     [ DOM.figcaption styleProps.head
-        [ heading
-        , foldMap InfoButton.infoButton note
-        , CopyButton.copyButton { label: "Copy " <> filename, size: CopyButton.Small, text: code }
-        ]
+        [ heading, CopyButton.copyButton { label: "Copy " <> filename, text: code } ]
     , if lineNumbers
       then DOM.pre
         { className: styleProps.pre.className, tabIndex: 0, role: "region", "aria-label": filename }

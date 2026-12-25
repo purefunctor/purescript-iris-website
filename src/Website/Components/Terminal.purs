@@ -62,10 +62,7 @@ terminal entries = DOM.figure styleProps.root
           (element Icon.squareTerminal { "aria-hidden": true, focusable: false })
       , DOM.span styleProps.title "Terminal"
       , CopyButton.copyButton
-          { label: "Copy terminal commands"
-          , size: CopyButton.Small
-          , text: joinWith "\n" (map _.command entries)
-          }
+          { label: "Copy terminal commands", text: joinWith "\n" (map _.command entries) }
       ]
   , DOM.pre styleProps.pre (DOM.code styleProps.entries (map entry entries))
   ]
