@@ -2,8 +2,8 @@ module Website.Playground.Index (clearButton, component, output, runButton) wher
 
 import Prelude
 
-import Data.Array (filter, length, null)
-import Data.Maybe (Maybe(..), fromMaybe, isNothing)
+import Data.Array (filter, length, mapWithIndex, null)
+import Data.Maybe (Maybe(..), fromMaybe, isJust, isNothing)
 import Data.Nullable (Nullable, toMaybe)
 import Data.String (toLower)
 import Data.Tuple.Nested ((/\))
@@ -12,7 +12,7 @@ import Effect.Aff (Milliseconds(..), delay)
 import Effect.Uncurried (EffectFn1, mkEffectFn1)
 import Effect.Unsafe (unsafePerformEffect)
 import Iris.StyleX as StyleX
-import React.Basic (JSX, ReactComponent, Ref, element, fragment)
+import React.Basic (JSX, ReactComponent, Ref, element, fragment, keyed)
 import React.Basic.Events (handler_)
 import React.Basic.Hooks as Hooks
 import React.Basic.Hooks.Aff (useAff)
@@ -39,7 +39,7 @@ import Website.Playground.Loading (loading)
 import Website.Playground.Packages (packagesPanel)
 import Website.Playground.Scroll (followingScroll)
 import Website.Playground.Templates (templateList)
-import Website.Playground.Types (Actions, Line, Run, State, View)
+import Website.Playground.Types (Actions, Line, Run, StackFrame, State, View)
 import Yoga.React.DOM as DOM
 
 foreign import tabs ::
@@ -624,7 +624,15 @@ styles = StyleX.create
       { alignItems: "center", display: "inline-flex", fontVariantNumeric: "tabular-nums", gap: 4 }
   , warningCount: { color: "var(--yellow-300)" }
   , errorCount: { color: "var(--red-300)" }
-  , line: { display: "flex", gap: 8, lineHeight: "18px", paddingBlock: 2, paddingInline: 16 }
+  , line:
+      { containIntrinsicBlockSize: "auto 18px"
+      , display: "flex"
+      , gap: 8
+      , lineHeight: "18px"
+      , paddingBlock: 2
+      , paddingInline: 16
+      }
+  , deferredLine: { contentVisibility: "auto" }
   , lineIcon:
       { alignItems: "center"
       , display: "inline-flex"
@@ -1025,8 +1033,16 @@ output state actions frames = DOM.div styleProps.output
     , resize: actions.resizeConsole
     , close: actions.closeConsole
     , bar: consoleBar state.console run.lines actions.toggleConsole
-    , content: fragment (map (outputLine state actions) run.lines)
+    , content: fragment (mapWithIndex consoleLine run.lines)
     }
+  consoleLine at line = keyed (show line.id)
+    ( element outputLine
+        { line
+        , deferred: at < length run.lines - linesRenderedAtBottom
+        , stale: state.outputStale && isJust (toMaybe line.frames)
+        , openFrame: actions.openFrame
+        }
+    )
 
 consoleBar :: Boolean -> Array Line -> Effect Unit -> JSX
 consoleBar open lines toggle = DOM.button
@@ -1133,29 +1149,43 @@ sourceMapsSwitch state actions = DOM.button
       ]
   ]
 
-outputLine :: State -> Actions -> Line -> JSX
-outputLine state actions line = DOM.div (StyleX.props [ styles.line, tone ])
-  [ marker
-  , DOM.div styleProps.lineText case toMaybe line.frames of
-      Nothing -> DOM.text line.text
-      Just frames -> fragment (map frame frames)
-  ]
-  where
-  frame item
-    | item.mapped && not state.outputStale = DOM.button
-      { className: styleProps.stackFrame.className
-      , type: "button"
-      , onClick: handler_ (actions.openFrame item)
-      , title: "Open PureScript source"
-      }
-      item.text
-    | otherwise = DOM.div {} item.text
-  { tone, marker } = case line.kind of
-    "error" -> { tone: styles.errorLine, marker: DOM.span styleProps.lineIcon (icon Icon.circleX) }
-    "warning" ->
-      { tone: styles.warningLine, marker: DOM.span styleProps.lineIcon (icon Icon.triangleAlert) }
-    "info" -> { tone: styles.infoLine, marker: mempty }
-    _ -> { tone: styles.logLine, marker: mempty }
+linesRenderedAtBottom :: Int
+linesRenderedAtBottom = 100
+
+outputLine ::
+  ReactComponent
+    { line :: Line, deferred :: Boolean, stale :: Boolean, openFrame :: StackFrame -> Effect Unit }
+outputLine = unsafePerformEffect
+  $ Hooks.memo
+  $ Hooks.reactComponent "PlaygroundOutputLine" \{ line, deferred, stale, openFrame } ->
+      let
+        frame item
+          | item.mapped && not stale = DOM.button
+            { className: styleProps.stackFrame.className
+            , type: "button"
+            , onClick: handler_ (openFrame item)
+            , title: "Open PureScript source"
+            }
+            item.text
+          | otherwise = DOM.div {} item.text
+        { tone, marker } = case line.kind of
+          "error" ->
+            { tone: styles.errorLine, marker: DOM.span styleProps.lineIcon (icon Icon.circleX) }
+          "warning" ->
+            { tone: styles.warningLine
+            , marker: DOM.span styleProps.lineIcon (icon Icon.triangleAlert)
+            }
+          "info" -> { tone: styles.infoLine, marker: mempty }
+          _ -> { tone: styles.logLine, marker: mempty }
+      in
+        pure
+          $ DOM.div
+              (StyleX.props [ styles.line, StyleX.conditional deferred styles.deferredLine, tone ])
+              [ marker
+              , DOM.div styleProps.lineText case toMaybe line.frames of
+                  Nothing -> DOM.text line.text
+                  Just frames -> fragment (map frame frames)
+              ]
 
 sidebarId :: String
 sidebarId = "playground-sidebar"

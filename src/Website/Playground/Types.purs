@@ -73,7 +73,7 @@ type Available = { name :: String, version :: String, status :: String, required
 
 type Run = { status :: String, lines :: Array Line, view :: Boolean }
 
-type Line = { kind :: String, text :: String, frames :: Nullable (Array StackFrame) }
+type Line = { id :: Int, kind :: String, text :: String, frames :: Nullable (Array StackFrame) }
 
 type StackFrame = { text :: String, uri :: String, line :: Int, column :: Int, mapped :: Boolean }
 

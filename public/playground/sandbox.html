@@ -40,14 +40,24 @@
         // that prints and then mounts shows as a view at once rather than briefly as a log. React
         // mounts in a MessageChannel task, which runs before the one release() queues after it, and
         // a view takes the held output with it, so the page lays both out together.
+        const MAX_LINES = 1000;
         let held = [];
+        let batched = false;
+        const newest = () => {
+          let excess = held.filter(({ type }) => type === "console").length - MAX_LINES;
+          return held.filter(({ type }) => type !== "console" || excess-- <= 0);
+        };
         const send = (message) => {
           if (typeof message.text === "string") message.text = normalize(message.text);
-          return held ? held.push(message) : post(message);
+          if (!held) return post(message);
+          held.push(message);
+          if (held.length % MAX_LINES === 0) held = newest();
         };
-        const flush = () => {
-          for (const message of held ?? []) post(message);
+        const flush = (first = []) => {
+          const messages = [...first, ...(held ? newest() : [])];
           held = null;
+          if (!batched) messages.forEach(post);
+          else if (messages.length) post({ type: "batch", messages });
         };
         const release = () => {
           const channel = new MessageChannel();
@@ -76,11 +86,11 @@
           if (event.source !== parent || event.data?.type !== "run") return;
           const observer = new MutationObserver(() => {
             observer.disconnect();
-            post({ type: "view" });
-            flush();
+            flush([{ type: "view" }]);
           });
           observer.observe(document.body, { childList: true, subtree: true });
-          const { files, entry, css, theme } = event.data;
+          const { files, entry, css, theme, batch } = event.data;
+          batched = batch === true;
           for (const text of [theme?.css, css]) {
             if (!text) continue;
             const style = document.createElement("style");

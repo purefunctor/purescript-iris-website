@@ -14,6 +14,7 @@ import { TEMPLATES } from "./templates.js";
 const PROJECT = "file:///project/";
 const SIDEBAR_OVERLAYS_EDITOR = "(max-width: 720px)";
 const MAX_LINES = 1000;
+const PUBLISH_INTERVAL = 50;
 const SIDEBAR_WIDTH_STORAGE_KEY = "iris-playground-sidebar-width";
 const PANEL_SIZE_STORAGE_KEY = "iris-playground-panel-size";
 const CONSOLE_HEIGHT_STORAGE_KEY = "iris-playground-console-height";
@@ -89,6 +90,11 @@ export async function createPlayground({ editor: host, generated: generatedHost,
   const models = new Map();
   let providers = null;
   let saveTimer;
+  let lineId = 0;
+  let events = [];
+  let publishTimer = null;
+  let publishedAt = -Infinity;
+  const lineOf = (kind, text, frames = null) => ({ id: ++lineId, kind, text, frames });
 
   const changed = () => {
     projectRevision++;
@@ -342,6 +348,7 @@ export async function createPlayground({ editor: host, generated: generatedHost,
     if (embedded && id === state.template && state.server.status !== "failed") return setState((current) => ({ sidebar: current.sidebar && !matchMedia(sidebarOverlaysEditor).matches }));
     runGeneration++;
     runner.stop();
+    forgetEvents();
     runMaps = new Map();
     for (const path of [...models.keys()]) removeModel(path);
     for (const file of template.files) openDocument(file.path, addModel(file.path, file.text));
@@ -365,7 +372,7 @@ export async function createPlayground({ editor: host, generated: generatedHost,
         if (state.server.status === "ready") return run();
         const text = `Could not start the language server for ${template.name}: ${state.server.message ?? "unknown error"}. Pick the example again to retry.`;
         setState(() => ({
-          run: { status: "failed", lines: [{ kind: "error", text }], view: false },
+          run: { status: "failed", lines: [lineOf("error", text)], view: false },
           outputStale: false,
         }));
       });
@@ -376,6 +383,7 @@ export async function createPlayground({ editor: host, generated: generatedHost,
     const generation = ++runGeneration;
     const revision = projectRevision;
     runner.stop();
+    forgetEvents();
     runMaps = new Map();
     setState(() => ({
       run: { status: "compiling", lines: [], view: false },
@@ -387,10 +395,9 @@ export async function createPlayground({ editor: host, generated: generatedHost,
       const emitted = await client.request("iris/emit", {});
       if (generation !== runGeneration) return;
       if (emitted.status === "failed") {
-        const lines = emitted.errors.map(({ uri, diagnostic }) => ({
-          kind: "error",
-          text: `${uri.replace(PROJECT, "")}:${diagnostic.range.start.line + 1}:${diagnostic.range.start.character + 1}  ${diagnostic.message}`,
-        }));
+        const lines = emitted.errors.map(({ uri, diagnostic }) =>
+          lineOf("error", `${uri.replace(PROJECT, "")}:${diagnostic.range.start.line + 1}:${diagnostic.range.start.character + 1}  ${diagnostic.message}`),
+        );
         return setState(() => ({ run: { status: "failed", lines, view: false } }));
       }
       const entry =
@@ -399,19 +406,18 @@ export async function createPlayground({ editor: host, generated: generatedHost,
         emitted.modules[0];
       if (!entry) {
         return setState(() => ({
-          run: { status: "failed", lines: [{ kind: "error", text: "There is no module to run." }], view: false },
+          run: { status: "failed", lines: [lineOf("error", "There is no module to run.")], view: false },
         }));
       }
       const linked = await link(emitted.files);
       if (generation !== runGeneration) return;
       if (revision !== projectRevision) {
-        return setState(() => ({ run: { status: "failed", lines: [{ kind: "info", text: "The project changed while compiling. Run it again." }], view: false } }));
+        return setState(() => ({ run: { status: "failed", lines: [lineOf("info", "The project changed while compiling. Run it again.")], view: false } }));
       }
       if (linked.missing.length > 0) {
-        const lines = linked.missing.map((specifier) => ({
-          kind: "error",
-          text: `The playground cannot load ${specifier}, which an FFI module imports.`,
-        }));
+        const lines = linked.missing.map((specifier) =>
+          lineOf("error", `The playground cannot load ${specifier}, which an FFI module imports.`),
+        );
         return setState(() => ({ run: { status: "failed", lines, view: false } }));
       }
       runMaps = new Map(Object.entries(linked.maps ?? {}).map(([path, map]) => [path, new TraceMap(map)]));
@@ -419,19 +425,48 @@ export async function createPlayground({ editor: host, generated: generatedHost,
       runner.run(linked.files, entry.path, linked.css);
     } catch (error) {
       if (generation !== runGeneration) return;
-      setState(() => ({ run: { status: "failed", lines: [{ kind: "error", text: error.message }], view: false } }));
+      setState(() => ({ run: { status: "failed", lines: [lineOf("error", error.message)], view: false } }));
     }
   };
 
-  const runner = new Runner(frames, (event) => {
+  const forgetEvents = () => {
+    clearTimeout(publishTimer);
+    publishTimer = null;
+    events = [];
+  };
+  const publishEvents = () => {
+    const batch = events;
+    forgetEvents();
+    if (!batch.length) return;
+    publishedAt = performance.now();
     setState((current) => {
-      if (event.type === "view") return { run: { ...current.run, view: true }, panel: true, panelTab: "output" };
-      if (event.type === "done") return { run: { ...current.run, status: "done" } };
-      const kind = event.type === "error" || event.level === "error" ? "error" : event.level === "warn" ? "warning" : "log";
-      const frames = /iris-playground:\/\/\//.test(event.text) ? framesOf(event.text, current.sourceMaps) : null;
-      const lines = [...current.run.lines, { kind, text: event.text, frames }].slice(-MAX_LINES);
-      return { run: { ...current.run, status: event.type === "error" ? "failed" : current.run.status, lines } };
+      let { status, view } = current.run;
+      let revealed = {};
+      const printed = [];
+      for (const event of batch) {
+        if (event.type === "view") {
+          view = true;
+          revealed = { panel: true, panelTab: "output" };
+        } else if (event.type === "done") status = "done";
+        else {
+          printed.push(event);
+          if (event.type === "error") status = "failed";
+        }
+      }
+      const added = printed.slice(-MAX_LINES).map(({ type, level, text }) => {
+        const kind = type === "error" || level === "error" ? "error" : level === "warn" ? "warning" : "log";
+        const frames = /iris-playground:\/\/\//.test(text) ? framesOf(text, current.sourceMaps) : null;
+        return lineOf(kind, text, frames);
+      });
+      const lines = added.length ? [...current.run.lines, ...added].slice(-MAX_LINES) : current.run.lines;
+      return { run: { status, view, lines }, ...revealed };
     });
+  };
+
+  const runner = new Runner(frames, (event) => {
+    events.push(event);
+    if (events.length >= 2 * MAX_LINES) return publishEvents();
+    publishTimer ??= setTimeout(publishEvents, publishedAt + PUBLISH_INTERVAL - performance.now());
   });
 
   const actions = {
@@ -515,11 +550,15 @@ export async function createPlayground({ editor: host, generated: generatedHost,
     stop: () => {
       runGeneration++;
       runner.stop();
+      publishEvents();
       setState((current) => ({
-        run: { status: "stopped", lines: [...current.run.lines, { kind: "info", text: "Stopped" }], view: false },
+        run: { status: "stopped", lines: [...current.run.lines, lineOf("info", "Stopped")], view: false },
       }));
     },
-    clearOutput: () => setState((current) => ({ run: { ...current.run, lines: [] } })),
+    clearOutput: () => {
+      publishEvents();
+      setState((current) => ({ run: { ...current.run, lines: [] } }));
+    },
     share: async () => {
       const url = `${location.origin}${location.pathname}${await encodeProject(snapshot())}`;
       await navigator.clipboard.writeText(url).catch(() => {});
@@ -550,6 +589,7 @@ export async function createPlayground({ editor: host, generated: generatedHost,
     dispose: () => {
       runGeneration++;
       clearTimeout(saveTimer);
+      forgetEvents();
       runner.stop();
       generated?.dispose();
       providers?.dispose();

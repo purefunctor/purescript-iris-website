@@ -178,22 +178,30 @@ export class Runner {
       if (source !== frame.contentWindow || typeof data !== "object" || data === null) return;
       if (data.type === "ready") {
         themeOrUnstyled.then((theme) => {
-          if (this.#frame === frame) frame.contentWindow.postMessage({ type: "run", files, entry: `${IMPORT_MAP_PREFIX}${entry}`, css, theme }, "*");
+          if (this.#frame === frame) frame.contentWindow.postMessage({ type: "run", files, entry: `${IMPORT_MAP_PREFIX}${entry}`, css, theme, batch: true }, "*");
         });
-      } else if (data.type === "view") {
-        frame.removeAttribute("aria-hidden");
-        frame.tabIndex = 0;
-        frame.title = "Program view";
-        frame.style.visibility = "visible";
-        this.#onEvent({ type: "view" });
-      } else if (["console", "error", "done"].includes(data.type)) {
-        this.#onEvent({ type: data.type, level: String(data.level ?? ""), text: String(data.text ?? "") });
+      } else if (data.type === "batch" && Array.isArray(data.messages)) {
+        for (const message of data.messages) this.#receive(frame, message);
+      } else {
+        this.#receive(frame, data);
       }
     };
     window.addEventListener("message", this.#listener);
     frame.src = SANDBOX;
     this.#frame = frame;
     this.#container.append(frame);
+  }
+
+  #receive(frame, data) {
+    if (data?.type === "view") {
+      frame.removeAttribute("aria-hidden");
+      frame.tabIndex = 0;
+      frame.title = "Program view";
+      frame.style.visibility = "visible";
+      this.#onEvent({ type: "view" });
+    } else if (["console", "error", "done"].includes(data?.type)) {
+      this.#onEvent({ type: data.type, level: String(data.level ?? ""), text: String(data.text ?? "") });
+    }
   }
 
   stop() {
