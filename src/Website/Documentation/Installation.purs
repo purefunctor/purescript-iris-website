@@ -108,7 +108,7 @@ sections =
     , body:
         [ paragraph
             [ DOM.text
-                "The Iris flake supports Linux and macOS on x86-64 and ARM64. To try the latest revision of "
+                "The Iris flake supports Linux on x86-64 and ARM64, and macOS on Apple silicon. To try the latest revision of "
             , inlineCode "main"
             , DOM.text " without installing Iris, run:"
             ]
@@ -157,7 +157,7 @@ sections =
             [ DOM.text "To use Iris in another flake, add it as an input and use "
             , inlineCode "iris.packages.${system}.default"
             , DOM.text ", which is also available as "
-            , inlineCode "iris.packages.${system}.iris"
+            , inlineCode "iris.packages.${system}.purescript-iris"
             , DOM.text ". The flake does not provide an overlay."
             ]
         , CodeBlock.codeBlock
