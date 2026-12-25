@@ -87,7 +87,7 @@ try {
   writeFileSync(`${docs}/stylex-hovers.json`, JSON.stringify(blocks, null, 2) + "\n");
 
   const hints = {};
-  for (const file of readdirSync(directory).filter(name => name.endsWith(".purs"))) {
+  for (const file of readdirSync(directory).filter(name => name.endsWith(".purs") && name !== "Route.purs")) {
     const path = `${directory}/${file}`;
     const uri = pathToFileURL(path).href;
     const text = file === "Agent.purs" || file === "Handler.purs"
