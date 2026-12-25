@@ -68,7 +68,14 @@ Compare `public/install.sh` and `public/install.ps1` byte-for-byte with the targ
 
 Use the Rust toolchain and WASM target in `playground/language-server/rust-toolchain.toml`, and the
 exact wasm-bindgen CLI version in Cargo.toml. Install missing tools locally only for this task;
-normal website setup and builds do not need Rust.
+normal website setup and builds do not need Rust. Download the wasm-bindgen CLI instead of compiling it
+with `cargo install`:
+
+```sh
+version=$(sed -n 's/^wasm-bindgen = "=\(.*\)"$/\1/p' playground/language-server/Cargo.toml)
+gh release download "$version" --repo wasm-bindgen/wasm-bindgen --pattern '*x86_64-unknown-linux-musl.tar.gz' --output - \
+  | tar -xz -C ~/.cargo/bin --strip-components=1 --wildcards '*/wasm-bindgen'
+```
 
 ```sh
 pnpm playground:language-server
