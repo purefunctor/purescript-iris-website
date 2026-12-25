@@ -14,14 +14,12 @@ styles = StyleX.create
       { scrollbarGutter:
           StyleX.conditionalValue "stable" [ StyleX.conditionalCase breakpoints.upTo800 "auto" ]
       , colorScheme: "light"
-      , scrollPaddingTop: 0
       , "--icon-button-radius": "999px"
       , "--window-radius": "22px"
       , "--code-inset": "7px"
       , "--font-sans": "InterVariable, sans-serif"
       , "--font-mono": "'JetBrains Mono Variable', monospace"
       , "--container-wide": "1248px"
-      , "--canvas-texture": "none"
       , "--granite-950": "#fff8fc"
       , "--granite-900": "#fff8fc"
       , "--granite-850": "#ffffff"
