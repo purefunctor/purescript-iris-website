@@ -44,7 +44,7 @@ writeFileSync(
 const output = readFileSync(join(dist, "language_server_bg.wasm"));
 const gzip = gzipSync(output, { level: 9 }).byteLength;
 const brotli = brotliCompressSync(output, {
-  params: { [constants.BROTLI_PARAM_QUALITY]: 11 },
+  params: { [constants.BROTLI_PARAM_QUALITY]: 4 },
 }).byteLength;
 const kib = (bytes) => `${(bytes / 1024).toFixed(0)} KiB`;
 console.log(
