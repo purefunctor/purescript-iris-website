@@ -51,7 +51,8 @@ listIn = StyleX.keyframes
 
 styles = StyleX.create
   { root:
-      { backgroundColor: "var(--granite-950)"
+      { "--sidebar-width": "initial"
+      , backgroundColor: "var(--granite-950)"
       , display: "flex"
       , flexBasis: 0
       , flexDirection: "column"
