@@ -148,6 +148,18 @@ export async function createPlayground({ editor: host, generated: generatedHost,
     setState((current) => ({ packages: { ...current.packages, available, active: active.length } }));
   };
 
+  const showDiagnostics = (published) => {
+    const counts = new Map(published.map((params) => [params.uri, applyDiagnostics(params)]));
+    const stale = state.files.some((file) => {
+      const next = counts.get(uriOf(file.path));
+      return next && (next.errors !== file.errors || next.warnings !== file.warnings);
+    });
+    if (!stale) return;
+    setState((current) => ({
+      files: current.files.map((file) => (counts.has(uriOf(file.path)) ? { ...file, ...counts.get(uriOf(file.path)) } : file)),
+    }));
+  };
+
   const client = new LanguageClient({
     createWorker: () => new Worker(new URL("./worker.js", import.meta.url), { type: "module", name: "iris-language-server" }),
     server: query.get("server") === "mock" ? "mock" : "auto",
@@ -162,14 +174,9 @@ export async function createPlayground({ editor: host, generated: generatedHost,
       onProgress: ({ loaded, total, bytes, totalBytes }) =>
         setState((current) => ({ packages: { ...current.packages, loaded, total, bytes, totalBytes } })),
       onNotification: (method, params) => {
-        if (method !== "textDocument/publishDiagnostics") return;
-        const counts = applyDiagnostics(params);
-        const shown = state.files.find((file) => uriOf(file.path) === params.uri);
-        if (!shown || (shown.errors === counts.errors && shown.warnings === counts.warnings)) return;
-        setState((current) => ({
-          files: current.files.map((file) => (uriOf(file.path) === params.uri ? { ...file, ...counts } : file)),
-        }));
+        if (method === "textDocument/publishDiagnostics") showDiagnostics([params]);
       },
+      onDiagnostics: showDiagnostics,
       onRestart: () => {
         openEveryDocument();
         generated?.invalidate();

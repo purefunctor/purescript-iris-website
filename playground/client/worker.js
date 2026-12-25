@@ -6,13 +6,21 @@ import { MockServer } from "./mock-server.js";
 const CACHE = "iris-playground-registry-v1";
 const SERVER_BASE = "/playground/language-server/";
 const REQUEST_CANCELLED = -32800;
+const DIAGNOSTICS_INTERVAL = 50;
 
 let server;
 let packages;
 let crashed = false;
 const queue = [];
 let draining = false;
-let idle;
+let collecting = false;
+const diagnostics = [];
+let diagnosticsSentAt = 0;
+const idle = new MessageChannel();
+idle.port1.onmessage = () => {
+  collecting = false;
+  collectDiagnostics();
+};
 
 self.onmessage = async ({ data }) => {
   switch (data.type) {
@@ -67,7 +75,8 @@ function schedule() {
 function drain() {
   draining = false;
   if (crashed) return;
-  clearTimeout(idle);
+  sendDiagnostics();
+  diagnosticsSentAt = 0;
   const batch = queue.splice(0);
   const cancelled = new Set(
     batch.filter((message) => message.method === "$/cancelRequest").map((message) => message.params.id),
@@ -85,7 +94,7 @@ function drain() {
   } catch (error) {
     return fail(error);
   }
-  idle = setTimeout(collectDiagnostics, 0);
+  collectWhenIdle();
 }
 
 function handPackagesToServer() {
@@ -95,16 +104,29 @@ function handPackagesToServer() {
   if (reply?.error) throw new Error(`The language server rejected the packages: ${reply.error.message}`);
 }
 
+function collectWhenIdle() {
+  if (collecting) return;
+  collecting = true;
+  idle.port2.postMessage(null);
+}
+
 function collectDiagnostics() {
   if (crashed || queue.length > 0) return;
   try {
     const next = server.nextDiagnostics();
-    if (next === undefined) return;
-    send(JSON.parse(next));
+    if (next === undefined) return sendDiagnostics();
+    diagnostics.push(JSON.parse(next));
   } catch (error) {
     return fail(error);
   }
-  idle = setTimeout(collectDiagnostics, 0);
+  if (performance.now() - diagnosticsSentAt >= DIAGNOSTICS_INTERVAL) sendDiagnostics();
+  collectWhenIdle();
+}
+
+function sendDiagnostics() {
+  if (diagnostics.length === 0) return;
+  self.postMessage({ type: "diagnostics", messages: diagnostics.splice(0) });
+  diagnosticsSentAt = performance.now();
 }
 
 function send(message) {

@@ -110,6 +110,8 @@ export class LanguageClient {
     switch (data.type) {
       case "lsp":
         return this.#receiveMessage(data.message);
+      case "diagnostics":
+        return this.#handlers.onDiagnostics(data.messages.map((message) => message.params));
       case "read": {
         this.#reads.get(data.id)?.(data.text);
         this.#reads.delete(data.id);
