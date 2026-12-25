@@ -93,7 +93,7 @@ export async function createPlayground({ editor: host, generated: generatedHost,
   const changed = () => {
     projectRevision++;
     generated?.invalidate();
-    setState(() => ({ outputStale: true }));
+    if (!state.outputStale) setState(() => ({ outputStale: true }));
   };
   const syncGenerated = () => {
     if (!generated) return;
@@ -164,6 +164,8 @@ export async function createPlayground({ editor: host, generated: generatedHost,
       onNotification: (method, params) => {
         if (method !== "textDocument/publishDiagnostics") return;
         const counts = applyDiagnostics(params);
+        const shown = state.files.find((file) => uriOf(file.path) === params.uri);
+        if (!shown || (shown.errors === counts.errors && shown.warnings === counts.warnings)) return;
         setState((current) => ({
           files: current.files.map((file) => (uriOf(file.path) === params.uri ? { ...file, ...counts } : file)),
         }));
@@ -264,7 +266,10 @@ export async function createPlayground({ editor: host, generated: generatedHost,
       host: generatedHost,
       source: editor,
       client,
-      onChange: (generated) => setState(() => ({ generated })),
+      onChange: (generated) => {
+        if (generated.status === state.generated.status && generated.message === state.generated.message) return;
+        setState(() => ({ generated }));
+      },
     });
     monaco.editor.registerEditorOpener({
       openCodeEditor: (_source, resource, selection) => view(resource.toString(), selection),
