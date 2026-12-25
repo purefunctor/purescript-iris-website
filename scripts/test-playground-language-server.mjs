@@ -98,9 +98,9 @@ const index = JSON.parse(readFileSync(join(root, "playground/packages/index.json
 const closure = all
   ? Object.entries(index.packages).map(([name, entry]) => ({ name, ...entry }))
   : resolveClosure(index, ROOTS);
-const packages = await time(`Fetch and unpack ${closure.length} packages`, () =>
+const fetchPackages = (entries) =>
   mapConcurrently(
-    closure,
+    entries,
     CONCURRENT_DOWNLOADS,
     async (entry) => {
       const cached = join(archives, `${entry.name}-${entry.version}.tar.gz`);
@@ -116,8 +116,8 @@ const packages = await time(`Fetch and unpack ${closure.length} packages`, () =>
       }
       return { name: entry.name, files: await unpackPackage(entry, archive) };
     },
-  ),
-);
+  );
+const packages = await time(`Fetch and unpack ${closure.length} packages`, () => fetchPackages(closure));
 const files = packages.flatMap((pkg) => pkg.files);
 const sourceBytes = files.reduce((total, file) => total + file.text.length, 0);
 console.log(
@@ -335,6 +335,31 @@ const invalidSearch = JSON.parse(server.handle(JSON.stringify({
   jsonrpc: "2.0", id: searchId, method: "iris/searchType", params: { signature: "Int ->" },
 }))).find((message) => message.id === searchId);
 assert.equal(invalidSearch.error?.code, -32602);
+
+const additions = await fetchPackages(
+  resolveClosure(index, ["now"]).filter(({ name }) => name === "now" || !closure.some((entry) => entry.name === name)),
+);
+const changePackages = (added, removed) => {
+  request("iris/changePackages", { added, removed });
+  return drainDiagnostics();
+};
+changePackages([], ["now"]);
+const shadow = PROJECT + "src/Shadow.purs";
+const importer = PROJECT + "src/Importer.purs";
+const nowUri = "file:///packages/now/src/Effect/Now.purs";
+open("src/Shadow.purs", "module Effect.Now where\n\nnow :: Int\nnow = 1\n");
+open("src/Importer.purs", "module Importer where\n\nimport Effect.Now (nowDateTime)\n\nclock = nowDateTime\n");
+assert.ok(errors(drainDiagnostics().get(importer)).length > 0, "the project's Effect.Now has no nowDateTime");
+const added = await time("iris/changePackages", () => changePackages(additions, []));
+assert.deepEqual(errors(added.get(importer)), [], "an added package's module should win over a project module");
+assert.ok(errors(added.get(shadow)).length > 0, "the project module should be reported as a duplicate");
+assert.match(server.readSource(nowUri), /module Effect\.Now/);
+const dropped = changePackages([], additions.map(({ name }) => name));
+assert.ok(errors(dropped.get(importer)).length > 0, "a removed package's module should no longer resolve");
+assert.deepEqual(errors(dropped.get(shadow)), []);
+assert.equal(server.readSource(nowUri), undefined);
+notify("textDocument/didClose", { textDocument: { uri: shadow } });
+notify("textDocument/didClose", { textDocument: { uri: importer } });
 
 if (stress) {
   const uri = PROJECT + "src/Typing.purs";

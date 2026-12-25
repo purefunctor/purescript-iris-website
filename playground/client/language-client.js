@@ -13,6 +13,8 @@ export class LanguageClient {
   #pending = new Map();
   #reads = new Map();
   #crashes = [];
+  #initialized;
+  #packagesChanged;
   capabilities = {};
   info = null;
 
@@ -20,6 +22,10 @@ export class LanguageClient {
     this.#createWorker = createWorker;
     this.#server = server;
     this.#handlers = handlers;
+  }
+
+  get packages() {
+    return this.#packages;
   }
 
   async start(packages = this.#packages) {
@@ -62,6 +68,7 @@ export class LanguageClient {
     });
     this.capabilities = initialized.capabilities;
     this.notify("initialized", {});
+    this.#initialized = worker;
     this.#handlers.onStatus({ status: "ready", server: this.info.server });
     return this.info;
   }
@@ -97,9 +104,35 @@ export class LanguageClient {
     return info;
   }
 
+  hold() {
+    this.#initialized?.postMessage({ type: "hold" });
+  }
+
+  release() {
+    this.#initialized?.postMessage({ type: "release" });
+  }
+
+  async changePackages(packages) {
+    if (!this.#initialized) return this.restart(packages);
+    this.#packages = packages;
+    this.#handlers.onStatus({ status: "restarting" });
+    const reply = await new Promise((resolve) => {
+      this.#packagesChanged = resolve;
+      this.#post({ type: "packages", names: packages });
+    });
+    if (!reply) return null;
+    if (reply.error) {
+      console.warn("The playground language server is restarting to change its packages.", reply.error);
+      return this.restart(packages);
+    }
+    this.#handlers.onStatus({ status: "ready", server: this.info.server });
+    return this.info;
+  }
+
   dispose() {
     this.#worker?.terminate();
     this.#worker = null;
+    this.#initialized = null;
   }
 
   #post(message) {
@@ -115,6 +148,8 @@ export class LanguageClient {
         this.#reads.delete(data.id);
         return;
       }
+      case "packagesChanged":
+        return this.#packagesChanged?.(data);
       case "crashed":
         return this.#crash(new Error(data.error));
     }
@@ -143,6 +178,7 @@ export class LanguageClient {
     stopped.code = REQUEST_CANCELLED;
     for (const { reject } of this.#pending.values()) reject(stopped);
     for (const resolve of this.#reads.values()) resolve(null);
+    this.#packagesChanged?.(null);
     this.#pending.clear();
     this.#reads.clear();
   }
@@ -158,6 +194,7 @@ export class LanguageClient {
     }
     this.#handlers.onStatus({ status: "restarting" });
     await new Promise((resolve) => setTimeout(resolve, 250 * this.#crashes.length));
+    if (this.#worker) return;
     const info = await this.start();
     if (info) await this.#handlers.onRestart();
   }

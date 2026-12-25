@@ -67,6 +67,7 @@ export class MockServer {
           },
         };
       case "iris/setPackages":
+      case "iris/changePackages":
         return null;
       case "textDocument/hover": {
         const word = this.#wordAt(params.textDocument.uri, params.position);

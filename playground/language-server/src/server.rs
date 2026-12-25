@@ -49,6 +49,12 @@ struct SetPackagesParams {
 }
 
 #[derive(Deserialize)]
+struct ChangePackagesParams {
+    added: Vec<Package>,
+    removed: Vec<String>,
+}
+
+#[derive(Deserialize)]
 struct GeneratedParams {
     uri: Uri,
 }
@@ -125,6 +131,12 @@ impl Server {
                 let change = self.workspace.set_packages(params.packages);
                 self.schedule(&change, None, outgoing);
                 Ok(json!({ "sources": change.changed_sources().count() }))
+            }
+            "iris/changePackages" => {
+                let params: ChangePackagesParams = decode(params)?;
+                let change = self.workspace.change_packages(params.added, &params.removed);
+                self.schedule(&change, None, outgoing);
+                Ok(Value::Null)
             }
             "iris/generated" => {
                 let params: GeneratedParams = decode(params)?;

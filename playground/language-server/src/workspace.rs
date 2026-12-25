@@ -140,6 +140,61 @@ impl Workspace {
         self.apply(events)
     }
 
+    pub fn change_packages(&mut self, added: Vec<Package>, removed: &[String]) -> LifecycleChange {
+        let roots = removed.iter().map(|name| format!("{PACKAGES_ROOT}{name}/")).collect::<Vec<_>>();
+        let mut events = Vec::new();
+        for id in self.files.source_ids() {
+            let Some(path) = self.files.source_path(id) else {
+                continue;
+            };
+            if !roots.iter().any(|root| path.starts_with(root)) {
+                continue;
+            }
+            let unit = source_unit(&path);
+            for kind in ForeignSourceKind::ALL {
+                events.push(LifecycleEvent::Foreign {
+                    unit: SourceUnitKey::clone(&unit),
+                    kind,
+                    event: ForeignEvent::DiskObserved { disk: DiskObservation::NotFound },
+                });
+            }
+            events.push(LifecycleEvent::Source {
+                unit,
+                event: SourceEvent::DiskObserved {
+                    disk: DiskObservation::NotFound,
+                    metadata: SourceMetadata::Package,
+                },
+            });
+        }
+        let mut change = self.apply(events);
+        if !added.is_empty() {
+            change.combine(self.set_packages(added));
+            self.reopen_project_sources();
+        }
+        change
+    }
+
+    fn reopen_project_sources(&mut self) {
+        let mut events = Vec::new();
+        for id in self.project_sources() {
+            let (Some(path), Some(version), Ok(text)) =
+                (self.files.source_path(id), self.files.source_version(id), self.engine.content(id))
+            else {
+                continue;
+            };
+            let unit = source_unit(&path);
+            events.push(LifecycleEvent::Source {
+                unit: SourceUnitKey::clone(&unit),
+                event: SourceEvent::Closed { disk: DiskObservation::NotFound },
+            });
+            events.push(LifecycleEvent::Source {
+                unit,
+                event: SourceEvent::Opened { text, version, metadata: SourceMetadata::Project },
+            });
+        }
+        self.apply(events);
+    }
+
     pub fn project_sources(&self) -> impl Iterator<Item = FileId> + '_ {
         self.files.source_ids().filter(|file_id| {
             self.files.source_metadata(*file_id) == Some(&SourceMetadata::Project)

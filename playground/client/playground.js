@@ -186,6 +186,7 @@ export async function createPlayground({ editor: host, generated: generatedHost,
     });
 
   const openEveryDocument = () => {
+    if (activePackages().join() !== client.packages.join()) client.hold();
     for (const [path, model] of models) openDocument(path, model);
   };
 
@@ -305,10 +306,9 @@ export async function createPlayground({ editor: host, generated: generatedHost,
     publishPackages();
     serially(async () => {
       const names = activePackages();
-      if (serverPackageList === null || (names.join() === serverPackageList && state.server.status !== "failed")) return;
-      const info = await client.restart(names);
-      if (!info) return;
-      serverPackageList = names.join();
+      if (serverPackageList === null || (names.join() === serverPackageList && state.server.status !== "failed")) return client.release();
+      const info = await client.changePackages(names);
+      serverPackageList = info ? names.join() : "";
       publishPackages();
     });
   };
@@ -343,6 +343,7 @@ export async function createPlayground({ editor: host, generated: generatedHost,
     runGeneration++;
     runner.stop();
     runMaps = new Map();
+    client.hold();
     for (const path of [...models.keys()]) removeModel(path);
     for (const file of template.files) openDocument(file.path, addModel(file.path, file.text));
     const paths = template.files.map(({ path }) => path);

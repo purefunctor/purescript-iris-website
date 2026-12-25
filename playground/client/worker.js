@@ -6,9 +6,13 @@ import { MockServer } from "./mock-server.js";
 const CACHE = "iris-playground-registry-v1";
 const SERVER_BASE = "/playground/language-server/";
 const REQUEST_CANCELLED = -32800;
+const MEMORY_GROWTH_LIMIT = 192 * 1024 * 1024;
 
 let server;
 let packages;
+let active;
+let held = null;
+let memoryLimit;
 let crashed = false;
 const queue = [];
 let draining = false;
@@ -21,6 +25,15 @@ self.onmessage = async ({ data }) => {
     case "lsp":
       queue.push(data.message);
       return schedule();
+    case "hold":
+      drain();
+      held = {};
+      return;
+    case "release":
+      held = null;
+      return schedule();
+    case "packages":
+      return changePackages(data.names);
     case "read":
       return self.postMessage({ type: "read", id: data.id, text: readSource(data.uri) });
   }
@@ -34,6 +47,7 @@ async function start(preference, names) {
       downloadPackages(cache, names),
     ]);
     packages = downloaded;
+    active = names;
     server = iris ?? new MockServer();
     self.postMessage({
       type: "started",
@@ -51,8 +65,9 @@ async function loadIris() {
   if (!response.ok || !type.includes("json")) return null;
   const manifest = await response.json();
   const bindings = await import(/* @vite-ignore */ `${SERVER_BASE}language_server.js`);
-  await bindings.default({ module_or_path: `${SERVER_BASE}language_server_bg.wasm` });
+  const { memory } = await bindings.default({ module_or_path: `${SERVER_BASE}language_server_bg.wasm` });
   const instance = new bindings.LanguageServer();
+  instance.memory = memory;
   instance.version = manifest.iris;
   instance.revision = manifest.revision;
   return instance;
@@ -66,7 +81,7 @@ function schedule() {
 
 function drain() {
   draining = false;
-  if (crashed) return;
+  if (crashed || held) return;
   clearTimeout(idle);
   const batch = queue.splice(0);
   const cancelled = new Set(
@@ -89,14 +104,38 @@ function drain() {
 }
 
 function handPackagesToServer() {
-  const message = { jsonrpc: "2.0", id: "packages", method: "iris/setPackages", params: { packages } };
+  const params = { packages };
   packages = null;
+  sendPackages("iris/setPackages", params);
+  memoryLimit = server.memory?.buffer.byteLength + MEMORY_GROWTH_LIMIT;
+}
+
+async function changePackages(names) {
+  const covered = held;
+  try {
+    drain();
+    if (server.memory?.buffer.byteLength > memoryLimit) throw new Error("The language server needs a fresh heap");
+    const cache = await caches.open(CACHE).catch(() => null);
+    const added = await downloadPackages(cache, names.filter((name) => !active.includes(name)));
+    if (crashed) return;
+    sendPackages("iris/changePackages", { added, removed: active.filter((name) => !names.includes(name)) });
+    active = names;
+  } catch (error) {
+    return self.postMessage({ type: "packagesChanged", error: String(error) });
+  }
+  self.postMessage({ type: "packagesChanged" });
+  if (held === covered) held = null;
+  schedule();
+}
+
+function sendPackages(method, params) {
+  const message = { jsonrpc: "2.0", id: "packages", method, params };
   const [reply] = JSON.parse(server.handle(JSON.stringify(message)));
   if (reply?.error) throw new Error(`The language server rejected the packages: ${reply.error.message}`);
 }
 
 function collectDiagnostics() {
-  if (crashed || queue.length > 0) return;
+  if (crashed || held || queue.length > 0) return;
   try {
     const next = server.nextDiagnostics();
     if (next === undefined) return;
