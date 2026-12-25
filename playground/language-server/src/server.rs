@@ -23,6 +23,7 @@ pub struct Server {
     workspace: Workspace,
     initialized: bool,
     pending_diagnostics: VecDeque<FileId>,
+    sole_change: Option<FileId>,
 }
 
 #[derive(Deserialize)]
@@ -221,6 +222,10 @@ impl Server {
         };
         let change = self.workspace.apply([event]);
         self.schedule(&change, Some(&unit), outgoing);
+        if let Some(file_id) = self.sole_change {
+            self.pending_diagnostics.retain(|pending| *pending != file_id);
+            self.pending_diagnostics.push_front(file_id);
+        }
         Ok(())
     }
 
@@ -278,10 +283,13 @@ impl Server {
                 ));
             }
         }
-        let mut affected = Vec::new();
-        if let Some(file_id) = unit.and_then(|unit| self.workspace.files.source_id(unit.source())) {
-            affected.push(file_id);
+        let changed = unit.and_then(|unit| self.workspace.files.source_id(unit.source()));
+        if self.pending_diagnostics.is_empty() {
+            self.sole_change = changed;
+        } else if self.sole_change != changed {
+            self.sole_change = None;
         }
+        let mut affected = Vec::from_iter(changed);
         match change.analysis() {
             AnalysisInvalidation::None => {}
             AnalysisInvalidation::Sources(sources) => affected.extend(sources.iter().copied()),

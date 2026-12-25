@@ -271,6 +271,12 @@ assert.ok(
 notify("textDocument/didChange", { textDocument: { uri: main, version: 5 }, contentChanges: [{ text: MAIN }] });
 assert.deepEqual(errors(drainDiagnostics().get(main)), []);
 
+for (const [version, text] of [[6, MAIN + "\n"], [7, MAIN]]) {
+  notify("textDocument/didChange", { textDocument: { uri: main, version }, contentChanges: [{ text }] });
+  assert.equal(JSON.parse(server.nextDiagnostics()).params.uri, main, "the edited file is checked first");
+}
+drainDiagnostics();
+
 const emitted = await time("iris/emit", () => request("iris/emit", {}));
 assert.equal(emitted.status, "emitted");
 assert.deepEqual(emitted.modules.map((module) => module.name), ["Main", "Util"]);
@@ -335,6 +341,23 @@ const invalidSearch = JSON.parse(server.handle(JSON.stringify({
   jsonrpc: "2.0", id: searchId, method: "iris/searchType", params: { signature: "Int ->" },
 }))).find((message) => message.id === searchId);
 assert.equal(invalidSearch.error?.code, -32602);
+
+const chain = Array.from({ length: 500 }, (_, i) => ({
+  path: `src/Chain${i}.purs`,
+  text: i === 0
+    ? "module Chain0 where\n\nvalue :: Int\nvalue = 0\n"
+    : `module Chain${i} where\n\nimport Chain${i - 1} as Previous\n\nvalue :: Int\nvalue = Previous.value\n`,
+}));
+for (const file of chain) open(file.path, file.text);
+const deepest = chain.at(-1);
+notify("textDocument/didChange", {
+  textDocument: { uri: PROJECT + deepest.path, version: 2 },
+  contentChanges: [{ text: deepest.text + "\n" }],
+});
+const chained = await time("Diagnostics for an import chain", drainDiagnostics);
+assert.deepEqual(errors(chained.get(PROJECT + deepest.path)), []);
+for (const file of chain) notify("textDocument/didClose", { textDocument: { uri: PROJECT + file.path } });
+drainDiagnostics();
 
 if (stress) {
   const uri = PROJECT + "src/Typing.purs";

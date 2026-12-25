@@ -24,7 +24,7 @@ The UI in `src/Website/Playground` stays a plain renderer: it draws the state th
 - Never take a `QueryEngine` snapshot. An input change waits for every snapshot to be dropped, which can never happen on one thread. Analysis borrows the engine directly.
 - The server loads every active package source into the engine when it receives the packages, because completion offers imports only from loaded modules. Loading parses each source and keeps its syntax tree: a template's 860 or so sources take about 0.9 s and 150 MiB, and the whole package set takes 4.5 s and 870 MiB, so send the server only the active packages.
 - A panic aborts the module, because `wasm32-unknown-unknown` cannot unwind. The host restarts the server and replays its documents, and the new worker reads the packages from the cache, rather than relying on `catch_unwind`.
-- Diagnostics are collected outside `handle`, through `nextDiagnostics`, so that the host can drain them only while no messages wait and quick edits collect them once.
+- Diagnostics are collected outside `handle`, through `nextDiagnostics`, so that the host can drain them only while no messages wait and quick edits collect them once. An edit moves its file to the front only while no other file has changed since the queue was last empty. Checking a file before the files it imports recurses through the whole import chain, and a chain of a few hundred modules overflows the stack.
 
 Build it with `pnpm playground:language-server`, which needs rustup and the wasm-bindgen CLI at the version `Cargo.toml` pins. Check it with `pnpm test:playground-language-server`, adding `-- --stress` after changes to document handling and `-- --all` after changes to package loading.
 
