@@ -37,9 +37,10 @@ const EMBEDDED_EDITOR = {
 export async function createPlayground({ editor: host, generated: generatedHost, frames, embedded, onChange }) {
   const query = new URLSearchParams(location.search);
   const shared = await decodeProject(location.hash).catch(() => null);
-  const project = shared ?? (embedded ? null : loadSavedProject()) ?? { files: TEMPLATES[0].files, packages: templatePackages(TEMPLATES[0]), template: TEMPLATES[0].id };
+  const saved = embedded ? null : loadSavedProject();
+  const savesToLink = !!shared && !!saved && !sameFiles(shared, saved);
+  const project = shared ?? saved ?? { files: TEMPLATES[0].files, packages: templatePackages(TEMPLATES[0]), template: TEMPLATES[0].id };
   const sidebarOverlaysEditor = embedded ? "all" : SIDEBAR_OVERLAYS_EDITOR;
-  if (shared) history.replaceState(null, "", location.pathname + location.search);
 
   const paths = project.files.map(({ path }) => path);
   const listed = (project.open ?? paths).filter((path) => paths.includes(path));
@@ -112,7 +113,11 @@ export async function createPlayground({ editor: host, generated: generatedHost,
   const save = () => {
     clearTimeout(saveTimer);
     if (embedded) return;
-    saveTimer = setTimeout(() => saveProject(snapshot()), 400);
+    saveTimer = setTimeout(async () => {
+      if (savesToLink) return history.replaceState(null, "", await encodeProject(snapshot()));
+      saveProject(snapshot());
+      if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    }, 400);
   };
   const snapshot = () => ({
     files: state.files.map(({ path }) => ({ path, text: models.get(path).getValue() })),
@@ -553,6 +558,11 @@ export async function createPlayground({ editor: host, generated: generatedHost,
       for (const model of monaco.editor.getModels()) model.dispose();
     },
   };
+}
+
+function sameFiles(left, right) {
+  const key = ({ files }) => JSON.stringify(files.map(({ path, text }) => [path, text]));
+  return key(left) === key(right);
 }
 
 function ifStorageAvailable(action) {
