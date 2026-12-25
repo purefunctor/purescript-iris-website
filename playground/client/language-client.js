@@ -13,6 +13,8 @@ export class LanguageClient {
   #pending = new Map();
   #reads = new Map();
   #crashes = [];
+  #initialized = false;
+  #recovery = null;
   capabilities = {};
   info = null;
 
@@ -59,9 +61,15 @@ export class LanguageClient {
           rename: { prepareSupport: true },
         },
       },
+    }).catch((error) => {
+      if (error.code !== REQUEST_CANCELLED) throw error;
+      return null;
     });
+    if (!initialized) return this.#recovery;
     this.capabilities = initialized.capabilities;
+    this.#initialized = true;
     this.notify("initialized", {});
+    this.#handlers.onReady(this.#packages);
     this.#handlers.onStatus({ status: "ready", server: this.info.server });
     return this.info;
   }
@@ -79,6 +87,7 @@ export class LanguageClient {
   }
 
   notify(method, params) {
+    if (!this.#initialized) return;
     this.#post({ type: "lsp", message: { jsonrpc: "2.0", method, params } });
   }
 
@@ -90,16 +99,15 @@ export class LanguageClient {
     });
   }
 
-  async restart(packages) {
+  restart(packages) {
     this.#stop();
-    const info = await this.start(packages);
-    if (info) await this.#handlers.onRestart();
-    return info;
+    return this.start(packages);
   }
 
   dispose() {
     this.#worker?.terminate();
     this.#worker = null;
+    this.#initialized = false;
   }
 
   #post(message) {
@@ -147,7 +155,12 @@ export class LanguageClient {
     this.#reads.clear();
   }
 
-  async #crash(error) {
+  #crash(error) {
+    this.#recovery = this.#recover(error);
+    return this.#recovery;
+  }
+
+  async #recover(error) {
     console.error("The playground language server stopped.", error);
     this.#stop();
     const now = Date.now();
@@ -158,7 +171,6 @@ export class LanguageClient {
     }
     this.#handlers.onStatus({ status: "restarting" });
     await new Promise((resolve) => setTimeout(resolve, 250 * this.#crashes.length));
-    const info = await this.start();
-    if (info) await this.#handlers.onRestart();
+    return this.start();
   }
 }

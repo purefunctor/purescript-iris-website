@@ -35,6 +35,8 @@ const loadTheme = onceRetryingFailures(async () => {
   };
 });
 
+export const preloadTheme = () => loadTheme().catch(() => {});
+
 export async function link(files) {
   const first = rewrite(files, {});
   if (!first.missing.some((specifier) => PROVIDED_NPM_SPECIFIER.test(specifier))) return { ...first, css: "" };

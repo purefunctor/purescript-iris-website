@@ -1,4 +1,4 @@
-module Website.Playground.Loading (loading) where
+module Website.Playground.Loading (loading, serverNotice) where
 
 import Prelude
 
@@ -88,6 +88,20 @@ styles = StyleX.create
       , minHeight: 31
       , width: "100%"
       }
+  , notice:
+      { display: "flex"
+      , flexDirection: "column"
+      , fontFamily: "var(--font-sans)"
+      , gap: 12
+      , margin: "auto"
+      , maxWidth: 372
+      , minHeight: 0
+      , overflowY: "auto"
+      , padding: 16
+      , textAlign: "center"
+      , width: "100%"
+      }
+  , noticeHeading: { fontSize: 13, fontWeight: 600 }
   , error:
       { color: "var(--red-300)"
       , fontFamily: "var(--font-mono)"
@@ -103,23 +117,39 @@ loading :: State -> Effect Unit -> JSX
 loading state retry =
   DOM.section { className: styleProps.root.className, "aria-labelledby": "playground-loading" }
     [ DOM.div styleProps.panel
-        [ DOM.div (StyleX.props [ styles.art, StyleX.conditional (not failed) styles.scanning ]) []
+        [ DOM.div
+            ( StyleX.props
+                [ styles.art, StyleX.conditional (not (hasFailed state)) styles.scanning ]
+            )
+            []
         , DOM.h1 { className: styleProps.heading.className, id: "playground-loading" }
-            (DOM.span { role: "status" } heading)
-        , if failed then failure else DOM.div styleProps.details progress
+            (DOM.span { role: "status" } (heading state "The playground could not start"))
+        , details state retry
         ]
     ]
+
+serverNotice :: State -> Effect Unit -> JSX
+serverNotice state retry = DOM.div styleProps.notice
+  [ DOM.p styleProps.noticeHeading
+      (DOM.span { role: "status" } (heading state "The language server could not start"))
+  , details state retry
+  ]
+
+hasFailed :: State -> Boolean
+hasFailed state = state.phase == "failed" || state.server.status == "failed"
+
+heading :: State -> String -> String
+heading state failureHeading
+  | hasFailed state = failureHeading
+  | state.server.status == "restarting" = "Restarting the language server"
+  | state.packages.total == 0 = "Starting the playground"
+  | state.packages.loaded < state.packages.total = "Loading packages"
+  | otherwise = "Starting the language server"
+
+details :: State -> Effect Unit -> JSX
+details state retry = if hasFailed state then failure else DOM.div styleProps.details progress
   where
   packages = state.packages
-  failed = state.phase == "failed"
-
-  heading
-    | failed = "The playground could not start"
-    | state.server.status == "ready" = "Opening the editor"
-    | state.server.status == "restarting" = "Restarting the language server"
-    | packages.total == 0 = "Starting the playground"
-    | packages.loaded < packages.total = "Loading packages"
-    | otherwise = "Starting the language server"
 
   count = show packages.loaded <> " of " <> show packages.total <> " packages"
 

@@ -35,7 +35,7 @@ import Website.Playground.Hooks
   , useResizable
   , useTabListOverflow
   )
-import Website.Playground.Loading (loading)
+import Website.Playground.Loading (loading, serverNotice)
 import Website.Playground.Packages (packagesPanel)
 import Website.Playground.Scroll (followingScroll)
 import Website.Playground.Templates (templateList)
@@ -1003,19 +1003,22 @@ status state = case server.status, toMaybe server.kind, toMaybe server.version o
 
 output :: State -> Actions -> Ref (Nullable Element) -> JSX
 output state actions frames = DOM.div styleProps.output
-  ( [ if state.outputStale && not (null run.lines)
-      then DOM.p styleProps.panelStatus "Previous run. Run again to update source locations."
-      else mempty
-    ]
-      <> if run.view
-         then [ element outputView { frames }, if null run.lines then mempty else console true ]
-         else
-           [ case run.status, null run.lines of
-               "idle", true -> DOM.p styleProps.empty "Run the project to see its output."
-               "done", true -> DOM.p styleProps.empty "main finished without printing anything."
-               _, _ -> console false
-           ]
-  )
+  if isNothing (toMaybe state.server.kind)
+  then [ serverNotice state actions.retry ]
+  else
+    ( [ if state.outputStale && not (null run.lines)
+        then DOM.p styleProps.panelStatus "Previous run. Run again to update source locations."
+        else mempty
+      ]
+        <> if run.view
+           then [ element outputView { frames }, if null run.lines then mempty else console true ]
+           else
+             [ case run.status, null run.lines of
+                 "idle", true -> DOM.p styleProps.empty "Run the project to see its output."
+                 "done", true -> DOM.p styleProps.empty "main finished without printing anything."
+                 _, _ -> console false
+             ]
+    )
   where
   run = state.run
   console overlay = element consoleArea

@@ -6,7 +6,7 @@ import { createGeneratedOutput } from "./generated-output.js";
 import { LanguageClient } from "./language-client.js";
 import { applyDiagnostics, LANGUAGE, registerProviders } from "./monaco-bridge.js";
 import { configure, createEditor, monaco } from "./monaco.js";
-import { link, Runner } from "./runner.js";
+import { link, preloadTheme, Runner } from "./runner.js";
 import { stackFrames } from "./source-maps.js";
 import { decodeProject, encodeProject, loadSavedProject, saveProject } from "./storage.js";
 import { TEMPLATES } from "./templates.js";
@@ -68,7 +68,7 @@ export async function createPlayground({ editor: host, generated: generatedHost,
     run: { status: "idle", lines: [], view: false },
     sourceMaps: true,
     outputStale: false,
-    generated: { status: "idle", message: "Open a PureScript file to see its JavaScript." },
+    generated: { status: "idle", message: "Waiting for the language server…" },
     templates: TEMPLATES.map(({ id, name, description }) => ({ id, name, description })),
     shared: false,
     template: project.template ?? null,
@@ -154,8 +154,8 @@ export async function createPlayground({ editor: host, generated: generatedHost,
     handlers: {
       onStatus: ({ status, server, message }) => {
         setState((current) => ({
-          phase: current.phase === "ready" ? "ready" : status === "failed" ? "failed" : "loading",
           server: { ...current.server, ...(server ?? {}), status, message: message ?? null },
+          ...(status === "failed" && !current.server.kind ? { panel: true, panelTab: "output" } : {}),
         }));
         if (status !== "ready") generated?.invalidate();
       },
@@ -168,9 +168,13 @@ export async function createPlayground({ editor: host, generated: generatedHost,
           files: current.files.map((file) => (uriOf(file.path) === params.uri ? { ...file, ...counts } : file)),
         }));
       },
-      onRestart: () => {
+      onReady: (packages) => {
+        serverPackageList = packages.join();
         openEveryDocument();
-        generated?.invalidate();
+        if (generated) generated.invalidate();
+        else if (!embedded) generated = createGeneratedView();
+        preloadTheme();
+        providers ??= registerProviders({ client: () => client, ensureModel, capabilities: client.capabilities });
       },
     },
   });
@@ -252,7 +256,6 @@ export async function createPlayground({ editor: host, generated: generatedHost,
   };
 
   for (const file of project.files) addModel(file.path, file.text);
-  onChange(state);
 
   let serverWork = Promise.resolve();
   let serverPackageList = null;
@@ -260,19 +263,20 @@ export async function createPlayground({ editor: host, generated: generatedHost,
 
   const createEditorView = () => {
     editor = createEditor(host, { model: null, wordWrap: "on", ...(embedded ? EMBEDDED_EDITOR : {}) });
-    generated = embedded ? null : createGeneratedOutput({
+    monaco.editor.registerEditorOpener({
+      openCodeEditor: (_source, resource, selection) => view(resource.toString(), selection),
+    });
+    show(state.active);
+    if (embedded) revealMain();
+  };
+
+  const createGeneratedView = () =>
+    createGeneratedOutput({
       host: generatedHost,
       source: editor,
       client,
       onChange: (generated) => setState(() => ({ generated })),
     });
-    monaco.editor.registerEditorOpener({
-      openCodeEditor: (_source, resource, selection) => view(resource.toString(), selection),
-    });
-    providers = registerProviders({ client: () => client, ensureModel, capabilities: client.capabilities });
-    show(state.active);
-    if (embedded) revealMain();
-  };
 
   const revealMain = () => {
     const main = editor.getModel()?.findNextMatch("^main\\b", { lineNumber: 1, column: 1 }, true, true, null, false);
@@ -285,17 +289,10 @@ export async function createPlayground({ editor: host, generated: generatedHost,
   };
 
   const start = () => serially(async () => {
-    setState((current) => ({ phase: current.phase === "ready" ? "ready" : "loading" }));
-    const names = activePackages();
-    const info = await client.start(names);
-    if (!info) return;
-    serverPackageList = names.join();
-    publishPackages();
-    openEveryDocument();
-    const first = !editor;
-    if (first) createEditorView();
-    setState(() => ({ phase: "ready" }));
-    if (first && embedded) run();
+    const first = !providers;
+    const loads = templateLoads;
+    const info = await client.start(activePackages());
+    if (info && first && embedded && loads === templateLoads) run();
   });
 
   const activate = (packages) => {
@@ -305,11 +302,8 @@ export async function createPlayground({ editor: host, generated: generatedHost,
     publishPackages();
     serially(async () => {
       const names = activePackages();
-      if (serverPackageList === null || (names.join() === serverPackageList && state.server.status !== "failed")) return;
-      const info = await client.restart(names);
-      if (!info) return;
-      serverPackageList = names.join();
-      publishPackages();
+      if (names.join() === serverPackageList && state.server.status !== "failed") return;
+      await client.restart(names);
     });
   };
 
@@ -543,7 +537,11 @@ export async function createPlayground({ editor: host, generated: generatedHost,
     },
   };
 
+  state = { ...state, phase: "ready" };
   start();
+  await null;
+  createEditorView();
+  publishPackages();
 
   return {
     actions,
