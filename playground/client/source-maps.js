@@ -12,7 +12,6 @@ export function mappingIndex(map, javascript) {
       source: trace.sources[segment[1]],
       sourceLine: segment[2] + 1,
       sourceColumn: segment[3] + 1,
-      name: segment.length > 4 ? trace.names[segment[4]] : null,
     }];
   }));
   return { trace, segments };

@@ -3,6 +3,7 @@ const REGISTRY = "https://packages.registry.purescript.org";
 
 const MAX_UNPACKED_BYTES = 64 * 1024 * 1024;
 const MAX_ENTRIES = 20_000;
+export const CONCURRENT_DOWNLOADS = 16;
 
 export function resolveClosure(index, roots) {
   const ordered = [];
@@ -22,6 +23,25 @@ export function resolveClosure(index, roots) {
 
 export function archiveUrl(entry) {
   return `${REGISTRY}/${entry.name}/${entry.version}.tar.gz`;
+}
+
+export async function mapConcurrently(items, limit, action) {
+  const results = new Array(items.length);
+  let next = 0;
+  let failed = false;
+  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (next < items.length && !failed) {
+      const index = next++;
+      try {
+        results[index] = await action(items[index]);
+      } catch (error) {
+        failed = true;
+        throw error;
+      }
+    }
+  });
+  await Promise.all(workers);
+  return results;
 }
 
 export async function unpackPackage(entry, archive) {

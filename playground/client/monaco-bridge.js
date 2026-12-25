@@ -28,15 +28,6 @@ const MONACO_COMPLETION_KIND_BY_LSP_KIND = (() => {
   ];
 })();
 
-const markdown = (contents) => {
-  const items = Array.isArray(contents) ? contents : [contents];
-  return items.filter(Boolean).map((item) => {
-    if (typeof item === "string") return { value: item };
-    if ("language" in item) return { value: `\`\`\`${item.language}\n${item.value}\n\`\`\`` };
-    return { value: item.value };
-  });
-};
-
 const publishedDiagnostics = new Map();
 
 const intersects = (a, b) =>
@@ -46,11 +37,6 @@ const intersects = (a, b) =>
     b.end.line < a.start.line ||
     (b.end.line === a.start.line && b.end.character < a.start.character)
   );
-
-const documentation = (value) => {
-  if (!value) return undefined;
-  return typeof value === "string" ? value : { value: value.value };
-};
 
 export function registerProviders({ client, ensureModel, capabilities }) {
   const disposables = [];
@@ -74,13 +60,8 @@ export function registerProviders({ client, ensureModel, capabilities }) {
   const locations = async (result) => {
     if (!result) return [];
     const items = Array.isArray(result) ? result : [result];
-    const converted = items.map((item) =>
-      "targetUri" in item
-        ? { uri: item.targetUri, range: item.targetSelectionRange ?? item.targetRange }
-        : item,
-    );
-    await Promise.all(converted.map((item) => ensureModel(item.uri)));
-    return converted.map((item) => ({ uri: monaco.Uri.parse(item.uri), range: toRange(item.range) }));
+    await Promise.all(items.map((item) => ensureModel(item.uri)));
+    return items.map((item) => ({ uri: monaco.Uri.parse(item.uri), range: toRange(item.range) }));
   };
   const workspaceEdit = (edit) => {
     if (!edit) return null;
@@ -88,15 +69,6 @@ export function registerProviders({ client, ensureModel, capabilities }) {
     for (const [uri, textEdits] of Object.entries(edit.changes ?? {})) {
       for (const textEdit of textEdits) {
         edits.push({ resource: monaco.Uri.parse(uri), textEdit: { range: toRange(textEdit.range), text: textEdit.newText }, versionId: undefined });
-      }
-    }
-    for (const change of edit.documentChanges ?? []) {
-      for (const textEdit of change.edits ?? []) {
-        edits.push({
-          resource: monaco.Uri.parse(change.textDocument.uri),
-          textEdit: { range: toRange(textEdit.range), text: textEdit.newText },
-          versionId: undefined,
-        });
       }
     }
     return { edits };
@@ -107,7 +79,7 @@ export function registerProviders({ client, ensureModel, capabilities }) {
       async provideHover(model, position, token) {
         const hover = await request("textDocument/hover", textPosition(model, position), token);
         if (!hover) return null;
-        return { contents: markdown(hover.contents), range: hover.range && toRange(hover.range) };
+        return { contents: [{ value: hover.contents.value }], range: hover.range && toRange(hover.range) };
       },
     }),
   );
@@ -179,9 +151,7 @@ export function registerProviders({ client, ensureModel, capabilities }) {
         );
         if (!result) return { range: null, text: "", rejectReason: "This symbol cannot be renamed" };
         if (result.rejectReason) return result;
-        const range = "range" in result ? result.range : result;
-        const converted = toRange(range);
-        return { range: converted, text: result.placeholder ?? model.getValueInRange(converted) };
+        return { range: toRange(result.range), text: result.placeholder };
       },
     }),
   );
@@ -190,19 +160,10 @@ export function registerProviders({ client, ensureModel, capabilities }) {
     monaco.languages.registerDocumentSymbolProvider(LANGUAGE, {
       async provideDocumentSymbols(model, token) {
         const symbols = await request("textDocument/documentSymbol", { textDocument: { uri: model.uri.toString() } }, token);
-        const convert = (symbol) => {
+        return (symbols ?? []).map((symbol) => {
           const range = toRange(symbol.range ?? symbol.location.range);
-          return {
-            name: symbol.name,
-            detail: symbol.detail ?? "",
-            kind: symbol.kind - 1,
-            tags: [],
-            range,
-            selectionRange: symbol.selectionRange ? toRange(symbol.selectionRange) : range,
-            children: (symbol.children ?? []).map(convert),
-          };
-        };
-        return (symbols ?? []).map(convert);
+          return { name: symbol.name, detail: "", kind: symbol.kind - 1, tags: [], range, selectionRange: range };
+        });
       },
     }),
   );
@@ -235,7 +196,6 @@ export function registerProviders({ client, ensureModel, capabilities }) {
         const actions = await request("textDocument/codeAction", params, token);
         return {
           actions: (actions ?? [])
-            .filter((action) => action.edit)
             .map((action) => ({
               title: action.title,
               kind: action.kind,
@@ -271,7 +231,7 @@ function completionItem(item, fallback) {
     label: item.labelDetails ? { label: item.label, detail: item.labelDetails.detail, description: item.labelDetails.description } : item.label,
     kind: MONACO_COMPLETION_KIND_BY_LSP_KIND[item.kind] ?? monaco.languages.CompletionItemKind.Text,
     detail: item.detail,
-    documentation: documentation(item.documentation),
+    documentation: item.documentation,
     insertText: edit?.newText ?? item.insertText ?? item.label,
     filterText: item.filterText,
     sortText: item.sortText,

@@ -68,12 +68,6 @@ export function configure() {
       { open: "(", close: ")" },
       { open: '"', close: '"', notIn: ["string"] },
     ],
-    surroundingPairs: [
-      { open: "{", close: "}" },
-      { open: "[", close: "]" },
-      { open: "(", close: ")" },
-      { open: '"', close: '"' },
-    ],
     wordPattern: /[A-Za-z_][\w']*/,
     indentationRules: { increaseIndentPattern: /(\bwhere|\bdo|\bof|\blet|=|->)\s*$/, decreaseIndentPattern: /^\s*$/ },
   });

@@ -138,6 +138,15 @@ ${KEY}
 
 styleProps = StyleX.recordProps styles`;
 
+const ICON_PATHS = String.raw`-- | Lucide's plus and trash-2 paths. Programs cannot load icon packages, so icons are inline SVG.
+plusIcon :: String
+plusIcon = "M5 12h14m-7-7v14"
+
+trashIcon :: String
+trashIcon =
+  "M10 11v6m4-6v6m5-11v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+`;
+
 const HALOGEN_IMPORTS = String.raw`import Effect (Effect)
 import Halogen as H
 import Halogen.Aff as HA
@@ -161,7 +170,13 @@ main = do
       root <- createRoot element
       renderRoot root (${component} unit)`;
 
-const REACT_ROOT_IMPORTS = String.raw`import Web.DOM.NonElementParentNode (getElementById)
+const REACT_ROOT_IMPORTS = String.raw`import Effect (Effect)
+import Effect.Exception (throw)
+import Iris.StyleX as StyleX
+import React.Basic (JSX)
+import React.Basic.Hooks (useState, (/\))
+import React.Basic.Hooks as React
+import Web.DOM.NonElementParentNode (getElementById)
 import Web.HTML (window)
 import Web.HTML.HTMLDocument (toNonElementParentNode)
 import Web.HTML.Window (document)
@@ -324,14 +339,7 @@ ${TODO_STYLES}
 
 ${HALOGEN_STYLE}
 
--- | Lucide's plus and trash-2 paths. Programs cannot load icon packages, so icons are inline SVG.
-plusIcon :: String
-plusIcon = "M5 12h14m-7-7v14"
-
-trashIcon :: String
-trashIcon =
-  "M10 11v6m4-6v6m5-11v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
-
+${ICON_PATHS}
 icon :: forall w i. String -> HH.HTML w i
 icon d = HH.elementNS svg (HH.ElemName "svg")
   -- SVG elements take a class attribute; their className property is read-only.
@@ -442,12 +450,6 @@ main = HA.runHalogenAff do
 import Prelude
 
 import Data.Maybe (Maybe(..))
-import Effect (Effect)
-import Effect.Exception (throw)
-import Iris.StyleX as StyleX
-import React.Basic (JSX)
-import React.Basic.Hooks (useState, (/\))
-import React.Basic.Hooks as React
 ${REACT_ROOT_IMPORTS}
 
 ${COUNTER_STYLES}
@@ -490,24 +492,11 @@ import Prelude
 import Data.Array (filter, length, snoc)
 import Data.Maybe (Maybe(..))
 import Data.String (trim)
-import Effect (Effect)
-import Effect.Exception (throw)
-import Iris.StyleX as StyleX
-import React.Basic (JSX)
-import React.Basic.Hooks (useState, (/\))
-import React.Basic.Hooks as React
 ${REACT_ROOT_IMPORTS}
 
 ${TODO_STYLES}
 
--- | Lucide's plus and trash-2 paths. Programs cannot load icon packages, so icons are inline SVG.
-plusIcon :: String
-plusIcon = "M5 12h14m-7-7v14"
-
-trashIcon :: String
-trashIcon =
-  "M10 11v6m4-6v6m5-11v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
-
+${ICON_PATHS}
 icon :: String -> JSX
 icon d = DOM.createBuiltinElement "svg"
   { className: styleProps.icon.className

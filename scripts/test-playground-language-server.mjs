@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { SourceMap } from "node:module";
 import { dirname } from "node:path";
 import { join } from "node:path";
-import { archiveUrl, resolveClosure, unpackPackage } from "../playground/packages/registry.js";
+import { archiveUrl, CONCURRENT_DOWNLOADS, mapConcurrently, resolveClosure, unpackPackage } from "../playground/packages/registry.js";
 
 const root = new URL("..", import.meta.url).pathname;
 const dist = join(root, "public/playground/language-server");
@@ -55,21 +55,6 @@ main = launchAff_ do
   liftEffect $ log $ show (fromMaybe 0 firstEven)
 `;
 
-const CONCURRENT_DOWNLOADS = 16;
-
-const mapConcurrently = async (items, action) => {
-  const results = new Array(items.length);
-  let next = 0;
-  const worker = async () => {
-    while (next < items.length) {
-      const index = next++;
-      results[index] = await action(items[index]);
-    }
-  };
-  await Promise.all(Array.from({ length: CONCURRENT_DOWNLOADS }, worker));
-  return results;
-};
-
 const timings = [];
 const time = async (label, action) => {
   const started = performance.now();
@@ -116,6 +101,7 @@ const closure = all
 const packages = await time(`Fetch and unpack ${closure.length} packages`, () =>
   mapConcurrently(
     closure,
+    CONCURRENT_DOWNLOADS,
     async (entry) => {
       const cached = join(archives, `${entry.name}-${entry.version}.tar.gz`);
       let archive;

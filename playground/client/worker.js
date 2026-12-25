@@ -1,11 +1,10 @@
 
 import index from "../packages/index.json";
-import { archiveUrl, unpackPackage } from "../packages/registry.js";
+import { archiveUrl, CONCURRENT_DOWNLOADS, mapConcurrently, unpackPackage } from "../packages/registry.js";
 import { MockServer } from "./mock-server.js";
 
 const CACHE = "iris-playground-registry-v1";
 const SERVER_BASE = "/playground/language-server/";
-const CONCURRENT_DOWNLOADS = 16;
 const REQUEST_CANCELLED = -32800;
 
 let server;
@@ -39,7 +38,6 @@ async function start(preference, names) {
     self.postMessage({
       type: "started",
       server: { kind: iris ? "iris" : "mock", version: iris?.version ?? null, revision: iris?.revision ?? null },
-      installed: await installedPackages(cache, names),
     });
     schedule();
   } catch (error) {
@@ -93,9 +91,8 @@ function drain() {
 function handPackagesToServer() {
   const message = { jsonrpc: "2.0", id: "packages", method: "iris/setPackages", params: { packages } };
   packages = null;
-  const [reply, ...notifications] = JSON.parse(server.handle(JSON.stringify(message)));
+  const [reply] = JSON.parse(server.handle(JSON.stringify(message)));
   if (reply?.error) throw new Error(`The language server rejected the packages: ${reply.error.message}`);
-  for (const notification of notifications) send(notification);
 }
 
 function collectDiagnostics() {
@@ -125,8 +122,7 @@ async function downloadPackages(cache, names) {
   const totalBytes = entries.reduce((sum, entry) => sum + entry.bytes, 0);
   let loaded = 0;
   let bytes = 0;
-  const packageSet = index.packageSet.version;
-  const report = () => self.postMessage({ type: "progress", packageSet, loaded, total, bytes, totalBytes });
+  const report = () => self.postMessage({ type: "progress", loaded, total, bytes, totalBytes });
   report();
   return mapConcurrently(entries, CONCURRENT_DOWNLOADS, async (entry) => {
     const files = await loadPackage(cache, entry);
@@ -135,17 +131,6 @@ async function downloadPackages(cache, names) {
     report();
     return { name: entry.name, files };
   });
-}
-
-async function installedPackages(cache, active) {
-  const names = new Map(Object.entries(index.packages).map(([name, entry]) => [archiveUrl({ name, ...entry }), name]));
-  const requests = (await cache?.keys().catch(() => null)) ?? [];
-  const installed = new Set(active);
-  for (const request of requests) {
-    const name = names.get(request.url);
-    if (name) installed.add(name);
-  }
-  return [...installed];
 }
 
 async function loadPackage(cache, entry) {
@@ -179,25 +164,6 @@ async function fetchWithRetry(url) {
     }
   }
   throw new Error(`Could not download ${url}: ${lastError.message}`);
-}
-
-async function mapConcurrently(items, limit, action) {
-  const results = new Array(items.length);
-  let next = 0;
-  let failed = false;
-  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
-    while (next < items.length && !failed) {
-      const index = next++;
-      try {
-        results[index] = await action(items[index]);
-      } catch (error) {
-        failed = true;
-        throw error;
-      }
-    }
-  });
-  await Promise.all(workers);
-  return results;
 }
 
 function readSource(uri) {

@@ -46,7 +46,6 @@ export async function createPlayground({ editor: host, generated: generatedHost,
   const open = embedded && listed.length === 0 ? [paths.includes("src/Main.purs") ? "src/Main.purs" : paths[0]] : listed;
   const active = open.includes(project.active) ? project.active : open[0] ?? null;
   let activated = (project.packages ?? PACKAGES_OF_PROJECTS_SAVED_BEFORE_PACKAGE_CHOICE).filter((name, at, names) => index.packages[name] && names.indexOf(name) === at);
-  let installed = new Set();
   const preference = (action) => (embedded ? null : ifStorageAvailable(action));
   const panelSize = preference(() => JSON.parse(localStorage.getItem(PANEL_SIZE_STORAGE_KEY))) ?? {};
   let state = {
@@ -133,7 +132,7 @@ export async function createPlayground({ editor: host, generated: generatedHost,
     const canDeactivate = (name) => activated.includes(name) && dependents.get(name).length === 0;
     const statusOf = (name) =>
       !loaded.has(name)
-        ? installed.has(name) ? "installed" : "available"
+        ? "available"
         : canDeactivate(name) ? "active" : "dependency";
     const available = Object.entries(index.packages).map(([name, { version }]) => ({
       name,
@@ -155,10 +154,8 @@ export async function createPlayground({ editor: host, generated: generatedHost,
         }));
         if (status !== "ready") generated?.invalidate();
       },
-      onProgress: ({ packageSet, loaded, total, bytes, totalBytes }) =>
-        setState((current) => ({
-          packages: { ...current.packages, packageSet, loaded, total, bytes, totalBytes },
-        })),
+      onProgress: ({ loaded, total, bytes, totalBytes }) =>
+        setState((current) => ({ packages: { ...current.packages, loaded, total, bytes, totalBytes } })),
       onNotification: (method, params) => {
         if (method !== "textDocument/publishDiagnostics") return;
         const counts = applyDiagnostics(params);
@@ -288,7 +285,6 @@ export async function createPlayground({ editor: host, generated: generatedHost,
     const info = await client.start(names);
     if (!info) return;
     serverPackageList = names.join();
-    installed = new Set(info.installed);
     publishPackages();
     openEveryDocument();
     const first = !editor;
@@ -308,7 +304,6 @@ export async function createPlayground({ editor: host, generated: generatedHost,
       const info = await client.restart(names);
       if (!info) return;
       serverPackageList = names.join();
-      installed = new Set(info.installed);
       publishPackages();
     });
   };
@@ -484,7 +479,6 @@ export async function createPlayground({ editor: host, generated: generatedHost,
       changed();
       setState((current) => ({ files: [...current.files, { path, errors: 0, warnings: 0 }] }));
       openFile(path);
-      return path;
     },
     renameFile: (from, to) => {
       const target = to.trim();
@@ -507,12 +501,9 @@ export async function createPlayground({ editor: host, generated: generatedHost,
     },
     deleteFile: (path) => {
       if (!models.has(path) || models.size === 1) return;
+      closeFile(path);
       removeModel(path);
-      const index = state.open.indexOf(path);
-      const open = state.open.filter((other) => other !== path);
-      const active = state.active === path ? open[Math.max(0, index - 1)] ?? null : state.active;
-      setState((current) => ({ files: current.files.filter((file) => file.path !== path), open, active }));
-      if (!state.viewing) show(active);
+      setState((current) => ({ files: current.files.filter((file) => file.path !== path) }));
       save();
     },
     run,

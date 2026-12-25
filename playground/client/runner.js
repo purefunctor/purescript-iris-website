@@ -8,7 +8,6 @@ const STYLEX = "@stylexjs/stylex";
 const PROVIDED_NPM_SPECIFIER = /^(react(-dom)?(\/|$)|@stylexjs\/stylex$)/;
 const NPM_DIRECTORY = "npm/";
 const STATIC_IMPORT = -1;
-const IMPORT_META = -2;
 
 const onceRetryingFailures = (load) => {
   let promise = null;
@@ -74,7 +73,7 @@ function rewrite(files, provided) {
     let text = "";
     let last = 0;
     for (const { n: specifier, s: start, e: end, d: dynamic } of imports) {
-      if (specifier === undefined || dynamic === IMPORT_META) continue;
+      if (specifier === undefined) continue;
       const relative = specifier.startsWith("./") || specifier.startsWith("../");
       if (!relative && !Object.hasOwn(provided, specifier)) {
         missing.add(specifier);
@@ -135,7 +134,6 @@ function rewriteMap(map, before, after, edits) {
   const decoded = decodedMappings(trace);
   for (let line = 0; line < oldLines.length; line++) {
     const segments = decoded[line] ?? [];
-    if (segments[0]?.[0] !== 0) move(oldLines[line], null);
     for (const segment of segments) move(oldLines[line] + segment[0], segment);
   }
   let shift = 0;
@@ -164,10 +162,6 @@ export class Runner {
   constructor(container, onEvent) {
     this.#container = container;
     this.#onEvent = onEvent;
-  }
-
-  get running() {
-    return this.#frame !== null;
   }
 
   run(files, entry, css) {

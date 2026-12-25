@@ -4,7 +4,6 @@ const WORD = /[A-Za-z_][\w']*/g;
 
 export class MockServer {
   #documents = new Map();
-  #packages = new Map();
   #pending = [];
 
   handle(text) {
@@ -51,15 +50,14 @@ export class MockServer {
   }
 
   readSource(uri) {
-    return this.#documents.get(uri)?.text ?? this.#packages.get(uri) ?? null;
+    return this.#documents.get(uri)?.text ?? null;
   }
 
   #request(method, params) {
     switch (method) {
       case "initialize":
         return {
-          serverInfo: { name: "iris-playground-mock-server" },
-          capabilities: {
+            capabilities: {
             hoverProvider: true,
             completionProvider: { triggerCharacters: ["."] },
             definitionProvider: true,
@@ -68,15 +66,8 @@ export class MockServer {
             textDocumentSync: { openClose: true, change: 2 },
           },
         };
-      case "shutdown":
-        return null;
       case "iris/setPackages":
-        this.#packages.clear();
-        for (const pkg of params.packages) {
-          for (const file of pkg.files) this.#packages.set(`file:///packages/${pkg.name}/${file.path}`, file.text);
-        }
-        this.#pending.push(...this.#documents.keys());
-        return { sources: this.#packages.size };
+        return null;
       case "textDocument/hover": {
         const word = this.#wordAt(params.textDocument.uri, params.position);
         return word && { contents: { kind: "markdown", value: `\`${word.text}\` · mock language server` }, range: word.range };
