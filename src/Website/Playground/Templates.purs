@@ -12,7 +12,8 @@ import Yoga.React.DOM as DOM
 
 styles = StyleX.create
   { root:
-      { backgroundColor: "var(--granite-950)"
+      { "--sidebar-width": "initial"
+      , backgroundColor: "var(--granite-950)"
       , borderBlockStartColor: "var(--border-subtle)"
       , borderBlockStartStyle: "solid"
       , borderBlockStartWidth: 1

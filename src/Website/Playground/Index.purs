@@ -296,7 +296,9 @@ styles = StyleX.create
           [ StyleX.conditionalCase breakpoints.upTo960 "100%" ]
       }
   , panelBar:
-      { alignItems: "stretch"
+      { "--panel-height": "initial"
+      , "--panel-width": "initial"
+      , alignItems: "stretch"
       , borderBlockEndColor: "var(--border-default)"
       , borderBlockEndStyle: "solid"
       , borderBlockEndWidth: 1
@@ -359,7 +361,9 @@ styles = StyleX.create
       , textAlign: "center"
       }
   , tabPanel:
-      { display: "flex"
+      { "--panel-height": "initial"
+      , "--panel-width": "initial"
+      , display: "flex"
       , flexDirection: "column"
       , flexGrow: 1
       , minHeight: 0
