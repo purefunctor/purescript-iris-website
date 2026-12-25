@@ -5,8 +5,9 @@ export function createNavigationOcean(canvas) {
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const seed = 5139;
   const density = 2.5;
+  const settleAfter = 5000;
   const ocean = makeOcean(seed);
-  const epoch = performance.now();
+  let epoch = performance.now();
   let from = makeField(seed);
   let to = makeField(seed + 1);
   let step = 0;
@@ -16,6 +17,8 @@ export function createNavigationOcean(canvas) {
   let pulseStart = -Infinity;
   let frame = 0;
   let lastTime = 0;
+  let activeSince = 0;
+  let settledAt = 0;
   let width = 0;
   let height = 0;
   let colors = [];
@@ -49,6 +52,10 @@ export function createNavigationOcean(canvas) {
   const draw = now => {
     frame = 0;
     if (motion.matches || !width || !height) { clear(); return; }
+    if (settledAt) {
+      epoch += now - settledAt;
+      settledAt = 0;
+    }
     const elapsed = now - epoch;
     const delta = lastTime ? Math.min(now - lastTime, 50) : 16;
     lastTime = now;
@@ -76,7 +83,10 @@ export function createNavigationOcean(canvas) {
       context.fill();
     }
     context.globalAlpha = 1;
-    schedule();
+    if (active && reveal === 1 && now - Math.max(activeSince, pulseStart) > settleAfter) {
+      settledAt = now;
+      lastTime = 0;
+    } else schedule();
   };
   const onMotion = () => {
     cancelAnimationFrame(frame);
@@ -88,6 +98,7 @@ export function createNavigationOcean(canvas) {
   return {
     setActive(value) {
       active = value;
+      if (value) activeSince = performance.now();
       if (!context || motion.matches) return;
       if (active) fit();
       schedule();
