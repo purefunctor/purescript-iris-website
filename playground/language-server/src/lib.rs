@@ -1,4 +1,3 @@
-
 mod capabilities;
 mod emit;
 mod protocol;
@@ -50,10 +49,7 @@ impl LanguageServer {
         let notification = self.server.next_diagnostics()?;
         Some(notification.to_string())
     }
-}
 
-#[wasm_bindgen]
-impl LanguageServer {
     #[wasm_bindgen(js_name = readSource)]
     pub fn read_source(&self, uri: &str) -> Option<String> {
         self.server.read_source(uri)

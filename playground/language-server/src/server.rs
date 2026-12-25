@@ -1,12 +1,11 @@
-
 use std::collections::VecDeque;
 use std::sync::Arc;
 
 use building::lifecycle::{
-    AnalysisInvalidation, DiskObservation, DocumentKey, DocumentKind, ForeignEvent,
-    LifecycleChange, LifecycleEvent, SourceEvent, SourceUnitKey,
+    AnalysisInvalidation, DiskObservation, DocumentKind, ForeignEvent, LifecycleChange,
+    LifecycleEvent, SourceEvent, SourceUnitKey,
 };
-use files::{FileId, ForeignSourceKind};
+use files::FileId;
 use iris_analysis::position::{PositionConverter, PositionEncoding};
 use lsp_types::*;
 use serde::Deserialize;
@@ -16,9 +15,7 @@ use crate::capabilities::{
     initialize_result, negotiate_analyzer_capabilities, negotiate_position_encoding,
 };
 use crate::protocol::{Rejection, notification, response};
-use crate::workspace::{
-    PROJECT_ROOT, Package, PackageFile, SourceMetadata, Workspace, document_unit,
-};
+use crate::workspace::{PROJECT_ROOT, Package, SourceMetadata, Workspace, document_unit};
 use crate::{emit, requests};
 
 #[derive(Default)]
@@ -48,24 +45,12 @@ struct ContentChange {
 
 #[derive(Deserialize)]
 struct SetPackagesParams {
-    packages: Vec<PackageParams>,
+    packages: Vec<Package>,
 }
 
 #[derive(Deserialize)]
 struct GeneratedParams {
     uri: Uri,
-}
-
-#[derive(Deserialize)]
-struct PackageParams {
-    name: String,
-    files: Vec<PackageFileParams>,
-}
-
-#[derive(Deserialize)]
-struct PackageFileParams {
-    path: String,
-    text: String,
 }
 
 impl Server {
@@ -111,12 +96,9 @@ impl Server {
     }
 
     pub fn read_source(&self, uri: &str) -> Option<String> {
-        if let Some(file_id) = self.workspace.files.source_id(uri)
-            && let Ok(content) = self.workspace.engine.content(file_id)
-        {
-            return Some(content.to_string());
-        }
-        self.workspace.package_text(uri).map(|text| text.to_string())
+        let file_id = self.workspace.files.source_id(uri)?;
+        let content = self.workspace.engine.content(file_id).ok()?;
+        Some(content.to_string())
     }
 
     fn request(
@@ -140,17 +122,9 @@ impl Server {
             "shutdown" => Ok(Value::Null),
             "iris/setPackages" => {
                 let params: SetPackagesParams = decode(params)?;
-                let packages = params.packages.into_iter().map(|package| Package {
-                    name: package.name,
-                    files: package
-                        .files
-                        .into_iter()
-                        .map(|file| PackageFile { path: file.path, text: file.text })
-                        .collect(),
-                });
-                let change = self.workspace.set_packages(packages.collect());
+                let change = self.workspace.set_packages(params.packages);
                 self.schedule(&change, None, outgoing);
-                Ok(json!({ "sources": self.workspace.package_sources() }))
+                Ok(json!({ "sources": change.changed_sources().count() }))
             }
             "iris/generated" => {
                 let params: GeneratedParams = decode(params)?;
@@ -184,7 +158,7 @@ impl Server {
             _ => Ok(()),
         };
         if let Err(rejection) = result {
-            let message = rejection.message();
+            let message = rejection.code_and_message().1;
             outgoing
                 .push(notification("window/logMessage", json!({ "type": 1, "message": message })));
         }
@@ -200,24 +174,18 @@ impl Server {
         let (kind, unit) = project_document(&document.uri)?;
         let text = Arc::from(document.text);
         let version = document.version;
-        let mut events = Vec::new();
-        match kind {
-            DocumentKind::Source => {
-                events.push(LifecycleEvent::Source {
-                    unit: SourceUnitKey::clone(&unit),
-                    event: SourceEvent::Opened { text, version, metadata: SourceMetadata::Project },
-                });
-                events.extend(self.missing_foreign_siblings(&unit));
-            }
-            DocumentKind::Foreign(kind) => {
-                events.push(LifecycleEvent::Foreign {
-                    unit: SourceUnitKey::clone(&unit),
-                    kind,
-                    event: ForeignEvent::Opened { text, version },
-                });
-            }
-        }
-        let change = self.workspace.apply(events);
+        let event = match kind {
+            DocumentKind::Source => LifecycleEvent::Source {
+                unit: SourceUnitKey::clone(&unit),
+                event: SourceEvent::Opened { text, version, metadata: SourceMetadata::Project },
+            },
+            DocumentKind::Foreign(kind) => LifecycleEvent::Foreign {
+                unit: SourceUnitKey::clone(&unit),
+                kind,
+                event: ForeignEvent::Opened { text, version },
+            },
+        };
+        let change = self.workspace.apply([event]);
         self.schedule(&change, Some(&unit), outgoing);
         Ok(())
     }
@@ -279,24 +247,6 @@ impl Server {
         Ok(())
     }
 
-    fn missing_foreign_siblings(
-        &self,
-        unit: &SourceUnitKey,
-    ) -> Vec<LifecycleEvent<i32, SourceMetadata>> {
-        let mut events = Vec::new();
-        for kind in ForeignSourceKind::ALL {
-            let document = DocumentKey::Foreign(SourceUnitKey::clone(unit), kind);
-            if !self.workspace.files.is_open(&document) {
-                events.push(LifecycleEvent::Foreign {
-                    unit: SourceUnitKey::clone(unit),
-                    kind,
-                    event: ForeignEvent::DiskObserved { disk: DiskObservation::NotFound },
-                });
-            }
-        }
-        events
-    }
-
     fn document_content(&self, kind: DocumentKind, uri: &Uri) -> Result<Arc<str>, Rejection> {
         let unknown = || Rejection::InvalidParams(format!("Unknown document {uri:?}"));
         let files = &self.workspace.files;
@@ -343,18 +293,6 @@ impl Server {
             if project && !self.pending_diagnostics.contains(&file_id) {
                 self.pending_diagnostics.push_back(file_id);
             }
-        }
-    }
-}
-
-impl Rejection {
-    fn message(self) -> String {
-        match self {
-            Rejection::InvalidParams(message)
-            | Rejection::RequestFailed(message)
-            | Rejection::MethodNotFound(message) => message,
-            Rejection::ServerNotInitialized => "Server is not initialized".to_string(),
-            Rejection::ContentModified => "Content modified".to_string(),
         }
     }
 }

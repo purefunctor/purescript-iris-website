@@ -1,4 +1,3 @@
-
 use serde_json::{Value, json};
 
 pub enum Rejection {
@@ -10,7 +9,7 @@ pub enum Rejection {
 }
 
 impl Rejection {
-    fn code_and_message(self) -> (i64, String) {
+    pub fn code_and_message(self) -> (i64, String) {
         match self {
             Rejection::MethodNotFound(method) => (-32601, format!("Unhandled method {method}")),
             Rejection::InvalidParams(message) => (-32602, message),

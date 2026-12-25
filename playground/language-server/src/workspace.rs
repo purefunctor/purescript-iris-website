@@ -1,4 +1,4 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 use std::sync::Arc;
 
 use building::QueryEngine;
@@ -13,6 +13,7 @@ use iris_analysis::symbols::WorkspaceSymbolsCache;
 use iris_analysis::{AnalyzerCapabilities, AnalyzerContext, AnalyzerError, AnalyzerHost};
 use lsp_types::Uri;
 use prim_constants::MODULE_MAP;
+use serde::Deserialize;
 
 pub const PROJECT_ROOT: &str = "file:///project/";
 pub const PACKAGES_ROOT: &str = "file:///packages/";
@@ -25,11 +26,13 @@ pub enum SourceMetadata {
     Project,
 }
 
+#[derive(Deserialize)]
 pub struct PackageFile {
     pub path: String,
     pub text: String,
 }
 
+#[derive(Deserialize)]
 pub struct Package {
     pub name: String,
     pub files: Vec<PackageFile>,
@@ -42,13 +45,6 @@ pub struct Workspace {
     pub workspace_symbols: WorkspaceSymbolsCache,
     pub position_encoding: PositionEncoding,
     pub capabilities: AnalyzerCapabilities,
-    packages: PackageSources,
-}
-
-#[derive(Default)]
-struct PackageSources {
-    texts: HashMap<String, Arc<str>>,
-    units: HashMap<SourceUnitKey, Vec<ForeignSourceKind>>,
 }
 
 impl Default for Workspace {
@@ -78,7 +74,6 @@ impl Default for Workspace {
             workspace_symbols: WorkspaceSymbolsCache::default(),
             position_encoding: PositionEncoding::Utf16,
             capabilities: AnalyzerCapabilities::default(),
-            packages: PackageSources::default(),
         }
     }
 }
@@ -118,66 +113,31 @@ impl Workspace {
     }
 
     pub fn set_packages(&mut self, packages: Vec<Package>) -> LifecycleChange {
-        let mut next = PackageSources::default();
-        let mut foreign_units = Vec::new();
+        let mut events = Vec::new();
         for package in packages {
             for file in package.files {
                 let locator = format!("{PACKAGES_ROOT}{}/{}", package.name, file.path);
-                let Some(kind) = document_kind(&locator) else {
+                let Some((kind, unit)) = document_unit(&locator) else {
                     continue;
                 };
-                match kind {
-                    DocumentKind::Source => {
-                        next.units.insert(source_unit(&locator), Vec::new());
-                    }
-                    DocumentKind::Foreign(kind) => {
-                        foreign_units.push((source_unit(&sibling(&locator, "purs")), kind));
-                    }
-                }
-                next.texts.insert(locator, Arc::from(file.text));
-            }
-        }
-        for (unit, kind) in foreign_units {
-            if let Some(kinds) = next.units.get_mut(&unit) {
-                kinds.push(kind);
-            }
-        }
-
-        let mut events = Vec::new();
-        for (unit, kinds) in &self.packages.units {
-            let current = next.units.get(unit);
-            for kind in kinds {
-                if !current.is_some_and(|current| current.contains(kind)) {
-                    events.push(LifecycleEvent::Foreign {
-                        unit: SourceUnitKey::clone(unit),
-                        kind: *kind,
-                        event: ForeignEvent::DiskObserved { disk: DiskObservation::NotFound },
-                    });
-                }
-            }
-            if current.is_none() {
-                events.push(LifecycleEvent::Source {
-                    unit: SourceUnitKey::clone(unit),
-                    event: SourceEvent::DiskObserved {
-                        disk: DiskObservation::NotFound,
-                        metadata: SourceMetadata::Package,
+                let disk = DiskObservation::Found(Arc::from(file.text));
+                events.push(match kind {
+                    DocumentKind::Source => LifecycleEvent::Source {
+                        unit,
+                        event: SourceEvent::DiskObserved {
+                            disk,
+                            metadata: SourceMetadata::Package,
+                        },
+                    },
+                    DocumentKind::Foreign(kind) => LifecycleEvent::Foreign {
+                        unit,
+                        kind,
+                        event: ForeignEvent::DiskObserved { disk },
                     },
                 });
             }
         }
-        for (unit, kinds) in &next.units {
-            events.extend(load_events(&next.texts, unit, kinds));
-        }
-        self.packages = next;
         self.apply(events)
-    }
-
-    pub fn package_text(&self, locator: &str) -> Option<Arc<str>> {
-        self.packages.texts.get(locator).cloned()
-    }
-
-    pub fn package_sources(&self) -> usize {
-        self.packages.units.len()
     }
 
     pub fn project_sources(&self) -> impl Iterator<Item = FileId> + '_ {
@@ -185,39 +145,6 @@ impl Workspace {
             self.files.source_metadata(*file_id) == Some(&SourceMetadata::Project)
         })
     }
-}
-
-fn load_events(
-    texts: &HashMap<String, Arc<str>>,
-    unit: &SourceUnitKey,
-    kinds: &[ForeignSourceKind],
-) -> Vec<LifecycleEvent<i32, SourceMetadata>> {
-    let mut events = Vec::new();
-    let Some(text) = texts.get(unit.source()) else {
-        return events;
-    };
-    events.push(LifecycleEvent::Source {
-        unit: SourceUnitKey::clone(unit),
-        event: SourceEvent::DiskObserved {
-            disk: DiskObservation::Found(Arc::clone(text)),
-            metadata: SourceMetadata::Package,
-        },
-    });
-    for kind in kinds {
-        let extension = match kind {
-            ForeignSourceKind::JavaScript => "js",
-            ForeignSourceKind::Jsx => "jsx",
-        };
-        let Some(text) = texts.get(&sibling(unit.source(), extension)) else {
-            continue;
-        };
-        events.push(LifecycleEvent::Foreign {
-            unit: SourceUnitKey::clone(unit),
-            kind: *kind,
-            event: ForeignEvent::DiskObserved { disk: DiskObservation::Found(Arc::clone(text)) },
-        });
-    }
-    events
 }
 
 pub struct Analyzer<'a> {
