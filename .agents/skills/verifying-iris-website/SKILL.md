@@ -24,6 +24,10 @@ For build speed claims, use the benchmark inputs below. `purs` cannot compile th
 - If the change affects how a page looks, open the running Website portal and capture mobile and
   desktop viewports. Keep design choices out of browser test scripts, because the design changes
   often.
+- If a check opens `/playground/` or `/playground/embed/`, wait for it with
+  `agent-browser wait 'button[aria-label=Run]:enabled'`. The Run button turns on once the packages,
+  language server and editor are ready, usually within three seconds. `wait --load networkidle` runs
+  to its 25-second timeout there and still reports success.
 - If the change touches generated assets, `public/_headers`, the CSP, the documentation router, or
   video seeking, check it in the production preview.
 - If the change touches the Vite configuration or a development plugin, run the development cache
