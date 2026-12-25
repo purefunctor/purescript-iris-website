@@ -66,11 +66,19 @@ jobs:
         with:
           workspaces: playground/language-server
 
-      - name: Install wasm-bindgen
+      - name: Read the wasm-bindgen version
+        id: wasm-bindgen
         if: steps.canary.outputs.published == 'false'
         run: |
           version=$(sed -n 's/^wasm-bindgen = "=\(.*\)"$/\1/p' playground/language-server/Cargo.toml)
-          cargo install wasm-bindgen-cli --version "$version" --locked
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Install wasm-bindgen
+        if: steps.canary.outputs.published == 'false'
+        uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87
+        with:
+          tool: wasm-bindgen@${{ steps.wasm-bindgen.outputs.version }}
+          fallback: cargo-install
 
       - name: Build the language server
         if: steps.canary.outputs.published == 'false'
