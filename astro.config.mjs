@@ -94,7 +94,14 @@ export default defineConfig({
     ],
     server: {
       strictPort: process.env.PORT !== undefined,
-      watch: { ignored: ["**/.spago/**", "**/output/.iris-watch*", "**/*.purs"] },
+      watch: {
+        ignored: [
+          "**/.spago/**",
+          "**/output/.iris-watch*",
+          "**/*.purs",
+          "!**/src/Website/Landing/Example/*.purs",
+        ],
+      },
     },
   },
 });
