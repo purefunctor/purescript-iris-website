@@ -31,12 +31,9 @@ jobs:
         with:
           version: 12.3.4
 
-      - name: Install Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: .node-version
-
       - name: Install latest stable Iris release
+        id: iris
+        background: true
         run: |
           gh attestation verify --help >/dev/null
           IRIS_VERSION=latest IRIS_SKIP_ATTESTATION=0 IRIS_INSTALL_DIR="$RUNNER_TEMP/iris-bin" sh public/install.sh
@@ -45,8 +42,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
+      - name: Install Node.js and restore the pnpm store
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
       - name: Install the playground language server
         id: playground
+        background: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -61,19 +66,15 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Restore the pnpm store
-        if: steps.playground.outputs.ready == 'true'
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: .node-version
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Wait for Iris and the playground language server
+        wait: [iris, playground]
 
       - name: Build static assets
         if: steps.playground.outputs.ready == 'true'
-        run: |
-          pnpm install --frozen-lockfile
-          pnpm build
+        run: pnpm build
 
       - name: Deploy static assets
         if: steps.playground.outputs.ready == 'true'
